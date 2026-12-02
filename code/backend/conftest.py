@@ -18,7 +18,7 @@ import pytest
 from django.core.cache import cache
 from rest_framework.test import APIClient
 
-MOT_DE_PASSE_TEST = "Chantier-Test-2026!"
+MOT_DE_PASSE_TEST = "ChantierSync2026!"
 
 
 @pytest.fixture(autouse=True)

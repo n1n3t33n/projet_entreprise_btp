@@ -36,8 +36,9 @@ l'étape qui la teste.
   environnement virtuel, fichier `.env` rempli, migrations passées.
 - **Windows PowerShell** (celui livré avec Windows suffit). Aucun autre
   outil n'est nécessaire.
-- Le mot de passe de démonstration : la valeur de `DEMO_MOT_DE_PASSE` dans
-  `code/backend/.env`. Il ne s'affiche jamais à l'écran pendant le test.
+- Le mot de passe de démonstration : **`ChantierSync2026!`** (ou la valeur de
+  `DEMO_MOT_DE_PASSE` dans `code/backend/.env` si elle a été changée). Il ne
+  s'affiche jamais à l'écran pendant le test.
 
 ### Sur quelle base tester
 
@@ -87,7 +88,7 @@ PowerShell.
 
 ### Comptes de démonstration
 
-Tous ont le même mot de passe (`DEMO_MOT_DE_PASSE`).
+Tous ont le même mot de passe : `ChantierSync2026!`.
 
 | Variable du guide | Identifiant | Rôle | Ce qu'il peut faire |
 | --- | --- | --- | --- |
@@ -138,7 +139,7 @@ du serveur, demande le mot de passe sans l'afficher et crée trois outils :
 $Base = "http://127.0.0.1:8000"
 $Bilan = New-Object System.Collections.ArrayList
 $Suffixe = Get-Random -Minimum 10000 -Maximum 99999   # rend les codes de test uniques
-$secret = Read-Host "Mot de passe de démonstration (DEMO_MOT_DE_PASSE)" -AsSecureString
+$secret = Read-Host "Mot de passe de démonstration (ChantierSync2026! par défaut)" -AsSecureString
 $MotDePasse = [System.Net.NetworkCredential]::new("", $secret).Password
 
 function Invoke-Api {

@@ -29,12 +29,10 @@ def test_la_demo_est_rejouable_sans_doublon(monkeypatch: Any) -> None:
     assert not Utilisateur.objects.get(identifiant="a.kone").has_usable_password()
 
 
-def test_la_demo_exige_son_mot_de_passe(monkeypatch: Any) -> None:
-    from django.core.management.base import CommandError
-
+def test_sans_reglage_la_demo_prend_le_mot_de_passe_par_defaut(monkeypatch: Any) -> None:
     monkeypatch.delenv("DEMO_MOT_DE_PASSE", raising=False)
-    with pytest.raises(CommandError):
-        call_command("charger_demo")
+    call_command("charger_demo")
+    assert Utilisateur.objects.get(identifiant="y.bamba").check_password("ChantierSync2026!")
 
 
 def test_aucun_secret_dans_les_journaux(
