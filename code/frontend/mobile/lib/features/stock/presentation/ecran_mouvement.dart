@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
@@ -18,6 +17,7 @@ import '../application/etat_stock.dart';
 import '../data/donnees_demo.dart';
 import '../domain/modeles.dart';
 import 'elements_stock.dart';
+import '../../../theme/icones.dart';
 
 /// Nature de la saisie : sortie rapide (écran 5), réception d'un bon de
 /// livraison (écran 6), retour, casse ou perte (écran 7).

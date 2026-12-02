@@ -36,7 +36,8 @@ dependencies:
 
   # Identité visuelle (charte Schiavone).
   # Police embarquée (assets/fonts) : aucun téléchargement à l'exécution.
-  phosphor_flutter: ^2.1.0
+  # Icônes Phosphor : polices embarquées et lib/theme/icones.dart (le paquet
+  # phosphor_flutter ne compile plus avec Flutter 3.50).
   flutter_svg: ^2.0.10
 
   # Traductions (français, anglais, italien) et formats de date/nombre.
@@ -79,3 +80,13 @@ flutter:
           weight: 700
         - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
           weight: 800
+    # Icônes Phosphor (licence MIT, assets/fonts/phosphor/LICENSE).
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor.ttf
+    - family: PhosphorBold
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Bold.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Fill.ttf

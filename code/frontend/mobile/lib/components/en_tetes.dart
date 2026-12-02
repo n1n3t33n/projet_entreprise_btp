@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../theme/jetons.dart';
 import '../theme/palette.dart';
 import 'boutons.dart';
 import 'logo_schiavone.dart';
+import '../theme/icones.dart';
 
 /// Fond marine des en-têtes : léger dégradé et motif « façade » repris de
 /// l'emblème Schiavone (panneaux vitrés en perspective), très discret.

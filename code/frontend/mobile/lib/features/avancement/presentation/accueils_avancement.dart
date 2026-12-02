@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/surfaces.dart';
@@ -21,6 +20,7 @@ import '../domain/modeles.dart';
 import 'ecrans_etapes.dart';
 import 'ecrans_suivi.dart';
 import 'elements_avancement.dart';
+import '../../../theme/icones.dart';
 
 /// Carte d'avancement d'un ensemble d'étapes : pourcentage et répartition.
 class _CarteProgression extends StatelessWidget {

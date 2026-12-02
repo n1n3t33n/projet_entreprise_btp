@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
@@ -16,6 +15,7 @@ import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
 import '../data/service_auth.dart';
 import '../domain/etat_auth.dart';
+import '../../../theme/icones.dart';
 
 /// Texte affiché pour un motif de retour à l'écran de connexion.
 String messageMotif(Traductions t, MotifConnexion motif, {int? secondes}) {

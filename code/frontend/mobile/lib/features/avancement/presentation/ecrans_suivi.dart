@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
@@ -25,6 +24,7 @@ import '../data/donnees_demo.dart';
 import '../domain/modeles.dart';
 import 'ecrans_etapes.dart';
 import 'elements_avancement.dart';
+import '../../../theme/icones.dart';
 
 /// Déclaration d'un blocage de terrain (écran 13). Une rupture de matériau
 /// impose de désigner l'article manquant.

@@ -5,6 +5,5 @@ template-arb-file: app_fr.arb
 output-dir: lib/l10n
 output-localization-file: traductions.dart
 output-class: Traductions
-synthetic-package: false
 nullable-getter: false
 format: true

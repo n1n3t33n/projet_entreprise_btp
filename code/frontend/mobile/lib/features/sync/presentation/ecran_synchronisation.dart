@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
@@ -15,6 +14,7 @@ import '../../../theme/palette.dart';
 import '../../shell/presentation/barre_navigation.dart';
 import '../data/depot_file_envoi.dart';
 import '../data/moteur_synchronisation.dart';
+import '../../../theme/icones.dart';
 
 /// Centre de synchronisation (écran 17) : état simple et sans jargon (charte
 /// § 6, § 8). Envoi de la file d'attente, écarts à arbitrer, détail des envois.

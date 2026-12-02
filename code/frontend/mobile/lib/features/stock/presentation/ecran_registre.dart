@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
@@ -19,6 +18,7 @@ import '../domain/modeles.dart';
 import 'ecran_journal.dart';
 import 'ecran_mouvement.dart';
 import 'elements_stock.dart';
+import '../../../theme/icones.dart';
 
 enum _Filtre { tous, sousSeuil, critique, negatif }
 

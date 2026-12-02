@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/surfaces.dart';
 import '../../../l10n/traductions.dart';
@@ -8,6 +7,7 @@ import '../../../theme/animations.dart';
 import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
 import '../domain/modeles.dart';
+import '../../../theme/icones.dart';
 
 // Éléments d'interface partagés par les écrans du stock : libellés traduits,
 // pastille de niveau, jauge de seuils, carte de mouvement, choix d'article.
