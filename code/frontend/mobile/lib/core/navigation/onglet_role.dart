@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../l10n/traductions.dart';
 import '../roles/role_terrain.dart';
+import '../../theme/icones.dart';
 
 /// Onglets de la barre de navigation basse.
 ///

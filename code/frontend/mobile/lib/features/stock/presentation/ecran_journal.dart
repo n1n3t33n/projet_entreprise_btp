@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
@@ -16,6 +15,7 @@ import '../../shell/presentation/barre_navigation.dart';
 import '../application/etat_stock.dart';
 import '../domain/modeles.dart';
 import 'elements_stock.dart';
+import '../../../theme/icones.dart';
 
 enum _Sens { tous, sorties, entrees }
 

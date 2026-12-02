@@ -9,6 +9,9 @@ analyzer:
     unused_local_variable: error
   exclude:
     - "**/*.g.dart"
+    - build/**
+    - android/**
+    - ios/**
 
 linter:
   rules:

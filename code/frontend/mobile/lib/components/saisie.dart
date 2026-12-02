@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../theme/animations.dart';
 import '../theme/jetons.dart';
 import '../theme/palette.dart';
 import 'surfaces.dart';
+import '../theme/icones.dart';
 
 /// Étape numérotée d'un formulaire de terrain (1 Article, 2 Quantité…).
 /// Le numéro porte une information réelle : l'ordre de saisie.

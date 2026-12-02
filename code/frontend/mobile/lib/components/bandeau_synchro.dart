@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../core/providers.dart';
 import '../theme/jetons.dart';
 import '../theme/palette.dart';
 import 'boutons.dart';
 import 'surfaces.dart';
+import '../theme/icones.dart';
 
 /// Bandeau de synchronisation (charte § 6) : état simple, sans jargon.
 ///

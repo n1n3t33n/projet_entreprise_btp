@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/en_tetes.dart';
 import '../../../components/surfaces.dart';
@@ -10,6 +9,7 @@ import '../../../theme/animations.dart';
 import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
 import 'widgets/clavier_pin.dart';
+import '../../../theme/icones.dart';
 
 /// Définition du PIN local après une connexion en ligne réussie (EF-AUT-03).
 /// Deux temps : saisie puis confirmation, au clavier numérique.

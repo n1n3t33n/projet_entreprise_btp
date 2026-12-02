@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
@@ -16,6 +15,7 @@ import '../application/etat_stock.dart';
 import '../data/depot_stock.dart';
 import '../domain/modeles.dart';
 import 'elements_stock.dart';
+import '../../../theme/icones.dart';
 
 /// Inventaire tournant (écran 8).
 ///

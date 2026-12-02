@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/bandeau_synchro.dart';
 import '../../../components/boutons.dart';
@@ -24,6 +23,7 @@ import 'ecran_mouvement.dart';
 import 'ecran_registre.dart';
 import 'ecran_validation_stock.dart';
 import 'elements_stock.dart';
+import '../../../theme/icones.dart';
 
 /// Structure commune des tableaux de bord : en-tête du rôle, bandeau de
 /// synchronisation, puis les blocs du métier révélés en cascade.

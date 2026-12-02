@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/en_tetes.dart';
 import '../../../components/logo_schiavone.dart';
@@ -17,6 +16,7 @@ import '../../../theme/palette.dart';
 import '../../auth/domain/profil_utilisateur.dart';
 import '../../shell/presentation/barre_navigation.dart';
 import '../../shell/presentation/racines.dart';
+import '../../../theme/icones.dart';
 
 /// Profil de l'opérateur : identité, préférences d'affichage (langue, thème),
 /// accès à la synchronisation et sécurité de l'appareil.

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/logo_schiavone.dart';
@@ -15,6 +14,7 @@ import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
 import '../domain/profil_utilisateur.dart';
 import 'widgets/clavier_pin.dart';
+import '../../../theme/icones.dart';
 
 /// Déverrouillage hors-ligne par PIN (session valide moins de 14 jours).
 /// Reprend la maquette « Écran 1 — Connexion PIN hors-ligne ».

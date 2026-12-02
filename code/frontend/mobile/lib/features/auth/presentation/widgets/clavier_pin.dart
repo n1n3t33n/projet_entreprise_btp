@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../theme/animations.dart';
 import '../../../../theme/jetons.dart';
 import '../../../../theme/palette.dart';
+import '../../../../theme/icones.dart';
 
 /// Nombre de chiffres du code PIN de chantier.
 const int longueurPin = 6;

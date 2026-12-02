@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
@@ -20,6 +19,7 @@ import '../domain/modeles.dart';
 import 'ecran_inventaire.dart';
 import 'ecran_registre.dart';
 import 'elements_stock.dart';
+import '../../../theme/icones.dart';
 
 /// Validation des sorties et alertes de seuil (écran 9).
 ///
