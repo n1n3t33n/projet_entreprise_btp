@@ -57,7 +57,7 @@ Copy-Item .env.example .env
 # 4. Schéma : TOUJOURS par la connexion « migration » (rôle propriétaire)
 python manage.py migrate --database migration
 
-# 5. Données de démonstration (mot de passe : DEMO_MOT_DE_PASSE du .env)
+# 5. Données de démonstration (mot de passe commun : ChantierSync2026!)
 python manage.py charger_demo
 
 # 6. Serveur de développement (port 8000, attendu par le web)

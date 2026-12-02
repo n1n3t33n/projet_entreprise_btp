@@ -7,7 +7,8 @@ la matrice initiale des écrans (``droits-grand-bassam.ts``) et des onglets
 mobiles (``onglet_role.dart``). Seules différences voulues :
   * codes de rôle en UPPER_SNAKE (arbitrage Q8) ;
   * identifiants techniques en uuid (MPD), stables d'un chargement à l'autre ;
-  * mot de passe lu dans DEMO_MOT_DE_PASSE, jamais écrit dans le code.
+  * mot de passe commun fourni par la commande charger_demo
+    (DEMO_MOT_DE_PASSE, sinon « ChantierSync2026! »).
 
 Écart signalé (I-20) : le web rattache l'acquéreuse au périmètre « Logement
 A01 », que le MPD ne sait pas représenter ; elle reçoit le chantier.

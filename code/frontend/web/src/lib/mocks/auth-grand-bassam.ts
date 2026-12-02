@@ -21,7 +21,7 @@ import type {
 } from '@/features/auth/api/dto'
 
 /** Mot de passe unique des comptes de démonstration. */
-export const MOT_DE_PASSE_DEMONSTRATION = 'Chantier2026!'
+export const MOT_DE_PASSE_DEMONSTRATION = 'ChantierSync2026!'
 
 /** Nombre d'échecs tolérés avant verrouillage, et durée du verrou (EF-AUT-04). */
 const ECHECS_AVANT_VERROU = 5

@@ -47,7 +47,7 @@ void main() {
     });
 
     test('connexion puis définition du code ouvrent l\'accès', () async {
-      await controleur().connexionEnLigne('magasinier', 'demo');
+      await controleur().connexionEnLigne('magasinier', 'ChantierSync2026!');
       expect(etat(), isA<AuthEnrolementPin>());
 
       await controleur().definirPin('123456');
@@ -58,7 +58,7 @@ void main() {
     });
 
     test('un identifiant inconnu est refusé avec le bon motif', () async {
-      await controleur().connexionEnLigne('inconnu', 'demo');
+      await controleur().connexionEnLigne('inconnu', 'ChantierSync2026!');
       expect((etat() as AuthNonConnecte).motif, MotifConnexion.identifiants);
     });
 
