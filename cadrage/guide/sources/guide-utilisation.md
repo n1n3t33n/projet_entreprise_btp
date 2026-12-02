@@ -1,0 +1,407 @@
+# Guide d'utilisation — ChantierSync
+
+<p class="garde">Italia Construction · Schiavone Group — chantier de Grand-Bassam<br>
+Poste de pilotage web et application mobile de chantier · version du 2 décembre 2026</p>
+
+Ce guide s'adresse aux personnes qui utilisent ChantierSync au quotidien :
+direction, administrateur, responsable technique, commercial, acquéreur sur
+le poste de pilotage web ; magasinier, gestionnaire de stock, technicien,
+chef de chantier et responsable technique sur l'application mobile.
+
+> **État actuel.** Les deux applications fonctionnent aujourd'hui avec des
+> **données de démonstration simulées** (chantier fictif de Grand-Bassam).
+> Le serveur réel est prêt, mais les écrans ne lui sont pas encore branchés :
+> ce branchement est la prochaine étape du projet. Les écrans, les parcours
+> et les règles décrits ici resteront les mêmes une fois branchés.
+
+**Sommaire**
+
+[TOC]
+
+## 1. Présentation
+
+ChantierSync suit deux choses sur un chantier de logements :
+
+- **le stock du magasin** : chaque entrée et chaque sortie de matériel est
+  enregistrée, avec sa destination (logement, corps d'état), pour savoir à
+  tout moment ce qui reste et ce qui a été consommé ;
+- **l'avancement des travaux** : chaque logement suit une liste d'étapes
+  (fondations, élévation des murs, dalle…). Les techniciens déclarent les
+  étapes faites, le chef de chantier les contrôle, et l'avancement se calcule
+  tout seul.
+
+Deux outils se partagent le travail :
+
+| Outil | Pour qui | Où |
+| --- | --- | --- |
+| **Poste de pilotage web** | direction, administrateur, responsable technique, commercial, acquéreur | au bureau, dans un navigateur |
+| **Application mobile** | magasinier, gestionnaire de stock, technicien, chef de chantier, responsable technique | sur le chantier, **même sans réseau** |
+
+Trois principes valent partout :
+
+1. **Rien ne s'efface.** Un mouvement de stock ou un changement d'étape ne
+   peut être ni modifié ni supprimé. Une erreur se corrige par une opération
+   inverse (un « contre-mouvement »), et les deux restent visibles.
+2. **Celui qui saisit ne valide pas.** Quand une opération doit être validée
+   (grosse sortie de stock, étape terminée, écart d'inventaire), c'est
+   toujours une autre personne qui la valide.
+3. **Chacun ne voit que ce qui le concerne.** Les écrans affichés dépendent
+   du rôle de la personne connectée et de son périmètre (chantier, magasin,
+   logement).
+
+## 2. Comptes de démonstration
+
+**Mot de passe de tous les comptes : `ChantierSync2026!`**
+
+### Poste de pilotage web
+
+| Identifiant | Rôle | Écrans ouverts au départ |
+| --- | --- | --- |
+| `a.kouassi` | Direction | Tableau de bord, Avancement, Journal d'exécution, Stock |
+| `y.bamba` | Administrateur | Référentiels, Paramétrage, Administration, Synchronisation |
+| `k.n-guessan` | Responsable technique | Tableau de bord, Avancement, Journal, Stock, Référentiels, Gammes, Équipes, Paramétrage, Synchronisation |
+| `s.traore` | Commercial | Avancement |
+| `m.diallo` | Acquéreur (logement A01) | Espace acquéreur |
+
+Ces accès sont réglables par l'administrateur (voir § 3.11, matrice des
+droits).
+
+### Application mobile
+
+| Identifiant | Rôle | Onglets |
+| --- | --- | --- |
+| `magasinier` | Magasinier | Stock, Historique, Synchro, Profil |
+| `gestionnaire` | Gestionnaire de stock | Stock, À valider, Historique, Profil |
+| `technicien` | Technicien | Fiches, Historique, Synchro, Profil |
+| `chef` | Chef de chantier | À valider, Fiches, Stock, Profil |
+| `responsable` | Responsable technique | À valider, Fiches, Profil |
+
+En mode démonstration, l'écran de connexion de chaque application propose
+la liste de ces comptes : il suffit d'en choisir un pour remplir le
+formulaire.
+
+## 3. Poste de pilotage web
+
+### 3.1 Se connecter
+
+Ouvrez l'adresse du poste de pilotage (en local : `http://localhost:5173`).
+Saisissez votre identifiant et votre mot de passe, puis **Se connecter**.
+
+<figure><img src="images/web/01-connexion.png"><figcaption>Écran de connexion. L'encart « Comptes de démonstration » n'apparaît qu'avec les données simulées.</figcaption></figure>
+
+- Après plusieurs mots de passe erronés, le compte est **verrouillé
+  quelques minutes** : patientez, puis réessayez.
+- Mot de passe oublié : voyez l'administrateur du chantier. Il n'existe pas
+  de compte partagé.
+
+### 3.2 Se repérer dans l'interface
+
+- **À gauche**, le menu ne montre que les écrans ouverts à votre rôle ; en
+  bas, votre nom, votre rôle, votre périmètre et **Se déconnecter**.
+- **En haut**, la langue (**FR**, **EN**, **IT**), le thème (clair,
+  automatique, sombre), votre rôle et le chantier.
+- Les tableaux se trient en cliquant sur le titre d'une colonne, et se
+  filtrent avec le champ de recherche et les boutons de filtre placés
+  au-dessus.
+
+### 3.3 Tableau de bord
+
+Vue d'ensemble du chantier, en lecture seule : avancement global (part
+**validée** en vert, part **déclarée** en bleu clair), étapes validées,
+reste à contrôler, étapes en retard et bloquées, puis l'avancement détaillé
+par zone, par corps d'état et par logement.
+
+<figure><img src="images/web/02-tableau-de-bord.png"><figcaption>Tableau de bord du responsable technique.</figcaption></figure>
+
+> L'avancement est **pondéré** : chaque étape a un poids dans sa gamme, et le
+> pourcentage est la somme des poids des étapes terminées sur la somme des
+> poids du périmètre.
+
+### 3.4 Avancement
+
+Suivi logement par logement : nombre de logements, étapes à valider,
+bloquées et en retard. L'onglet **Suivi par logement** se filtre par zone
+(îlot) ou par numéro ; cliquer sur un logement ouvre sa fiche avec toutes
+ses étapes. L'onglet **À valider** liste les étapes déclarées terminées qui
+attendent un contrôle.
+
+<figure><img src="images/web/03-avancement.png"><figcaption>Avancement des travaux.</figcaption></figure>
+
+### 3.5 Journal d'exécution
+
+Historique **immuable** de tous les changements de statut des étapes : qui a
+fait quoi, sur quel logement, quand. Pour chaque ligne : l'heure de
+réception par le serveur, l'heure de saisie sur le téléphone (et le
+**décalage** entre les deux quand la saisie a été faite hors réseau),
+l'étape, l'ancien et le nouveau statut, l'auteur. Filtres : intervenant,
+zone, statut atteint, période.
+
+<figure><img src="images/web/04-journal.png"><figcaption>Journal d'exécution, filtrable.</figcaption></figure>
+
+### 3.6 Stock
+
+Onglet **Articles** : le stock du magasin, article par article, avec son
+niveau par rapport aux seuils :
+
+| Niveau | Signification |
+| --- | --- |
+| Vide | plus rien en stock |
+| Critique | sous le seuil d'alerte |
+| Mini | seuil d'alerte atteint |
+| Plein | au-delà du seuil de confort |
+| Stock négatif | anomalie : plus de sorties enregistrées que d'entrées |
+
+Les boutons **Nouvelle entrée** et **Nouvelle sortie** enregistrent un
+mouvement ; **Voir** ouvre la fiche de l'article et l'historique de ses
+mouvements. L'onglet **Magasins & familles** présente l'arborescence des
+magasins.
+
+<figure><img src="images/web/05-stock.png"><figcaption>Stock du magasin central.</figcaption></figure>
+
+### 3.7 Référentiels
+
+Les données de base du chantier, en trois onglets :
+
+- **Catalogue** : les articles (code, désignation, catégorie, unité,
+  origine achat ou production interne, actif ou non). **Nouvel article** et
+  **Modifier** ouvrent le formulaire.
+- **Magasins** : les magasins rattachés au chantier.
+- **Chantiers & zones** : chantiers, zones (îlots) et logements.
+
+<figure><img src="images/web/06-referentiels.png"><figcaption>Catalogue d'articles.</figcaption></figure>
+
+### 3.8 Gammes
+
+Une **gamme** est la liste ordonnée des étapes d'un type de logement (villa
+3 pièces, duplex…), avec le poids de chaque étape. Elle vit en versions :
+
+1. **Brouillon** : on ajoute, ordonne et pondère les étapes ; le total des
+   poids doit faire **100 %** (un total différent est signalé en orange).
+2. **Active** : la version publiée sert à créer les étapes des logements.
+   Publier une nouvelle version n'efface pas l'ancienne.
+3. **Archivée** : la version n'est plus proposée.
+
+L'onglet **Corps d'état** liste les métiers (maçonnerie, plomberie…).
+
+<figure><img src="images/web/07-gammes.png"><figcaption>Gammes opératoires : une version en brouillon à 106 %, à corriger avant publication.</figcaption></figure>
+
+### 3.9 Équipes
+
+Onglet **Équipes et membres** : composition de chaque équipe (chef d'équipe,
+membres, dates). Onglet **Affectation** : affecter des étapes à un
+technicien, par fiche de route.
+
+<figure><img src="images/web/08-equipes.png"><figcaption>Équipes et affectation.</figcaption></figure>
+
+### 3.10 Paramétrage
+
+- **Paramètres** : réglages du chantier (par exemple autoriser un stock
+  négatif, délai d'alerte de synchronisation en heures, devise). **Modifier**
+  change une valeur ; **Nouveau paramètre** en ajoute un.
+- **Règles de validation** : quelles opérations demandent une validation,
+  et à partir de quel seuil (par exemple les sorties de stock au-delà d'une
+  certaine quantité).
+
+<figure><img src="images/web/09-parametrage.png"><figcaption>Paramètres du chantier.</figcaption></figure>
+
+### 3.11 Administration
+
+Réservé à l'administrateur, en cinq onglets.
+
+**Comptes utilisateurs** — créer un compte (**Nouveau compte**), le
+modifier ou le désactiver. Chaque compte a un rôle et un périmètre (tout le
+programme, un chantier, un magasin, ou un logement pour un acquéreur).
+
+<figure><img src="images/web/10-administration.png"><figcaption>Comptes utilisateurs.</figcaption></figure>
+
+**Matrice des droits** — cochez les écrans ouverts à chaque rôle, puis
+**Enregistrer**. Le menu des personnes concernées suit aussitôt.
+
+<figure><img src="images/web/11-matrice-droits.png"><figcaption>Matrice des droits : un écran par ligne, un rôle par colonne.</figcaption></figure>
+
+**Appareils** — les téléphones enrôlés, leur propriétaire, leur dernière
+synchronisation et leur statut. **Révoquer** bloque immédiatement un
+téléphone perdu ou volé : il ne peut plus rien envoyer ni recevoir.
+
+<figure><img src="images/web/12-appareils.png"><figcaption>Supervision des appareils.</figcaption></figure>
+
+**Journal d'audit** — trace des actions d'administration (création de
+compte, changement de droits, révocation…), filtrable par auteur, date et
+action.
+
+**Import CSV** — charger en une fois un référentiel (catalogue, logements,
+stock de départ…) : choisissez le référentiel, collez ou chargez le fichier,
+**Analyser le fichier** contrôle chaque ligne, puis **Importer** enregistre
+les lignes valides.
+
+<figure><img src="images/web/14-import-csv.png"><figcaption>Import CSV : analyse ligne par ligne avant import.</figcaption></figure>
+
+### 3.12 Espace acquéreur
+
+L'acquéreur ne voit que **son logement** : l'avancement global (validé et
+annoncé), la livraison prévue et la liste des grandes étapes avec la date à
+laquelle chacune a été franchie. Il est prévenu à chaque étape validée. Il
+ne voit jamais les noms des ouvriers, les commentaires internes ni les
+motifs de blocage.
+
+<figure><img src="images/web/15-espace-acquereur.png"><figcaption>Espace acquéreur de Mariam Diallo (logement A01).</figcaption></figure>
+
+### 3.13 Synchronisation
+
+L'écran **Synchronisation** du web est en préparation. En attendant, la
+supervision des téléphones se fait dans **Administration › Appareils**.
+
+## 4. Application mobile
+
+### 4.1 Première connexion et code PIN
+
+1. Connectez-vous **avec du réseau**, avec votre identifiant et votre mot de
+   passe.
+2. Choisissez un **code PIN à 6 chiffres**. Il sert ensuite à ouvrir
+   l'application, même sans réseau.
+3. Les fois suivantes, saisissez seulement votre PIN.
+
+<figure class="paire"><img src="images/mobile/connexion.png"><img src="images/mobile/pin_clair.png"><figcaption>Connexion en ligne, puis déverrouillage par code PIN.</figcaption></figure>
+
+> Sans aucune synchronisation réussie pendant **14 jours**, l'application
+> exige une nouvelle connexion en ligne. Un téléphone révoqué par
+> l'administrateur est bloqué dès qu'il contacte le serveur.
+
+### 4.2 Travailler sans réseau
+
+Tout ce que vous saisissez est **enregistré sur le téléphone** (« Enregistré
+sur l'appareil »), puis envoyé automatiquement au retour du réseau. Le
+bandeau en haut de l'écran d'accueil indique l'état :
+
+- **Données à jour** : tout est envoyé ;
+- **en attente** : des saisies attendent le réseau ;
+- **erreur** : une saisie a été refusée par le serveur. Elle apparaît dans
+  l'onglet **Synchro** avec son motif ; les autres saisies ne sont pas
+  bloquées.
+
+Ne désinstallez pas l'application tant que des saisies sont en attente.
+
+### 4.3 Magasinier
+
+L'accueil montre le stock du magasin, les articles sous le seuil, l'alerte
+des stocks négatifs, les raccourcis (**Sortie rapide**, **Réception**,
+**Inventaire tournant**) et l'inventaire en cours.
+
+<figure class="paire"><img src="images/mobile/a1_magasinier.png"><img src="images/mobile/e5_sortie.png"><figcaption>Accueil du magasinier et sortie rapide.</figcaption></figure>
+
+**Sortir du matériel** (Sortie rapide) :
+
+1. Choisissez l'**article** (ou scannez son code-barres avec la caméra).
+2. Réglez la **quantité** ; « Stock après saisie » montre ce qui restera.
+3. Choisissez la **destination** (logement ou zone de pose) et le **corps
+   d'état** ; l'**équipe bénéficiaire** est facultative.
+4. **Valider la sortie**. Au-delà du seuil fixé dans les règles de
+   validation, la sortie part en validation chez une autre personne.
+
+**Réception** : même principe, avec la référence du bon de livraison ou du
+conteneur. **Retour** et **perte ou casse** demandent un motif.
+
+**Inventaire tournant** : pour chaque article de la zone, saisissez la
+quantité comptée. En cas d'écart avec le stock attendu, choisissez une
+justification (chutes de coupe, matériel au rebut, mouvement non déclaré,
+comptage à refaire), puis passez à l'article suivant.
+
+<figure class="paire"><img src="images/mobile/e8_inventaire.png"><img src="images/mobile/e3_registre.png"><figcaption>Inventaire tournant et registre des mouvements.</figcaption></figure>
+
+**Historique** : le registre des mouvements, filtrable. Un mouvement erroné
+n'est jamais effacé : le gestionnaire de stock l'annule par un
+contre-mouvement, et les deux restent visibles.
+
+### 4.4 Gestionnaire de stock
+
+Onglet **À valider** : les **demandes** de sortie à approuver ou refuser et
+les **alertes de seuil**. Une sortie que vous avez saisie vous-même est
+verrouillée : « une autre personne doit la valider ». Les écarts
+d'inventaire importants passent aussi par vous.
+
+<figure class="paire"><img src="images/mobile/a4_gestionnaire.png"><img src="images/mobile/e9_validation.png"><figcaption>Accueil du gestionnaire et validations de sorties.</figcaption></figure>
+
+> Une sortie **refusée** reste déduite du stock tant qu'elle n'est pas
+> annulée : pensez à l'annuler par un contre-mouvement si le matériel n'est
+> pas parti.
+
+### 4.5 Technicien
+
+L'accueil présente **la fiche de route du jour** (étapes à faire, en cours,
+terminées), les raccourcis **Pointage rapide** et **Déclarer un blocage**, et
+les prochaines étapes.
+
+<figure class="paire"><img src="images/mobile/a2_technicien.png"><img src="images/mobile/e12_etape.png"><figcaption>Fiche de route du technicien et détail d'une étape.</figcaption></figure>
+
+Sur une étape :
+
+1. Lancez le **pointage** (le chronomètre peut être mis en pause).
+2. Faites avancer le **métré** (+1, +2 ou « Solde total »).
+3. Cochez les **contrôles de sécurité** de la gamme.
+4. **Déclarer l'étape terminée** : le bouton s'active quand le métré est
+   atteint et tous les contrôles cochés. L'étape part au contrôle du chef.
+
+**Déclarer un blocage** : choisissez la nature (rupture de matériau, panne
+d'engin, intempéries, non-conformité du support, accès bloqué), la gravité,
+le retard estimé et, si besoin, une observation, puis **Transmettre l'alerte
+de blocage**.
+
+<figure class="mobile"><img src="images/mobile/e13_blocage.png"><figcaption>Déclaration d'un blocage.</figcaption></figure>
+
+### 4.6 Chef de chantier
+
+L'accueil **À valider en priorité** regroupe les **sorties à valider** et les
+**étapes à contrôler**, puis le stock du magasin, la fiche de route et les
+blocages en cours.
+
+<figure class="paire"><img src="images/mobile/a3_chef.png"><img src="images/mobile/e14_controles.png"><figcaption>Accueil du chef de chantier et contrôle des étapes déclarées.</figcaption></figure>
+
+- **Contrôles et réception** : pour chaque étape déclarée terminée, vérifiez
+  le métré et les contrôles cochés, puis **Valider** ou **Refuser** (avec un
+  motif). Une étape validée fait progresser l'avancement et prévient
+  l'acquéreur.
+- **Réaffecter** une étape à un autre technicien : la réaffectation reste
+  tracée.
+- Quand un chef déclare une étape **pour le compte d'un technicien**, elle
+  apparaît comme faite par délégation dans l'historique de l'étape.
+
+<figure class="paire"><img src="images/mobile/e15_reaffectation.png"><img src="images/mobile/e16_journal.png"><figcaption>Réaffectation d'une étape et journal.</figcaption></figure>
+
+### 4.7 Responsable technique
+
+Mêmes contrôles que le chef de chantier (onglet **À valider**), avec une vue
+sur les fiches de route. La configuration (gammes, paramètres, règles) se
+fait sur le poste de pilotage web.
+
+<figure class="mobile"><img src="images/mobile/a5_responsable.png"><figcaption>Accueil du responsable technique.</figcaption></figure>
+
+### 4.8 Profil
+
+L'onglet **Profil** affiche votre compte et votre téléphone, et permet de
+changer la **langue** (français, anglais, italien) et le **thème** (clair ou
+sombre), ainsi que de se déconnecter ou de retirer le compte du téléphone.
+
+<figure class="paire"><img src="images/mobile/profil.png"><img src="images/mobile/profil_it_sombre.png"><figcaption>Profil, en français (thème clair) et en italien (thème sombre).</figcaption></figure>
+
+## 5. Questions fréquentes
+
+**Je me suis trompé dans une saisie de stock.**
+Prévenez le gestionnaire de stock : il l'annule par un contre-mouvement. Le
+mouvement d'origine et son annulation restent visibles tous les deux.
+
+**Ma sortie n'apparaît pas dans le stock du bureau.**
+Regardez le bandeau de synchronisation du téléphone : la saisie attend
+peut-être le réseau. Elle part toute seule dès qu'il revient.
+
+**Je ne peux pas valider une sortie ou une étape.**
+Vous l'avez saisie vous-même : une autre personne doit la valider.
+
+**Mon téléphone a été perdu.**
+Prévenez l'administrateur : il le révoque dans Administration › Appareils.
+Rien de ce qui a déjà été synchronisé n'est perdu.
+
+**J'ai oublié mon PIN ou mon mot de passe.**
+Voyez l'administrateur du chantier.
+
+**Je ne vois pas un écran dont j'ai besoin.**
+L'administrateur peut l'ouvrir à votre rôle dans la matrice des droits.

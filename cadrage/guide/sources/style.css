@@ -1,0 +1,182 @@
+/* Mise en page des guides ChantierSync pour l'impression en PDF (A4).
+   Couleurs reprises de la charte : bleu nuit Schiavone et accents clairs. */
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+}
+
+:root {
+  --bleu: #0b2e5e;
+  --bleu-clair: #e6eef8;
+  --texte: #1d2733;
+  --gris: #5b6675;
+  --bordure: #d5dde8;
+  --alerte: #fdf3d8;
+  --alerte-bord: #e3b341;
+}
+
+body {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  color: var(--texte);
+  background: #ffffff;
+}
+
+h1 {
+  color: var(--bleu);
+  font-size: 24pt;
+  margin: 0 0 4mm;
+  padding-bottom: 3mm;
+  border-bottom: 3px solid var(--bleu);
+}
+
+/* Chaque grande partie commence sur une nouvelle page. */
+h2 {
+  color: var(--bleu);
+  font-size: 16pt;
+  margin-top: 0;
+  break-before: page;
+  border-bottom: 1px solid var(--bordure);
+  padding-bottom: 1.5mm;
+}
+
+h3 {
+  color: var(--bleu);
+  font-size: 12.5pt;
+  margin-top: 6mm;
+  break-after: avoid;
+}
+
+h4 {
+  font-size: 11pt;
+  margin-top: 4mm;
+  break-after: avoid;
+}
+
+p,
+li {
+  orphans: 3;
+  widows: 3;
+}
+
+a {
+  color: var(--bleu);
+  text-decoration: none;
+}
+
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 9pt;
+  background: var(--bleu-clair);
+  padding: 0 1mm;
+  border-radius: 2px;
+}
+
+pre {
+  background: #f4f7fb;
+  border: 1px solid var(--bordure);
+  border-left: 3px solid var(--bleu);
+  padding: 3mm;
+  font-size: 8.5pt;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 3mm 0;
+  font-size: 9.5pt;
+}
+
+th {
+  background: var(--bleu);
+  color: #ffffff;
+  text-align: left;
+  padding: 1.5mm 2mm;
+}
+
+td {
+  border-bottom: 1px solid var(--bordure);
+  padding: 1.5mm 2mm;
+  vertical-align: top;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+blockquote {
+  margin: 3mm 0;
+  padding: 2.5mm 4mm;
+  background: var(--alerte);
+  border-left: 4px solid var(--alerte-bord);
+}
+
+blockquote p {
+  margin: 1mm 0;
+}
+
+figure {
+  margin: 4mm 0;
+  text-align: center;
+  break-inside: avoid;
+}
+
+figure img {
+  max-width: 100%;
+  border: 1px solid var(--bordure);
+  border-radius: 2mm;
+}
+
+/* Captures du téléphone : très hautes, on borne leur hauteur pour qu'une
+   paire tienne avec son texte sur une page. */
+figure.mobile img,
+figure.paire img {
+  width: auto;
+  height: auto;
+  max-width: 75mm;
+  max-height: 150mm;
+}
+
+figure.paire {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8mm;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+figcaption {
+  font-size: 9pt;
+  color: var(--gris);
+  margin-top: 1.5mm;
+  font-style: italic;
+  width: 100%;
+}
+
+.garde {
+  font-size: 11pt;
+  color: var(--gris);
+}
+
+.toc ul {
+  list-style: none;
+  padding-left: 5mm;
+}
+
+.toc > ul {
+  padding-left: 0;
+}
+
+.toc a {
+  color: var(--texte);
+}
