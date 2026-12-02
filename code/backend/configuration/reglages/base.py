@@ -286,12 +286,14 @@ USE_TZ = True
 # ---------------------------------------------------------------------------
 STATIC_URL = "/static/"
 # Hors production, whitenoise sert les fichiers directement depuis les
-# applications ; STATIC_ROOT (dossier de « collectstatic ») n'est défini
-# qu'en production.
+# applications, sans manifeste : STATIC_ROOT (dossier de « collectstatic »)
+# et le stockage compressé à manifeste ne sont définis qu'en production. Le
+# manifeste ici faisait échouer en 500 l'administration au poste de
+# développement.
 WHITENOISE_USE_FINDERS = True
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 
 # ---------------------------------------------------------------------------

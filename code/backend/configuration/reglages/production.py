@@ -28,6 +28,12 @@ DEBUG = False
 # code/.gitignore, « /backend/staticfiles/ »).
 STATIC_ROOT = RACINE / "staticfiles"
 WHITENOISE_USE_FINDERS = False
+# Noms de fichiers à empreinte et versions compressées, préparés par
+# « collectstatic » : mise en cache longue durée côté navigateur.
+STORAGES = {
+    **STORAGES,  # noqa: F405
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
 
 # HTTPS imposé ; la plateforme termine TLS devant l'application.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
