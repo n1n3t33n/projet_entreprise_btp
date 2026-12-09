@@ -5,13 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import type { AvancementAgrege, EvenementJournal } from '@/features/pilotage/types'
-import {
-  repartitionEtapes,
-  repartitionStatuts,
-  repartitionStock,
-  sommeComptesEtapes,
-  totalParts,
-} from './repartitions'
+import { repartitionEtapes, repartitionStock, sommeComptesEtapes, totalParts } from './repartitions'
 import { cumulParJour, mesuresAvancement } from './series'
 import { aDuDeclareNonValide, calculerVenn } from './venn'
 import { logementsASuivre, rangEtapeCourante } from './priorites'
@@ -210,25 +204,6 @@ describe('calculerVenn', () => {
     expect(region(['enRetard', 'bloques'])).toEqual(['A02'])
     expect(region(['enRetard', 'bloques', 'aControler'])).toEqual(['A03'])
     expect(region(['bloques'])).toEqual([])
-  })
-})
-
-describe('repartitionStatuts', () => {
-  it('compte chaque étape une fois, à faire et en cours groupées', () => {
-    const parts = repartitionStatuts([
-      'validee',
-      'validee',
-      'terminee_declaree',
-      'bloquee',
-      'en_cours',
-      'a_faire',
-    ])
-    expect(parts).toEqual([
-      { cle: 'validees', valeur: 2 },
-      { cle: 'aControler', valeur: 1 },
-      { cle: 'bloquees', valeur: 1 },
-      { cle: 'restantes', valeur: 2 },
-    ])
   })
 })
 

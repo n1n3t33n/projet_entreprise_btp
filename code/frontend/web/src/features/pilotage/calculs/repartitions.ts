@@ -7,7 +7,7 @@
   un camembert fait bien 100 %.
 */
 
-import type { AvancementAgrege, StatutEtape, SyntheseStock } from '@/features/pilotage/types'
+import type { AvancementAgrege, SyntheseStock } from '@/features/pilotage/types'
 
 /** Une part d'un tout, identifiée par une clé stable (la couleur suit la clé). */
 export type Part<C extends string = string> = {
@@ -98,21 +98,4 @@ export function repartitionStock(synthese: SyntheseStock): Part<GroupeStock>[] {
 /** Total des valeurs d'une répartition. */
 export function totalParts(parts: readonly Part[]): number {
   return parts.reduce((somme, part) => somme + part.valeur, 0)
-}
-
-/**
- * Répartition d'une liste d'étapes par état, quand on dispose des étapes une
- * à une (logement de l'acquéreur) plutôt que d'un agrégat. Les étapes
- * terminées déclarées sont « à contrôler » ; « à faire » et « en cours »
- * restent groupées, comme dans `repartitionEtapes`, pour un même graphique.
- */
-export function repartitionStatuts(statuts: readonly StatutEtape[]): Part<GroupeEtapes>[] {
-  const compter = (...cherches: StatutEtape[]) =>
-    statuts.filter((statut) => cherches.includes(statut)).length
-  return [
-    { cle: 'validees', valeur: compter('validee') },
-    { cle: 'aControler', valeur: compter('terminee_declaree') },
-    { cle: 'bloquees', valeur: compter('bloquee') },
-    { cle: 'restantes', valeur: compter('a_faire', 'en_cours') },
-  ]
 }

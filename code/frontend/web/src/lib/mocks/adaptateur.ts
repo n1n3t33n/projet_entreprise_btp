@@ -32,8 +32,11 @@ import { routerImport } from '@/lib/mocks/adaptateur-import'
 import { routerEquipes } from '@/lib/mocks/adaptateur-equipes'
 import { routerAcquereur } from '@/lib/mocks/adaptateur-acquereur'
 
-/** Latence simulée par défaut : assez courte pour ne jamais montrer d'indicateur. */
-const LATENCE_PAR_DEFAUT_MS = 280
+/**
+ * Latence simulée par défaut : aucune. Une réponse rapide reste rapide ; on
+ * n'ajoute jamais d'attente artificielle pour « montrer » un chargement.
+ */
+const LATENCE_PAR_DEFAUT_MS = 0
 
 /**
  * Latence simulée, réglable par `VITE_MOCK_LATENCE_MS` pour observer les
@@ -48,8 +51,12 @@ function lireLatence(): number {
 
 const LATENCE_MS = lireLatence()
 
-function attendre(ms: number): Promise<void> {
-  return new Promise((resoudre) => {
+/** Attend `ms` millisecondes ; sans latence, ne retarde rien. */
+async function attendre(ms: number): Promise<void> {
+  if (ms <= 0) {
+    return
+  }
+  await new Promise((resoudre) => {
     setTimeout(resoudre, ms)
   })
 }
