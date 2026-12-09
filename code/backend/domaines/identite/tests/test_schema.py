@@ -73,6 +73,10 @@ TABLES_MPD = {
 # ordonnancés).
 TABLES_TECHNIQUES = {"execution_traitement"}
 
+# Tables hors MPD ajoutées à la demande du client, à reporter au MCD/MLD/MPD :
+# photo réelle par article (2026-12-09, référentiels 0005).
+TABLES_HORS_MPD = {"photo_article"}
+
 # Tables internes de Django tolérées (écart Q7-4 au strict minimum) : pas de
 # django_session grâce aux cookies signés (arbitrage Q5).
 TABLES_DJANGO = {
@@ -279,7 +283,7 @@ def test_seules_les_tables_attendues_existent() -> None:
         "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
         "WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND NOT c.relispartition"
     )
-    assert tables == TABLES_MPD | TABLES_DJANGO | TABLES_TECHNIQUES
+    assert tables == TABLES_MPD | TABLES_DJANGO | TABLES_TECHNIQUES | TABLES_HORS_MPD
 
 
 def test_la_nullite_des_cles_etrangeres_suit_le_mcd() -> None:

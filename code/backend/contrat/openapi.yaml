@@ -2242,6 +2242,91 @@ paths:
               schema:
                 $ref: '#/components/schemas/Article'
           description: ''
+  /api/referentiels/articles/{id_article}/photo:
+    get:
+      operationId: referentiels_articles_photo_retrieve
+      description: |-
+        GET, PUT et DELETE /api/referentiels/articles/{id}/photo.
+
+        PUT reçoit un formulaire multipart (champ ``photo``) ; l'image est
+        contrôlée et ré-encodée par ``photos.normaliser``. GET renvoie l'image
+        elle-même (WebP) : le client la lit avec son jeton, puis l'affiche.
+      parameters:
+      - in: path
+        name: id_article
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - referentiels
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    put:
+      operationId: referentiels_articles_photo_update
+      description: |-
+        GET, PUT et DELETE /api/referentiels/articles/{id}/photo.
+
+        PUT reçoit un formulaire multipart (champ ``photo``) ; l'image est
+        contrôlée et ré-encodée par ``photos.normaliser``. GET renvoie l'image
+        elle-même (WebP) : le client la lit avec son jeton, puis l'affiche.
+      parameters:
+      - in: path
+        name: id_article
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - referentiels
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo:
+                  type: string
+                  format: binary
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+          description: ''
+    delete:
+      operationId: referentiels_articles_photo_destroy
+      description: |-
+        GET, PUT et DELETE /api/referentiels/articles/{id}/photo.
+
+        PUT reçoit un formulaire multipart (champ ``photo``) ; l'image est
+        contrôlée et ré-encodée par ``photos.normaliser``. GET renvoie l'image
+        elle-même (WebP) : le client la lit avec son jeton, puis l'affiche.
+      parameters:
+      - in: path
+        name: id_article
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - referentiels
+      security:
+      - jetonPorteur: []
+      responses:
+        '204':
+          description: No response body
   /api/referentiels/categories:
     get:
       operationId: referentiels_categories_list
@@ -3028,11 +3113,17 @@ components:
           nullable: true
         unite_mesure_code_unite:
           type: string
+        photo_maj:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
       required:
       - code
       - designation
       - id_article
       - origine
+      - photo_maj
       - unite_mesure_code_unite
     ArticleRequest:
       type: object
@@ -3089,6 +3180,10 @@ components:
         code_categorie:
           type: string
           nullable: true
+        photo_maj:
+          type: string
+          format: date-time
+          nullable: true
       required:
       - actif
       - code
@@ -3097,6 +3192,7 @@ components:
       - designation
       - id_article
       - origine
+      - photo_maj
       - unite_base
     AvancementAgrege:
       type: object

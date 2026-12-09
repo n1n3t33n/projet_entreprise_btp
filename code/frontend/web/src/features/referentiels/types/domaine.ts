@@ -54,6 +54,8 @@ export type Article = {
   actif: boolean
   codeCategorie: string
   codeUnite: string
+  /** Date de la photo (version), `null` sans photo. */
+  photoMaj: string | null
 }
 
 /** Magasin de stockage (CL-2 / MPD-2 `magasin`). */

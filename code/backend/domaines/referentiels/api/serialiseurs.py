@@ -67,6 +67,8 @@ class ArticleSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
     unite_mesure_code_unite = serializers.PrimaryKeyRelatedField(
         source="unite_mesure", queryset=selecteurs.unites()
     )
+    # Date de la photo (null sans photo) : sert aussi de version pour le cache.
+    photo_maj = serializers.DateTimeField(source="date_photo", read_only=True, allow_null=True)
 
     class Meta:
         model = Article
@@ -79,8 +81,9 @@ class ArticleSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
             "actif",
             "categorie_article_code_categorie",
             "unite_mesure_code_unite",
+            "photo_maj",
         ]
-        read_only_fields = ["id_article"]
+        read_only_fields = ["id_article", "photo_maj"]
 
     def validate_code_barre(self, valeur: str | None) -> str | None:
         # Une chaîne vide n'est pas un code-barres : elle violerait l'unicité.

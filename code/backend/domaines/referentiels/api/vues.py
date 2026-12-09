@@ -7,19 +7,22 @@ données par la migration ``referentiels 0003``.
 
 from typing import Any
 
+from django.http import HttpResponse
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from domaines.identite.permissions import ADroit
-from domaines.referentiels import selecteurs, services
+from domaines.referentiels import photos, selecteurs, services
 from domaines.referentiels.api import serialiseurs as s
-from domaines.referentiels.models import Article, CorpsEtat, RegleValidation
+from domaines.referentiels.models import Article, CorpsEtat, PhotoArticle, RegleValidation
 from socle import importation
-from socle.api_outils import obtenir_ou_404
+from socle.api_outils import donnee_invalide, obtenir_ou_404
 from socle.reseau import adresse_client
 
 
@@ -89,6 +92,61 @@ class VueArticle(APIView):
         )
         donnees = _valider(s.ArticleSerializer, request.data, article)
         return Response(s.ArticleSerializer(services.enregistrer(article, donnees)).data)
+
+
+class VuePhotoArticle(APIView):
+    """GET, PUT et DELETE /api/referentiels/articles/{id}/photo.
+
+    PUT reçoit un formulaire multipart (champ ``photo``) ; l'image est
+    contrôlée et ré-encodée par ``photos.normaliser``. GET renvoie l'image
+    elle-même (WebP) : le client la lit avec son jeton, puis l'affiche.
+    """
+
+    parser_classes = [MultiPartParser]
+
+    def get_permissions(self) -> list[Any]:
+        return droit("articles", "LIRE" if self.request.method == "GET" else "MODIFIER")
+
+    def _article(self, id_article: str) -> Article:
+        return obtenir_ou_404(
+            selecteurs.articles(), "Cet article est introuvable.", id_article=id_article
+        )
+
+    @extend_schema(responses={(200, "image/webp"): OpenApiTypes.BINARY})
+    def get(self, request: Request, id_article: str) -> HttpResponse:
+        photo = obtenir_ou_404(
+            PhotoArticle.objects.all(),
+            "Cet article n'a pas de photo.",
+            article_id=id_article,
+        )
+        reponse = HttpResponse(bytes(photo.contenu), content_type=photo.type_mime)
+        # L'adresse change avec la photo (paramètre de version côté client) :
+        # une copie privée peut donc être gardée longtemps.
+        reponse["Cache-Control"] = "private, max-age=86400"
+        reponse["X-Content-Type-Options"] = "nosniff"
+        return reponse
+
+    @extend_schema(
+        request={
+            "multipart/form-data": {
+                "type": "object",
+                "properties": {"photo": {"type": "string", "format": "binary"}},
+            }
+        },
+        responses=s.ArticleSerializer,
+    )
+    def put(self, request: Request, id_article: str) -> Response:
+        article = self._article(id_article)
+        fichier = request.FILES.get(photos.CHAMP_PHOTO)
+        if fichier is None:
+            raise donnee_invalide(photos.CHAMP_PHOTO, "Aucune image reçue.")
+        photos.enregistrer(article, fichier)
+        return Response(s.ArticleSerializer(self._article(id_article)).data)
+
+    @extend_schema(responses={204: None})
+    def delete(self, request: Request, id_article: str) -> Response:
+        photos.retirer(self._article(id_article))
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # --- Corps d'état et gammes (EF-REF-05, EF-REF-09) --------------------------

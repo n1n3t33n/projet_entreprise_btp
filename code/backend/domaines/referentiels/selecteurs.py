@@ -29,7 +29,12 @@ def unites() -> QuerySet[UniteMesure]:
 
 
 def articles() -> QuerySet[Article]:
-    return Article.objects.select_related("unite_mesure", "categorie_article").order_by("code")
+    # La date de la photo suffit au catalogue : jamais ses octets.
+    return (
+        Article.objects.select_related("unite_mesure", "categorie_article", "photo")
+        .defer("photo__contenu")
+        .order_by("code")
+    )
 
 
 def corps_etat() -> QuerySet[CorpsEtat]:

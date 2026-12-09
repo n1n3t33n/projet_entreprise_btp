@@ -32,7 +32,7 @@ import {
   type SelectionStock,
 } from '@/features/stock/calculs/selection'
 import { tr } from '@/i18n/tr'
-import { VignetteArticle } from '@/components/illustrations'
+import { VignettePhotoArticle } from '@/components/illustrations'
 
 const ORDRE_NIVEAU: Record<NiveauSeuil, number> = { vide: 0, critique: 1, mini: 2, plein: 3 }
 
@@ -128,7 +128,12 @@ export function ListeArticlesStock({
       entete: tr('Désignation'),
       rendu: (ligne) => (
         <span className="flex items-center gap-3">
-          <VignetteArticle codeFamille={ligne.codeFamille} designation={ligne.designation} />
+          <VignettePhotoArticle
+            idArticle={ligne.idArticle}
+            photoMaj={ligne.photoMaj}
+            codeFamille={ligne.codeFamille}
+            designation={ligne.designation}
+          />
           <span className="min-w-0">{ligne.designation}</span>
         </span>
       ),

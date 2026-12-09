@@ -22,6 +22,9 @@ import {
   modifierLogementMock,
   modifierMagasinMock,
   modifierZoneMock,
+  enregistrerPhotoMock,
+  lirePhotoMock,
+  retirerPhotoMock,
 } from '@/lib/mocks/referentiels-grand-bassam'
 
 function reponse<T>(config: InternalAxiosRequestConfig, data: T, status = 200): AxiosResponse<T> {
@@ -76,6 +79,28 @@ export function routerReferentiels(
   if (methode === 'put' && articleMatch) {
     const article = modifierArticleMock(articleMatch[1] ?? '', corpsJson(config))
     return article ? reponse(config, article) : reponse(config, null, 404)
+  }
+
+  const photoMatch = url.match(new RegExp('^/referentiels/articles/([^/]+)/photo$'))
+  if (photoMatch) {
+    const id = photoMatch[1] ?? ''
+    if (methode === 'get') {
+      const photo = lirePhotoMock(id)
+      return photo ? reponse(config, photo) : reponse(config, null, 404)
+    }
+    if (methode === 'put') {
+      const fichier = config.data instanceof FormData ? config.data.get('photo') : null
+      const resultat = enregistrerPhotoMock(id, fichier)
+      if (!resultat) {
+        return reponse(config, null, 404)
+      }
+      return 'refus' in resultat
+        ? reponse(config, { details: { photo: [resultat.refus] } }, 400)
+        : reponse(config, resultat.article)
+    }
+    if (methode === 'delete') {
+      return reponse(config, null, retirerPhotoMock(id) ? 204 : 404)
+    }
   }
 
   /* ------------------------------- Magasins ------------------------------ */

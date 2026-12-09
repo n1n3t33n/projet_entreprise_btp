@@ -15,6 +15,7 @@ Les quantités sont en numeric(14,3), jamais en flottant (MPD § 6.5).
 """
 
 import uuid
+from datetime import datetime
 
 from django.db import models
 from django.db.models import Q
@@ -123,6 +124,48 @@ class Article(models.Model):
 
     def __str__(self) -> str:
         return self.designation
+
+    @property
+    def date_photo(self) -> "datetime | None":
+        """Date de la photo de l'article, ou None s'il n'en a pas. Sert aussi
+        de « version » de la photo côté client (cache)."""
+        try:
+            return self.photo.date_maj
+        except PhotoArticle.DoesNotExist:
+            return None
+
+
+class PhotoArticle(models.Model):
+    """Photo d'un article (0 ou 1 par article).
+
+    HORS MPD : ajoutée à la demande du client (« photo réelle par article »,
+    décision du 2026-12-09, à reporter au MCD/MLD/MPD-3). Table à part pour
+    que la lecture du catalogue ne transporte jamais les octets de l'image.
+
+    Stockée en base (bytea) : le PaaS n'a pas de disque persistant (réglages
+    ``STORAGES``). L'image est toujours ré-encodée par le serveur
+    (``photos.normaliser``) : format, taille et métadonnées maîtrisés.
+    """
+
+    article = models.OneToOneField(
+        Article,
+        on_delete=models.CASCADE,
+        primary_key=True,
+        db_column="article_id_article",
+        related_name="photo",
+    )
+    contenu = models.BinaryField()
+    type_mime = models.CharField(max_length=32)
+    largeur = models.PositiveIntegerField()
+    hauteur = models.PositiveIntegerField()
+    date_maj = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "photo_article"
+        verbose_name = "photo d'article"
+
+    def __str__(self) -> str:
+        return f"Photo de {self.article_id}"
 
 
 class Conditionnement(models.Model):

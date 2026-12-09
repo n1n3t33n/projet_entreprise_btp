@@ -49,6 +49,7 @@ class ArticleStockSerializer(serializers.Serializer):  # type: ignore[type-arg]
     actif = serializers.BooleanField()
     unite_base = UniteBaseSerializer(source="unite_mesure")
     code_categorie = serializers.CharField(source="categorie_article_id", allow_null=True)
+    photo_maj = serializers.DateTimeField(source="date_photo", allow_null=True)
 
 
 class SeuilSerializer(serializers.Serializer):  # type: ignore[type-arg]

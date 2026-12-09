@@ -19,6 +19,10 @@ python-dotenv==1.2.4
 # automatique chiffrée ») ; bibliothèque de référence, B7.
 cryptography==50.0.2
 
+# Contrôle et ré-encodage des photos d'articles (domaines/referentiels/photos) :
+# format reconnu par le contenu, métadonnées retirées, taille bornée.
+Pillow==13.0.0
+
 # --- Pilote PostgreSQL 16 ---
 psycopg==3.3.9
 psycopg-binary==3.3.9

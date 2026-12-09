@@ -9,6 +9,11 @@ urlpatterns = [
     path("referentiels/unites", vues.VueUnites.as_view(), name="unites"),
     path("referentiels/articles", vues.VueArticles.as_view(), name="articles"),
     path("referentiels/articles/<uuid:id_article>", vues.VueArticle.as_view(), name="article"),
+    path(
+        "referentiels/articles/<uuid:id_article>/photo",
+        vues.VuePhotoArticle.as_view(),
+        name="article-photo",
+    ),
     path("gammes/corps-etat", vues.VueCorpsEtat.as_view(), name="corps-etat"),
     path("gammes/corps-etat/<str:code>", vues.VueUnCorpsEtat.as_view(), name="un-corps-etat"),
     path("gammes", vues.VueGammes.as_view(), name="gammes"),

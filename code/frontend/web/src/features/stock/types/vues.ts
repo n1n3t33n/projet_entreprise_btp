@@ -37,6 +37,8 @@ export type LigneStock = {
   seuilCritique: number
   actif: boolean
   codeBarre: string | null
+  /** Date de la photo (version), `null` sans photo. */
+  photoMaj: string | null
 }
 
 /** Critères de filtrage de la liste de stock. */
