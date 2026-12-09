@@ -82,6 +82,7 @@ class _CarteProgression extends StatelessWidget {
                 child: ChiffreCle(
                   valeur: compte(StatutEtape.aFaire),
                   libelle: t.etapeAFaire,
+                  onTap: onOuvrir,
                 ),
               ),
               const SizedBox(width: 8),
@@ -90,6 +91,7 @@ class _CarteProgression extends StatelessWidget {
                   valeur: compte(StatutEtape.enCours),
                   libelle: t.etapeEnCours,
                   ton: Ton.info,
+                  onTap: onOuvrir,
                 ),
               ),
               const SizedBox(width: 8),
@@ -98,6 +100,7 @@ class _CarteProgression extends StatelessWidget {
                   valeur: faites,
                   libelle: t.etapesFaites,
                   ton: Ton.succes,
+                  onTap: onOuvrir,
                 ),
               ),
             ],

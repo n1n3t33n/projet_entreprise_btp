@@ -1313,4 +1313,7 @@ class TraductionsFr extends Traductions {
 
   @override
   String get exportIndisponible => 'Export impossible sur cet appareil.';
+
+  @override
+  String get voirDetail => 'Voir le détail';
 }
