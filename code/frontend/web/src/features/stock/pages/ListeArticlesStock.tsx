@@ -23,10 +23,23 @@ import type { NiveauSeuil } from '@/lib/seuils'
 import { formatQuantite } from '@/lib/format'
 import { LIBELLE_NIVEAU } from '@/features/stock/presentation/libelles'
 import type { FiltreStock, LigneStock } from '@/features/stock/types'
+import {
+  NIVEAUX_SEUIL,
+  REGROUPEMENTS_STOCK,
+  articleCorrespond,
+  lienStock,
+  type RegroupementStock,
+  type SelectionStock,
+} from '@/features/stock/calculs/selection'
 import { tr } from '@/i18n/tr'
 
 const ORDRE_NIVEAU: Record<NiveauSeuil, number> = { vide: 0, critique: 1, mini: 2, plein: 3 }
-const NIVEAUX: NiveauSeuil[] = ['vide', 'critique', 'mini', 'plein']
+
+const LIBELLE_REGROUPEMENT: Record<RegroupementStock, string> = {
+  'a-surveiller': tr('À surveiller'),
+  'sous-critique': tr('Sous le seuil critique'),
+  negatifs: tr('Stocks négatifs'),
+}
 
 export type ListeArticlesStockProps = {
   lignes: LigneStock[]
@@ -72,7 +85,7 @@ export function ListeArticlesStock({
   const lignesFiltrees = useMemo(() => {
     const recherche = sansAccents(filtre.recherche.trim())
     return lignes.filter((ligne) => {
-      if (filtre.niveau !== 'tous' && ligne.niveau !== filtre.niveau) {
+      if (!articleCorrespond(ligne, filtre.niveau)) {
         return false
       }
       if (filtre.codeFamille !== 'toutes' && ligne.codeFamille !== filtre.codeFamille) {
@@ -89,10 +102,15 @@ export function ListeArticlesStock({
   }, [lignes, filtre])
 
   const indicateurs = useMemo(() => {
-    const aSurveiller = lignes.filter((ligne) => ligne.niveau !== 'plein').length
-    const ruptures = lignes.filter((ligne) => ligne.niveau === 'vide').length
-    const anomalies = lignes.filter((ligne) => ligne.quantite < 0).length
-    return { total: lignes.length, aSurveiller, ruptures, anomalies }
+    // Mêmes règles que les filtres auxquels chaque indicateur mène.
+    const compter = (selection: SelectionStock) =>
+      lignes.filter((ligne) => articleCorrespond(ligne, selection)).length
+    return {
+      total: lignes.length,
+      aSurveiller: compter('a-surveiller'),
+      ruptures: compter('vide'),
+      anomalies: compter('negatifs'),
+    }
   }, [lignes])
 
   const colonnes: ColonneTable<LigneStock>[] = [
@@ -182,24 +200,32 @@ export function ListeArticlesStock({
             valeur={indicateurs.total}
             icone={Package}
             accent="marine"
+            lien={lienStock('tous')}
+            libelleLien={tr('Tous les articles')}
           />
           <KpiCard
             libelle={tr('À surveiller')}
             valeur={indicateurs.aSurveiller}
             icone={Warning}
             accent="or"
+            lien={lienStock('a-surveiller')}
+            libelleLien={tr('Articles concernés')}
           />
           <KpiCard
             libelle={tr('En rupture')}
             valeur={indicateurs.ruptures}
             icone={WarningOctagon}
             accent="danger"
+            lien={lienStock('vide')}
+            libelleLien={tr('Articles concernés')}
           />
           <KpiCard
             libelle={tr('Anomalies de stock')}
             valeur={indicateurs.anomalies}
             icone={WarningOctagon}
             accent="danger"
+            lien={lienStock('negatifs')}
+            libelleLien={tr('Articles concernés')}
           />
         </>
       }
@@ -240,12 +266,21 @@ export function ListeArticlesStock({
             actif={filtre.niveau === 'tous'}
             onBasculer={() => onFiltre({ ...filtre, niveau: 'tous' })}
           />
-          {NIVEAUX.map((niveau) => (
+          {NIVEAUX_SEUIL.map((niveau) => (
             <FilterPill
               key={niveau}
               libelle={LIBELLE_NIVEAU[niveau]}
               actif={filtre.niveau === niveau}
               onBasculer={() => onFiltre({ ...filtre, niveau })}
+            />
+          ))}
+          <span className="mx-1 h-6 w-px bg-bordure" aria-hidden />
+          {REGROUPEMENTS_STOCK.map((regroupement) => (
+            <FilterPill
+              key={regroupement}
+              libelle={LIBELLE_REGROUPEMENT[regroupement]}
+              actif={filtre.niveau === regroupement}
+              onBasculer={() => onFiltre({ ...filtre, niveau: regroupement })}
             />
           ))}
         </>

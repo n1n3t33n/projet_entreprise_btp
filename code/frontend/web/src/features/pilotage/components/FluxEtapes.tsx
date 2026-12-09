@@ -38,8 +38,11 @@ const CLASSES_PALIER_LIEN =
 
 type FluxEtapesProps = {
   parts: Part<GroupeEtapes>[]
-  /** Écran de détail ouvert au clic sur un palier ; sans lien, les paliers sont de simples cases. */
-  lienDetail?: string
+  /**
+   * Vue détaillée (déjà filtrée) ouverte au clic sur chaque palier ; un palier
+   * sans lien reste une simple case.
+   */
+  liens?: Partial<Record<GroupeEtapes, string>>
 }
 
 type PalierProps = {
@@ -110,7 +113,7 @@ function Liaison() {
   )
 }
 
-export function FluxEtapes({ parts, lienDetail }: FluxEtapesProps) {
+export function FluxEtapes({ parts, liens }: FluxEtapesProps) {
   const total = totalParts(parts)
   const valeurDe = (groupe: GroupeEtapes) => parts.find((part) => part.cle === groupe)?.valeur
   const parcours = PARCOURS.filter((groupe) => valeurDe(groupe) !== undefined)
@@ -129,7 +132,7 @@ export function FluxEtapes({ parts, lienDetail }: FluxEtapesProps) {
               groupe={groupe}
               valeur={valeurDe(groupe) ?? 0}
               total={total}
-              lien={lienDetail}
+              lien={liens?.[groupe]}
             />
           </li>
         ))}
@@ -140,7 +143,7 @@ export function FluxEtapes({ parts, lienDetail }: FluxEtapesProps) {
           aria-hidden="true"
           className="ml-6 w-4 shrink-0 rounded-bl-controle border-b-2 border-l-2 border-dashed border-bordure"
         />
-        <Palier groupe="bloquees" valeur={bloquees} total={total} lien={lienDetail} />
+        <Palier groupe="bloquees" valeur={bloquees} total={total} lien={liens?.bloquees} />
       </div>
 
       <p className="text-xs text-texte-secondaire">
