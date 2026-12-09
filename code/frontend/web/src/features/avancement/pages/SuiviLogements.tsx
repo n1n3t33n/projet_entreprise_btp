@@ -24,6 +24,7 @@ import {
   TON_STATUT_LOGEMENT,
 } from '@/features/avancement/presentation/libelles'
 import type { FiltreAvancement, LigneLogement, Zone } from '@/features/avancement/types'
+import { logementCorrespond, type EtatLogements } from '@/features/avancement/calculs/selection'
 import { tr } from '@/i18n/tr'
 
 export type SuiviLogementsProps = {
@@ -37,6 +38,14 @@ export type SuiviLogementsProps = {
 
 function sansAccents(valeur: string): string {
   return valeur.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+}
+
+const ETATS_LOGEMENTS: readonly EtatLogements[] = ['tous', 'bloques', 'en-retard']
+
+const LIBELLE_ETAT_LOGEMENTS: Record<EtatLogements, string> = {
+  tous: tr('Tous les états'),
+  bloques: tr('Avec blocage'),
+  'en-retard': tr('En retard'),
 }
 
 export function SuiviLogements({
@@ -54,6 +63,9 @@ export function SuiviLogements({
         filtre.idZone !== 'toutes' &&
         !ligne.libelleZone.includes(zoneLibelle(zones, filtre.idZone))
       ) {
+        return false
+      }
+      if (!logementCorrespond(ligne, filtre.logements)) {
         return false
       }
       if (recherche.length > 0) {
@@ -188,6 +200,15 @@ export function SuiviLogements({
             libelle={zone.nom}
             actif={filtre.idZone === zone.idZone}
             onBasculer={() => onFiltre({ ...filtre, idZone: zone.idZone })}
+          />
+        ))}
+        <span className="mx-1 h-6 w-px bg-bordure" aria-hidden />
+        {ETATS_LOGEMENTS.map((etat) => (
+          <FilterPill
+            key={etat}
+            libelle={LIBELLE_ETAT_LOGEMENTS[etat]}
+            actif={filtre.logements === etat}
+            onBasculer={() => onFiltre({ ...filtre, logements: etat })}
           />
         ))}
       </div>

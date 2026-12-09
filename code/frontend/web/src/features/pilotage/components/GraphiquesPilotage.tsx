@@ -35,6 +35,7 @@ import {
   APPARENCE_GROUPE_STOCK,
   SERIES_AVANCEMENT,
   SERIES_CUMUL,
+  LIENS_PARCOURS_ETAPES,
 } from '@/features/pilotage/presentation/graphiques'
 import {
   FILTRES_JOURNAL_VIDES,
@@ -46,6 +47,7 @@ import { formatJourCourt } from '@/lib/format'
 import type { EtatRequete } from '@/lib/hooks/useRequete'
 import { useRequete } from '@/lib/hooks/useRequete'
 import { tr } from '@/i18n/tr'
+import { lienAvancement } from '@/features/avancement/calculs/selection'
 
 type Etat<T> = EtatRequete<T> & { recharger: () => void }
 
@@ -59,7 +61,7 @@ type GraphiquesPilotageProps = {
   stock: Etat<SyntheseStock | null>
 }
 
-const LIEN_AVANCEMENT = '/avancement'
+const LIEN_AVANCEMENT = lienAvancement()
 
 async function rien<T>(valeur: T): Promise<T> {
   return valeur
@@ -136,7 +138,7 @@ export function GraphiquesPilotage({
                   ) : (
                     <FluxEtapes
                       parts={repartitionEtapes(donnees, nombreAControler)}
-                      lienDetail={LIEN_AVANCEMENT}
+                      liens={LIENS_PARCOURS_ETAPES}
                     />
                   )
                 }

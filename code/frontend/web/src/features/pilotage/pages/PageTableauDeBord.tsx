@@ -72,6 +72,10 @@ import type { AlerteEtape, MouvementRecent } from '@/features/pilotage/types'
 import { useRequete } from '@/lib/hooks/useRequete'
 import { formatDate, formatDateHeure, formatQuantite } from '@/lib/format'
 import { tr } from '@/i18n/tr'
+import { useDroits } from '@/app/droits-context'
+import { useRole } from '@/app/role-context'
+import { lienAvancement } from '@/features/avancement/calculs/selection'
+import { lienStock } from '@/features/stock/calculs/selection'
 
 type Groupement = 'zone' | 'corpsEtat' | 'logement'
 
@@ -83,6 +87,11 @@ async function aucuneDonnee<T>(valeur: T): Promise<T> {
 export function PageTableauDeBord() {
   const capacites = useCapacitesPilotage()
   const panneaux = usePanneauxPilotage()
+  // Un indicateur ne devient lien que si le rôle a le droit d'ouvrir l'écran visé.
+  const { role } = useRole()
+  const { ecranAutorise } = useDroits()
+  const versAvancement = ecranAutorise('avancement', role)
+  const versStock = ecranAutorise('stock', role)
   const [groupement, setGroupement] = useState<Groupement>('zone')
 
   const chantierEtat = useRequete(
@@ -181,6 +190,7 @@ export function PageTableauDeBord() {
           icone={ClipboardText}
           accent="marine"
           chargement={chantierEtat.statut === 'chargement'}
+          lien={versAvancement ? lienAvancement() : undefined}
         />
         <KpiCard
           libelle={tr('Reste à contrôler')}
@@ -192,6 +202,8 @@ export function PageTableauDeBord() {
           icone={ClipboardText}
           accent="or"
           chargement={chantierEtat.statut === 'chargement'}
+          lien={versAvancement ? lienAvancement({ vue: 'a-valider' }) : undefined}
+          libelleLien={tr('Ouvrir la file de validation')}
         />
         <KpiCard
           libelle={tr('Étapes en retard')}
@@ -199,6 +211,8 @@ export function PageTableauDeBord() {
           icone={Clock}
           accent="or"
           chargement={chantierEtat.statut === 'chargement'}
+          lien={versAvancement ? lienAvancement({ logements: 'en-retard' }) : undefined}
+          libelleLien={tr('Logements concernés')}
         />
         <KpiCard
           libelle={tr('Étapes bloquées')}
@@ -206,6 +220,8 @@ export function PageTableauDeBord() {
           icone={Prohibit}
           accent="danger"
           chargement={chantierEtat.statut === 'chargement'}
+          lien={versAvancement ? lienAvancement({ logements: 'bloques' }) : undefined}
+          libelleLien={tr('Logements concernés')}
         />
       </div>
 
@@ -293,6 +309,8 @@ export function PageTableauDeBord() {
             icone={Package}
             accent="marine"
             chargement={stockEtat.statut === 'chargement'}
+            lien={versStock ? lienStock() : undefined}
+            libelleLien={tr('Tous les articles')}
           />
           <KpiCard
             libelle={tr('Sous le seuil critique')}
@@ -300,6 +318,8 @@ export function PageTableauDeBord() {
             icone={Warning}
             accent="danger"
             chargement={stockEtat.statut === 'chargement'}
+            lien={versStock ? lienStock('sous-critique') : undefined}
+            libelleLien={tr('Articles concernés')}
           />
           <KpiCard
             libelle={tr('Stocks négatifs à corriger')}
@@ -307,6 +327,8 @@ export function PageTableauDeBord() {
             icone={WarningOctagon}
             accent="danger"
             chargement={stockEtat.statut === 'chargement'}
+            lien={versStock ? lienStock('negatifs') : undefined}
+            libelleLien={tr('Articles concernés')}
           />
         </div>
       )}

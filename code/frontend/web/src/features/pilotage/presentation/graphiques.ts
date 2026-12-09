@@ -12,6 +12,7 @@ import { COULEURS_GRAPHE } from '@/components/graphiques'
 import type { GroupeEtapes, GroupeStock } from '@/features/pilotage/calculs/repartitions'
 import type { EnsembleLogements } from '@/features/pilotage/calculs/venn'
 import { tr } from '@/i18n/tr'
+import { lienAvancement } from '@/features/avancement/calculs/selection'
 
 type Apparence = { libelle: string; couleur: string }
 
@@ -48,3 +49,15 @@ export const SERIES_CUMUL = [
   { cle: 'declarees', libelle: tr('Fins déclarées'), couleur: COULEURS_GRAPHE.serie2 },
   { cle: 'validees', libelle: tr('Étapes validées'), couleur: COULEURS_GRAPHE.serie1 },
 ]
+
+/**
+ * Vue filtrée ouverte par chaque palier du parcours des étapes : les étapes
+ * à contrôler mènent à la file de validation, les bloquées aux logements
+ * concernés, les autres au suivi par logement.
+ */
+export const LIENS_PARCOURS_ETAPES: Record<GroupeEtapes, string> = {
+  restantes: lienAvancement(),
+  aControler: lienAvancement({ vue: 'a-valider' }),
+  validees: lienAvancement(),
+  bloquees: lienAvancement({ logements: 'bloques' }),
+}

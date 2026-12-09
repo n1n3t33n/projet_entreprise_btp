@@ -1,7 +1,9 @@
-import { type Icon, Minus, TrendDown, TrendUp } from '@phosphor-icons/react'
+import { ArrowRight, type Icon, Minus, TrendDown, TrendUp } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { IndicateurEnLigne } from '@/components/ui/EtatsDonnees'
 import { cn } from '@/lib/cn'
+import { tr } from '@/i18n/tr'
 
 /** Sens dans lequel une variation est considérée comme favorable. */
 export type TendanceSouhaitee = 'hausse' | 'baisse' | 'neutre'
@@ -31,6 +33,13 @@ export type KpiCardProps = {
   tendanceSouhaitee?: TendanceSouhaitee
   /** Affiche des blocs d'attente à la place des valeurs. */
   chargement?: boolean
+  /**
+   * Adresse de la vue détaillée (déjà filtrée) que résume l'indicateur. Si
+   * fournie, toute la carte devient un lien, atteignable au clavier.
+   */
+  lien?: string
+  /** Texte d'invite sous la valeur. « Voir le détail » par défaut. */
+  libelleLien?: string
   className?: string
 }
 
@@ -66,6 +75,8 @@ export function KpiCard({
   variationLibelle,
   tendanceSouhaitee = 'hausse',
   chargement = false,
+  lien,
+  libelleLien,
   className,
 }: KpiCardProps) {
   const Icone = icone
@@ -76,13 +87,15 @@ export function KpiCard({
   const couleurVariation =
     favorable === null ? 'text-texte-secondaire' : favorable ? 'text-succes' : 'text-danger'
 
-  return (
-    <article
-      className={cn(
-        'carte-levitation flex flex-col gap-3 rounded-carte border border-bordure bg-surface p-5 shadow-douce',
-        className,
-      )}
-    >
+  const classes = cn(
+    'carte-levitation flex flex-col gap-3 rounded-carte border border-bordure bg-surface p-5 shadow-douce',
+    lien &&
+      'group hover:border-sarcelle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sarcelle focus-visible:ring-offset-2 focus-visible:ring-offset-fond',
+    className,
+  )
+
+  const contenu = (
+    <>
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-texte-secondaire">{libelle}</p>
         {Icone && (
@@ -110,6 +123,28 @@ export function KpiCard({
           )}
         </p>
       )}
-    </article>
+
+      {lien && (
+        <span className="mt-auto flex items-center gap-1 text-sm font-medium text-sarcelle">
+          {libelleLien ?? tr('Voir le détail')}
+          <ArrowRight
+            size={14}
+            weight="bold"
+            aria-hidden
+            className="transition-transform duration-[var(--duree-survol)] ease-out group-hover:translate-x-0.5"
+          />
+        </span>
+      )}
+    </>
   )
+
+  if (lien) {
+    return (
+      <Link to={lien} className={classes}>
+        {contenu}
+      </Link>
+    )
+  }
+
+  return <article className={classes}>{contenu}</article>
 }

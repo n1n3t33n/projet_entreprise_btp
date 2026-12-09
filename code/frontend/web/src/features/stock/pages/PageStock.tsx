@@ -15,6 +15,8 @@
 */
 
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { lireSelectionStock, parametresStock } from '@/features/stock/calculs/selection'
 import { Package, TreeStructure } from '@phosphor-icons/react'
 import { Card, EtatErreur, Tabs } from '@/components/ui'
 import {
@@ -34,13 +36,25 @@ import { ListeArticlesStock } from '@/features/stock/pages/ListeArticlesStock'
 import type { FiltreStock, LigneStock, LogementDestination } from '@/features/stock/types'
 import { tr } from '@/i18n/tr'
 
-const FILTRE_INITIAL: FiltreStock = { recherche: '', niveau: 'tous', codeFamille: 'toutes' }
+type FiltreLocal = Omit<FiltreStock, 'niveau'>
+const FILTRE_INITIAL: FiltreLocal = { recherche: '', codeFamille: 'toutes' }
 
 export function PageStock() {
   const capacites = useCapacitesStock()
 
   const [onglet, setOnglet] = useState('articles')
-  const [filtre, setFiltre] = useState<FiltreStock>(FILTRE_INITIAL)
+  // Le niveau retenu vit dans l'adresse : un indicateur de stock y mène
+  // directement (liste déjà filtrée), et l'adresse se partage telle quelle.
+  const [parametres, setParametres] = useSearchParams()
+  const [filtreLocal, setFiltreLocal] = useState<FiltreLocal>(FILTRE_INITIAL)
+  const filtre: FiltreStock = { ...filtreLocal, niveau: lireSelectionStock(parametres) }
+
+  function changerFiltre({ niveau, ...local }: FiltreStock) {
+    setFiltreLocal(local)
+    if (niveau !== filtre.niveau) {
+      setParametres(parametresStock(niveau))
+    }
+  }
   const [ligneFiche, setLigneFiche] = useState<LigneStock | null>(null)
   const [modaleEntree, setModaleEntree] = useState(false)
   const [modaleSortie, setModaleSortie] = useState(false)
@@ -101,7 +115,7 @@ export function PageStock() {
               magasinLibelle={magasin?.libelle ?? '…'}
               chantierLibelle={magasin?.libelleChantier ?? ''}
               filtre={filtre}
-              onFiltre={setFiltre}
+              onFiltre={changerFiltre}
               lectureSeule={estLectureSeule(capacites)}
               peutSaisir={capacites.peutSaisir}
               onNouvelleEntree={() => setModaleEntree(true)}

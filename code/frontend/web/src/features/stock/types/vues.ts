@@ -6,6 +6,7 @@
   données qu'un formulaire envoie. Ils dépendent du domaine, jamais l'inverse.
 */
 
+import type { SelectionStock } from '@/features/stock/calculs/selection'
 import type { NiveauSeuil } from '@/lib/seuils'
 
 /**
@@ -41,7 +42,8 @@ export type LigneStock = {
 /** Critères de filtrage de la liste de stock. */
 export type FiltreStock = {
   recherche: string
-  niveau: NiveauSeuil | 'tous'
+  /** Niveau ou regroupement retenu (porté par l'adresse, voir calculs/selection). */
+  niveau: SelectionStock
   codeFamille: string | 'toutes'
 }
 

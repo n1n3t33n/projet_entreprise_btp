@@ -8,6 +8,7 @@
 */
 
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Buildings, ClipboardText, Clock, Path, Prohibit } from '@phosphor-icons/react'
 import {
   Card,
@@ -30,6 +31,7 @@ import { useCapacitesAvancement } from '@/features/avancement/hooks/useCapacites
 import { useRequete } from '@/lib/hooks/useRequete'
 import { repartitionEtapes, sommeComptesEtapes } from '@/features/pilotage/calculs/repartitions'
 import { FluxEtapes } from '@/features/pilotage/components/FluxEtapes'
+import { LIENS_PARCOURS_ETAPES } from '@/features/pilotage/presentation/graphiques'
 import { EtapesAValider } from '@/features/avancement/pages/EtapesAValider'
 import {
   FicheLogementTiroir,
@@ -37,15 +39,27 @@ import {
 } from '@/features/avancement/pages/FicheLogementTiroir'
 import { SuiviLogements } from '@/features/avancement/pages/SuiviLogements'
 import type { FiltreAvancement } from '@/features/avancement/types'
+import {
+  lienAvancement,
+  lireSelectionAvancement,
+  parametresAvancement,
+  type SelectionAvancement,
+  type VueAvancement,
+} from '@/features/avancement/calculs/selection'
 import { tr } from '@/i18n/tr'
 
-const FILTRE_INITIAL: FiltreAvancement = { recherche: '', idZone: 'toutes' }
+type FiltreLocal = Omit<FiltreAvancement, 'logements'>
+const FILTRE_INITIAL: FiltreLocal = { recherche: '', idZone: 'toutes' }
 
 export function PageAvancement() {
   const capacites = useCapacitesAvancement()
 
-  const [onglet, setOnglet] = useState('suivi')
-  const [filtre, setFiltre] = useState<FiltreAvancement>(FILTRE_INITIAL)
+  // Onglet et état des logements vivent dans l'adresse : un indicateur
+  // cliquable y mène directement, et « Précédent » revient à la vue d'avant.
+  const [parametres, setParametres] = useSearchParams()
+  const selection = lireSelectionAvancement(parametres)
+  const [filtreLocal, setFiltreLocal] = useState<FiltreLocal>(FILTRE_INITIAL)
+  const filtre: FiltreAvancement = { ...filtreLocal, logements: selection.logements }
   const [cible, setCible] = useState<CibleLogement | null>(null)
 
   const syntheseEtat = useRequete(obtenirSynthese, [])
@@ -59,6 +73,17 @@ export function PageAvancement() {
   const zones = zonesEtat.donnees ?? []
   const aValider = aValiderEtat.donnees ?? []
   const motifs = motifsEtat.donnees ?? []
+
+  function changerSelection(modification: Partial<SelectionAvancement>) {
+    setParametres(parametresAvancement({ ...selection, ...modification }))
+  }
+
+  function changerFiltre({ logements, ...local }: FiltreAvancement) {
+    setFiltreLocal(local)
+    if (logements !== selection.logements) {
+      changerSelection({ logements })
+    }
+  }
 
   function rafraichir() {
     syntheseEtat.recharger()
@@ -104,24 +129,32 @@ export function PageAvancement() {
           valeur={synthese?.nombreLogements ?? '—'}
           icone={Buildings}
           accent="marine"
+          lien={lienAvancement()}
+          libelleLien={tr('Tous les logements')}
         />
         <KpiCard
           libelle={tr('À valider')}
           valeur={synthese?.nombreEtapesAValider ?? '—'}
           icone={ClipboardText}
           accent="or"
+          lien={lienAvancement({ vue: 'a-valider' })}
+          libelleLien={tr('Ouvrir la file de validation')}
         />
         <KpiCard
           libelle={tr('Étapes bloquées')}
           valeur={synthese?.nombreEtapesBloquees ?? '—'}
           icone={Prohibit}
           accent="danger"
+          lien={lienAvancement({ logements: 'bloques' })}
+          libelleLien={tr('Logements concernés')}
         />
         <KpiCard
           libelle={tr('Étapes en retard')}
           valeur={synthese?.nombreEtapesEnRetard ?? '—'}
           icone={Clock}
           accent="or"
+          lien={lienAvancement({ logements: 'en-retard' })}
+          libelleLien={tr('Logements concernés')}
         />
       </div>
 
@@ -138,6 +171,7 @@ export function PageAvancement() {
               sommeComptesEtapes(logementsEtat.donnees),
               synthese.nombreEtapesAValider,
             )}
+            liens={LIENS_PARCOURS_ETAPES}
           />
         ) : (
           <IndicateurAttente
@@ -149,8 +183,8 @@ export function PageAvancement() {
 
       <Tabs
         intitule={tr("Vues de l'avancement")}
-        actif={onglet}
-        onChanger={setOnglet}
+        actif={selection.vue}
+        onChanger={(id) => changerSelection({ vue: id as VueAvancement })}
         onglets={[
           { id: 'suivi', libelle: tr('Suivi par logement'), icone: Buildings },
           {
@@ -161,7 +195,7 @@ export function PageAvancement() {
           },
         ]}
       >
-        {onglet === 'suivi' ? (
+        {selection.vue === 'suivi' ? (
           logementsEtat.statut === 'erreur' ? (
             <Card>
               <EtatErreur
@@ -176,7 +210,7 @@ export function PageAvancement() {
               chargement={logementsEtat.statut === 'chargement'}
               zones={zones}
               filtre={filtre}
-              onFiltre={setFiltre}
+              onFiltre={changerFiltre}
               onVoirLogement={(ligne) =>
                 setCible({
                   idLogement: ligne.idLogement,

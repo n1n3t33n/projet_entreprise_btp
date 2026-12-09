@@ -663,4 +663,13 @@ export const TEXTES_IT: Record<string, string> = {
     'Tutte le fasi della tua abitazione sono convalidate.',
   'Étapes de votre logement': 'Fasi della tua abitazione',
   'Déclaré non validé': 'Dichiarato non convalidato',
+  'Voir le détail': 'Vedi dettagli',
+  'Tous les logements': 'Tutte le unità',
+  'Ouvrir la file de validation': 'Apri la coda di convalida',
+  'Logements concernés': 'Unità interessate',
+  'Tous les états': 'Tutti gli stati',
+  'Avec blocage': 'Con blocco',
+  'Stocks négatifs': 'Scorte negative',
+  'Tous les articles': 'Tutti gli articoli',
+  'Articles concernés': 'Articoli interessati',
 }

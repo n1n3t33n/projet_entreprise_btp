@@ -655,4 +655,13 @@ export const TEXTES_EN: Record<string, string> = {
   'Toutes les étapes de votre logement sont validées.': 'All the steps of your home are validated.',
   'Étapes de votre logement': 'Steps of your home',
   'Déclaré non validé': 'Declared, not validated',
+  'Voir le détail': 'See details',
+  'Tous les logements': 'All units',
+  'Ouvrir la file de validation': 'Open the validation queue',
+  'Logements concernés': 'Units concerned',
+  'Tous les états': 'All statuses',
+  'Avec blocage': 'With a block',
+  'Stocks négatifs': 'Negative stock',
+  'Tous les articles': 'All items',
+  'Articles concernés': 'Items concerned',
 }

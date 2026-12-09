@@ -6,6 +6,7 @@
   la synthèse chantier des indicateurs. Dépendent du domaine, jamais l'inverse.
 */
 
+import type { EtatLogements } from '@/features/avancement/calculs/selection'
 import type { StatutEtape, StatutLogement } from '@/features/avancement/types/enums'
 import type { DecisionControle } from '@/features/avancement/types/enums'
 
@@ -75,4 +76,6 @@ export type DeclarationBlocage = {
 export type FiltreAvancement = {
   recherche: string
   idZone: string | 'toutes'
+  /** État des logements retenus (porté par l'adresse, voir calculs/selection). */
+  logements: EtatLogements
 }
