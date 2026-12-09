@@ -7,17 +7,16 @@
   droits (responsable technique) ; l'édition par les capacités.
 */
 
-import { useState } from 'react'
-import { HardHat, Stack } from '@phosphor-icons/react'
 import { Card, Tabs } from '@/components/ui'
 import { CorpsEtatReferentiel } from '@/features/gammes/pages/CorpsEtatReferentiel'
 import { GammesReferentiel } from '@/features/gammes/pages/GammesReferentiel'
 import { useCapacitesGammes } from '@/features/gammes/hooks/useCapacitesGammes'
 import { tr } from '@/i18n/tr'
+import { useSousSection } from '@/lib/hooks/useSousSection'
 
 export function PageGammes() {
   const capacites = useCapacitesGammes()
-  const [onglet, setOnglet] = useState('gammes')
+  const { actif: onglet, changer: setOnglet, onglets } = useSousSection('gammes')
 
   if (!capacites.peutConsulter) {
     return (
@@ -35,10 +34,7 @@ export function PageGammes() {
         intitule={tr("Gammes et corps d'état")}
         actif={onglet}
         onChanger={setOnglet}
-        onglets={[
-          { id: 'gammes', libelle: tr('Gammes opératoires'), icone: Stack },
-          { id: 'corps', libelle: tr("Corps d'état"), icone: HardHat },
-        ]}
+        onglets={onglets}
       >
         {onglet === 'gammes' && <GammesReferentiel peutEditer={capacites.peutEditer} />}
         {onglet === 'corps' && <CorpsEtatReferentiel peutEditer={capacites.peutEditer} />}

@@ -16,14 +16,6 @@
   sont réservées au rôle système (`capacites`).
 */
 
-import { useState } from 'react'
-import {
-  DeviceMobile,
-  FileArrowUp,
-  ListMagnifyingGlass,
-  ShieldCheck,
-  UsersThree,
-} from '@phosphor-icons/react'
 import { Card, Tabs } from '@/components/ui'
 import { EnTetePage } from '@/components/templates'
 import { useDroits } from '@/app/droits-context'
@@ -35,12 +27,13 @@ import { SupervisionAppareils } from '@/features/admin/pages/SupervisionAppareil
 import { JournalAudit } from '@/features/admin/pages/JournalAudit'
 import { ImportReferentiels } from '@/features/admin/pages/ImportReferentiels'
 import { tr } from '@/i18n/tr'
+import { useSousSection } from '@/lib/hooks/useSousSection'
 
 export function PageAdministration() {
   const { role } = useRole()
   const { etat, erreur } = useDroits()
   const capacites = capacitesAdminPourRole(role)
-  const [onglet, setOnglet] = useState('comptes')
+  const { actif: onglet, changer: setOnglet, onglets } = useSousSection('administration')
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -50,18 +43,7 @@ export function PageAdministration() {
         niveauTitre={2}
       />
 
-      <Tabs
-        intitule={tr('Administration')}
-        actif={onglet}
-        onChanger={setOnglet}
-        onglets={[
-          { id: 'comptes', libelle: tr('Comptes utilisateurs'), icone: UsersThree },
-          { id: 'droits', libelle: tr('Matrice des droits'), icone: ShieldCheck },
-          { id: 'appareils', libelle: tr('Appareils'), icone: DeviceMobile },
-          { id: 'audit', libelle: tr("Journal d'audit"), icone: ListMagnifyingGlass },
-          { id: 'import', libelle: tr('Import CSV'), icone: FileArrowUp },
-        ]}
-      >
+      <Tabs intitule={tr('Administration')} actif={onglet} onChanger={setOnglet} onglets={onglets}>
         {onglet === 'comptes' && (
           <ComptesUtilisateurs peutModifier={capacites.peutModifierDroits} />
         )}

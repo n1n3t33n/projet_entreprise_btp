@@ -17,7 +17,6 @@
 */
 
 import { useMemo, useState } from 'react'
-import { UsersThree } from '@phosphor-icons/react'
 import {
   Card,
   EtatErreur,
@@ -35,6 +34,7 @@ import { formatDate } from '@/lib/format'
 import { useRequete } from '@/lib/hooks/useRequete'
 import type { Equipe, MembreEquipe } from '@/features/equipes/types/domaine'
 import { tr } from '@/i18n/tr'
+import { useSousSection } from '@/lib/hooks/useSousSection'
 
 function MembresEquipe() {
   const equipesEtat = useRequete(listerEquipes, [])
@@ -134,7 +134,7 @@ function MembresEquipe() {
 
 export function PageEquipes() {
   const capacites = useCapacitesEquipes()
-  const [onglet, setOnglet] = useState('membres')
+  const { actif: onglet, changer: setOnglet, onglets } = useSousSection('equipes')
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -144,15 +144,7 @@ export function PageEquipes() {
         niveauTitre={2}
       />
 
-      <Tabs
-        intitule={tr('Équipes')}
-        actif={onglet}
-        onChanger={setOnglet}
-        onglets={[
-          { id: 'membres', libelle: tr('Équipes et membres'), icone: UsersThree },
-          { id: 'affectation', libelle: tr('Affectation') },
-        ]}
-      >
+      <Tabs intitule={tr('Équipes')} actif={onglet} onChanger={setOnglet} onglets={onglets}>
         {onglet === 'membres' && <MembresEquipe />}
         {onglet === 'affectation' && <AffectationPanneau peutAffecter={capacites.peutAffecter} />}
       </Tabs>

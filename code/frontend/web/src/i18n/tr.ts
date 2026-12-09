@@ -15,6 +15,10 @@ import { TEXTES_IT } from '@/i18n/textes.it'
 export const CLE_LANGUE = 'chantiersync.langue'
 
 function lireLangue(): Langue {
+  // Hors navigateur (tests unitaires) : français, langue de référence.
+  if (typeof window === 'undefined') {
+    return 'fr'
+  }
   try {
     const enregistree = window.localStorage.getItem(CLE_LANGUE)
     if (estLangue(enregistree)) {
