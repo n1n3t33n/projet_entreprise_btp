@@ -34,7 +34,15 @@ import {
   Warning,
   WarningOctagon,
 } from '@phosphor-icons/react'
-import { Card, JaugeProgression, KpiCard, StatusPill, Table, Tabs } from '@/components/ui'
+import {
+  Card,
+  EtatErreur,
+  JaugeProgression,
+  KpiCard,
+  StatusPill,
+  Table,
+  Tabs,
+} from '@/components/ui'
 import type { ColonneTable } from '@/components/ui'
 import { EnTetePage } from '@/components/templates'
 import {
@@ -146,7 +154,7 @@ export function PageTableauDeBord() {
         )}
       >
         {chantierEtat.statut === 'erreur' ? (
-          <p className="text-sm text-danger">{chantierEtat.erreur}</p>
+          <EtatErreur message={chantierEtat.erreur} onReessayer={chantierEtat.recharger} compact />
         ) : (
           <JaugeProgression
             valeur={chantier?.pourcentageValide ?? 0}

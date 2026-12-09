@@ -24,11 +24,12 @@ import { DeviceMobile, ShieldSlash, WarningCircle } from '@phosphor-icons/react'
 import {
   Button,
   Card,
-  type ColonneTable,
+  EtatErreur,
   KpiCard,
   Modal,
   StatusPill,
   Table,
+  type ColonneTable,
   useToast,
 } from '@/components/ui'
 import { listerAppareils, revoquerAppareil } from '@/features/admin/api/appareils'
@@ -201,7 +202,7 @@ export function SupervisionAppareils({ peutModifier }: SupervisionAppareilsProps
   if (etat.statut === 'erreur') {
     return (
       <Card titre={tr('Appareils indisponibles')}>
-        <p className="text-sm text-danger">{etat.erreur}</p>
+        <EtatErreur message={etat.erreur} onReessayer={etat.recharger} compact />
       </Card>
     )
   }

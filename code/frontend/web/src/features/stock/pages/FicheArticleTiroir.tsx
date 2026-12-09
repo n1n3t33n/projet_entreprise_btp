@@ -10,14 +10,15 @@
 import { useState, type FormEvent } from 'react'
 import {
   Button,
-  type ColonneTable,
   Drawer,
+  EtatErreur,
   FormField,
   Input,
   StatusPill,
   Table,
   Tabs,
   ThresholdGauge,
+  type ColonneTable,
   useToast,
 } from '@/components/ui'
 import { definirSeuils, listerMouvementsArticle } from '@/features/stock/api'
@@ -322,7 +323,7 @@ function OngletHistorique({ ligne, idMagasin }: { ligne: LigneStock; idMagasin: 
   )
 
   if (etat.statut === 'erreur') {
-    return <p className="text-sm text-danger">{etat.erreur}</p>
+    return <EtatErreur message={etat.erreur} onReessayer={etat.recharger} compact />
   }
 
   return (

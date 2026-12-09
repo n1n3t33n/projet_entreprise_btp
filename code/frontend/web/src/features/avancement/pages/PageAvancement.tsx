@@ -9,7 +9,7 @@
 
 import { useState } from 'react'
 import { Buildings, ClipboardText, Clock, Prohibit } from '@phosphor-icons/react'
-import { Card, KpiCard, Tabs } from '@/components/ui'
+import { Card, EtatErreur, KpiCard, Tabs } from '@/components/ui'
 import { EnTetePage } from '@/components/templates'
 import {
   listerEtapesAValider,
@@ -126,7 +126,11 @@ export function PageAvancement() {
         {onglet === 'suivi' ? (
           logementsEtat.statut === 'erreur' ? (
             <Card>
-              <p className="text-sm text-danger">{logementsEtat.erreur}</p>
+              <EtatErreur
+                message={logementsEtat.erreur}
+                onReessayer={logementsEtat.recharger}
+                compact
+              />
             </Card>
           ) : (
             <SuiviLogements

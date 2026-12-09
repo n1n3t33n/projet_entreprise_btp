@@ -13,6 +13,7 @@ import {
   Button,
   Card,
   type ColonneTable,
+  EtatErreur,
   FilterPill,
   Input,
   KpiCard,
@@ -166,19 +167,16 @@ export function CatalogueArticles({ peutEditer }: CatalogueArticlesProps) {
     })
   }
 
-  const erreur =
-    articlesEtat.statut === 'erreur'
-      ? articlesEtat.erreur
-      : categoriesEtat.statut === 'erreur'
-        ? categoriesEtat.erreur
-        : unitesEtat.statut === 'erreur'
-          ? unitesEtat.erreur
-          : null
+  // Le catalogue a besoin des trois listes : la première en échec est montrée,
+  // et « Réessayer » relance celle-là.
+  const enEchec = [articlesEtat, categoriesEtat, unitesEtat].find(
+    (etat) => etat.statut === 'erreur',
+  )
 
-  if (erreur) {
+  if (enEchec?.statut === 'erreur') {
     return (
       <Card>
-        <p className="text-sm text-danger">{erreur}</p>
+        <EtatErreur message={enEchec.erreur} onReessayer={enEchec.recharger} compact />
       </Card>
     )
   }

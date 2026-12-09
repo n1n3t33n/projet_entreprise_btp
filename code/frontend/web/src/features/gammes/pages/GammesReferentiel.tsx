@@ -8,7 +8,15 @@
 
 import { useMemo, useState } from 'react'
 import { Eye, ListChecks, Stack } from '@phosphor-icons/react'
-import { Button, Card, type ColonneTable, KpiCard, StatusPill, Table } from '@/components/ui'
+import {
+  Button,
+  Card,
+  EtatErreur,
+  KpiCard,
+  StatusPill,
+  Table,
+  type ColonneTable,
+} from '@/components/ui'
 import { PageListe } from '@/components/templates'
 import { listerCorpsEtat, listerGammes } from '@/features/gammes/api'
 import { DetailGamme } from '@/features/gammes/pages/DetailGamme'
@@ -120,7 +128,7 @@ export function GammesReferentiel({ peutEditer }: GammesReferentielProps) {
   if (gammesEtat.statut === 'erreur') {
     return (
       <Card>
-        <p className="text-sm text-danger">{gammesEtat.erreur}</p>
+        <EtatErreur message={gammesEtat.erreur} onReessayer={gammesEtat.recharger} compact />
       </Card>
     )
   }

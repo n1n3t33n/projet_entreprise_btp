@@ -1,8 +1,15 @@
 import { CaretDown, CaretLeft, CaretRight, CaretUp, CaretUpDown, X } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
+import { EtatVide, IndicateurAttente } from '@/components/ui/EtatsDonnees'
 import { cn } from '@/lib/cn'
 import { tr } from '@/i18n/tr'
+
+/** Hauteur d'une ligne de données (cellule en py-3 sur texte sm), pour réserver la place. */
+const HAUTEUR_LIGNE = '2.8125rem'
+
+/** Nombre de lignes réservées pendant l'attente quand le tableau n'est pas paginé. */
+const LIGNES_ATTENTE_PAR_DEFAUT = 5
 
 /** Alignement du contenu d'une colonne. */
 export type AlignementColonne = 'gauche' | 'centre' | 'droite'
@@ -299,24 +306,27 @@ export function Table<T>({
           </thead>
 
           <tbody>
-            {chargement &&
-              Array.from({ length: taillePage || 5 }, (_, index) => (
-                <tr key={`attente-${index}`} className="border-t border-bordure">
-                  {Array.from({ length: nombreColonnes }, (__, colonne) => (
-                    <td key={`attente-${index}-${colonne}`} className="px-4 py-3">
-                      <div className="h-4 w-full animate-pulse rounded bg-fond-alt" />
-                    </td>
-                  ))}
-                </tr>
-              ))}
+            {/*
+              Attente : rien de visible avant 2 s, puis l'indicateur partagé
+              (règle de lib/chargement/paliers). La ligne garde sa hauteur
+              pour que le tableau ne saute pas à l'arrivée des données.
+            */}
+            {chargement && (
+              <tr>
+                <td colSpan={nombreColonnes}>
+                  <IndicateurAttente
+                    actif
+                    compact
+                    hauteurMin={`calc(${taillePage || LIGNES_ATTENTE_PAR_DEFAUT} * ${HAUTEUR_LIGNE})`}
+                  />
+                </td>
+              </tr>
+            )}
 
             {!chargement && lignesVisibles.length === 0 && (
               <tr>
-                <td
-                  colSpan={nombreColonnes}
-                  className="px-4 py-10 text-center text-texte-secondaire"
-                >
-                  {messageVide}
+                <td colSpan={nombreColonnes}>
+                  <EtatVide titre={messageVide} compact />
                 </td>
               </tr>
             )}

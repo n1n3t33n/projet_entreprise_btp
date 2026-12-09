@@ -580,4 +580,13 @@ export const TEXTES_EN: Record<string, string> = {
   '← Retour aux étapes': '← Back to steps',
   '≤ (inférieur ou égal)': '≤ (less than or equal)',
   '≥ (supérieur ou égal)': '≥ (greater than or equal)',
+  // États de chargement partagés (components/ui/EtatsDonnees).
+  'Aucune donnée à afficher.': 'No data to display.',
+  'Chargement en cours': 'Loading',
+  'Encore un instant, la réponse arrive.': 'Just a moment, the response is on its way.',
+  'La connexion semble lente. Les données s’afficheront dès leur arrivée.':
+    'The connection seems slow. The data will appear as soon as it arrives.',
+  'Le chargement a échoué': 'Loading failed',
+  'Récupération des données du chantier…': 'Fetching site data…',
+  Réessayer: 'Try again',
 }

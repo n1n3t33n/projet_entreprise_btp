@@ -18,7 +18,9 @@ import {
   Button,
   type ColonneTable,
   Drawer,
+  EtatErreur,
   FormField,
+  IndicateurAttente,
   Input,
   Select,
   StatusPill,
@@ -116,7 +118,7 @@ function ContenuLogement({ cible, capacites, motifs, onChangement }: ContenuLoge
   }
 
   if (etapesEtat.statut === 'erreur') {
-    return <p className="text-sm text-danger">{etapesEtat.erreur}</p>
+    return <EtatErreur message={etapesEtat.erreur} onReessayer={etapesEtat.recharger} compact />
   }
 
   if (etapeSelectionnee) {
@@ -481,7 +483,7 @@ function HistoriqueEtape({
   etat: EtatRequete<EvenementExecution[]> & { recharger: () => void }
 }) {
   if (etat.statut === 'erreur') {
-    return <p className="text-sm text-danger">{etat.erreur}</p>
+    return <EtatErreur message={etat.erreur} onReessayer={etat.recharger} compact />
   }
   const evenements = etat.donnees ?? []
 
@@ -489,7 +491,7 @@ function HistoriqueEtape({
     <section className="flex flex-col gap-2">
       <h4 className="text-sm font-semibold text-texte">{tr("Historique de l'étape")}</h4>
       {etat.statut === 'chargement' && evenements.length === 0 ? (
-        <div className="h-24 animate-pulse rounded-controle bg-fond-alt" />
+        <IndicateurAttente actif compact />
       ) : evenements.length === 0 ? (
         <p className="text-sm text-texte-secondaire">{tr('Aucun événement.')}</p>
       ) : (

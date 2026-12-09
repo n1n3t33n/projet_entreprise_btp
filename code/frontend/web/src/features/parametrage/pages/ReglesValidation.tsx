@@ -7,7 +7,15 @@
 
 import { useMemo, useState } from 'react'
 import { PencilSimple, Plus, ShieldCheck } from '@phosphor-icons/react'
-import { Button, Card, type ColonneTable, KpiCard, StatusPill, Table } from '@/components/ui'
+import {
+  Button,
+  Card,
+  EtatErreur,
+  KpiCard,
+  StatusPill,
+  Table,
+  type ColonneTable,
+} from '@/components/ui'
 import { PageListe } from '@/components/templates'
 import { listerRegles } from '@/features/parametrage/api'
 import { FormulaireRegle } from '@/features/parametrage/pages/FormulaireRegle'
@@ -92,7 +100,7 @@ export function ReglesValidation({ peutEditer }: ReglesValidationProps) {
   if (reglesEtat.statut === 'erreur') {
     return (
       <Card>
-        <p className="text-sm text-danger">{reglesEtat.erreur}</p>
+        <EtatErreur message={reglesEtat.erreur} onReessayer={reglesEtat.recharger} compact />
       </Card>
     )
   }

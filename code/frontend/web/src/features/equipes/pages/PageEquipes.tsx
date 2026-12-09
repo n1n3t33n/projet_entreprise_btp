@@ -18,7 +18,15 @@
 
 import { useMemo, useState } from 'react'
 import { UsersThree } from '@phosphor-icons/react'
-import { Card, type ColonneTable, FilterPill, StatusPill, Table, Tabs } from '@/components/ui'
+import {
+  Card,
+  EtatErreur,
+  FilterPill,
+  StatusPill,
+  Table,
+  Tabs,
+  type ColonneTable,
+} from '@/components/ui'
 import { EnTetePage } from '@/components/templates'
 import { listerEquipes, listerMembres } from '@/features/equipes/api'
 import { useCapacitesEquipes } from '@/features/equipes/hooks/useCapacitesEquipes'
@@ -87,7 +95,7 @@ function MembresEquipe() {
   if (equipesEtat.statut === 'erreur') {
     return (
       <Card titre={tr('Équipes indisponibles')}>
-        <p className="text-sm text-danger">{equipesEtat.erreur}</p>
+        <EtatErreur message={equipesEtat.erreur} onReessayer={equipesEtat.recharger} compact />
       </Card>
     )
   }

@@ -14,7 +14,7 @@
 */
 
 import { useMemo, useState } from 'react'
-import { Card, type ColonneTable, FilterPill, StatusPill, Table } from '@/components/ui'
+import { Card, EtatErreur, FilterPill, StatusPill, Table, type ColonneTable } from '@/components/ui'
 import { chargerAudit } from '@/features/admin/api/audit'
 import {
   libelleAction,
@@ -105,7 +105,7 @@ export function JournalAudit() {
   if (etat.statut === 'erreur') {
     return (
       <Card titre={tr("Journal d'audit indisponible")}>
-        <p className="text-sm text-danger">{etat.erreur}</p>
+        <EtatErreur message={etat.erreur} onReessayer={etat.recharger} compact />
       </Card>
     )
   }

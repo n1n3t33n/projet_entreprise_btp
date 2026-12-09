@@ -586,4 +586,13 @@ export const TEXTES_IT: Record<string, string> = {
   '← Retour aux étapes': '← Torna alle fasi',
   '≤ (inférieur ou égal)': '≤ (minore o uguale)',
   '≥ (supérieur ou égal)': '≥ (maggiore o uguale)',
+  // États de chargement partagés (components/ui/EtatsDonnees).
+  'Aucune donnée à afficher.': 'Nessun dato da visualizzare.',
+  'Chargement en cours': 'Caricamento in corso',
+  'Encore un instant, la réponse arrive.': 'Ancora un istante, la risposta sta arrivando.',
+  'La connexion semble lente. Les données s’afficheront dès leur arrivée.':
+    'La connessione sembra lenta. I dati appariranno appena arrivano.',
+  'Le chargement a échoué': 'Caricamento non riuscito',
+  'Récupération des données du chantier…': 'Recupero dei dati del cantiere…',
+  Réessayer: 'Riprova',
 }

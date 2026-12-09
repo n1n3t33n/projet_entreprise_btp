@@ -1,5 +1,6 @@
 import { type Icon, Minus, TrendDown, TrendUp } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
+import { IndicateurEnLigne } from '@/components/ui/EtatsDonnees'
 import { cn } from '@/lib/cn'
 
 /** Sens dans lequel une variation est considérée comme favorable. */
@@ -92,7 +93,7 @@ export function KpiCard({
       </div>
 
       {chargement ? (
-        <div className="h-9 w-24 animate-pulse rounded-controle bg-fond-alt" />
+        <IndicateurEnLigne />
       ) : (
         <p className="flex items-baseline gap-1.5">
           <span className="text-3xl font-bold leading-none text-marine">{valeur}</span>

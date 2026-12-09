@@ -16,7 +16,7 @@
 
 import { useState } from 'react'
 import { Package, TreeStructure } from '@phosphor-icons/react'
-import { Card, Tabs } from '@/components/ui'
+import { Card, EtatErreur, Tabs } from '@/components/ui'
 import {
   listerLogementsChantier,
   listerMagasins,
@@ -92,7 +92,7 @@ export function PageStock() {
         {onglet === 'articles' ? (
           stockEtat.statut === 'erreur' ? (
             <Card>
-              <p className="text-sm text-danger">{stockEtat.erreur}</p>
+              <EtatErreur message={stockEtat.erreur} onReessayer={stockEtat.recharger} compact />
             </Card>
           ) : (
             <ListeArticlesStock

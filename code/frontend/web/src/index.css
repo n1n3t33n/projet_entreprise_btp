@@ -65,6 +65,8 @@
   --animate-tiroir-sortie: tiroir-sortie var(--duree-sortie) var(--courbe-sortie) both;
   --animate-toast-entree: toast-entree var(--duree-cascade) var(--courbe-entree) both;
   --animate-toast-sortie: toast-sortie var(--duree-sortie) var(--courbe-sortie) both;
+  /* Arrivée d'un contenu chargé : fondu seul, sans déplacement des données lues. */
+  --animate-apparition: apparition var(--duree-apparition) var(--courbe-entree) both;
 }
 
 /*
@@ -83,6 +85,8 @@
   --duree-tiroir: 240ms; /* glissement du tiroir latéral */
   --duree-modale: 200ms; /* fondu et léger agrandissement d'une modale */
   --duree-sortie: 140ms; /* une sortie est plus rapide qu'une entrée */
+  --duree-apparition: 160ms; /* fondu d'un contenu qui vient d'être chargé */
+  --duree-rotation: 900ms; /* un tour de l'indicateur d'attente */
 
   --courbe-entree: cubic-bezier(0.16, 1, 0.3, 1); /* décélère à l'arrivée */
   --courbe-sortie: cubic-bezier(0.4, 0, 1, 1); /* accélère au départ */
@@ -252,6 +256,53 @@
   }
 }
 
+@keyframes apparition {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Variante sans mouvement de l'indicateur : l'anneau reste toujours visible. */
+@keyframes pulsation {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rotation {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/*
+  Indicateur d'attente : un anneau dont un quart est coloré, qui tourne à
+  vitesse constante (courbe linéaire, comme toute progression continue).
+  Il n'apparaît qu'après deux secondes d'attente (voir lib/chargement/paliers).
+*/
+.indicateur-rotation {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  border: 3px solid var(--color-bordure);
+  border-top-color: var(--color-primaire);
+  animation: rotation var(--duree-rotation) linear infinite;
+}
+
+/* Variante pour une valeur en ligne (chiffre d'un indicateur, jauge). */
+.indicateur-petit {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-width: 2px;
+}
+
 /* Repli accessibilité : rendu final immédiat si l'utilisateur réduit les animations. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -261,5 +312,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /*
+    Sans rotation, l'anneau immobile ne dirait plus « en cours » : il pulse
+    doucement en opacité, ce qui reste perceptible sans mouvement.
+  */
+  .indicateur-rotation {
+    animation: pulsation 1.2s ease-in-out infinite alternate !important;
+    animation-iteration-count: infinite !important;
   }
 }
