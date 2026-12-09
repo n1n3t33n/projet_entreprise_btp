@@ -280,6 +280,16 @@
     transform: translateY(-2px);
     box-shadow: var(--shadow-levee);
   }
+
+  /* Trame des vignettes d'articles : fines diagonales dans la couleur du
+     pictogramme (currentColor), pour un rendu « illustration » sans image. */
+  .vignette-trame {
+    background-image: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklab, currentColor 10%, transparent) 0 1px,
+      transparent 1px 7px
+    );
+  }
 }
 
 @keyframes apparition {

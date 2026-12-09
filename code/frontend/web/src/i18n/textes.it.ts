@@ -672,4 +672,6 @@ export const TEXTES_IT: Record<string, string> = {
   'Stocks négatifs': 'Scorte negative',
   'Tous les articles': 'Tutti gli articoli',
   'Articles concernés': 'Articoli interessati',
+  'Aucune photo pour cet article : illustration de sa famille, {0}.':
+    'Nessuna foto per questo articolo: illustrazione della sua famiglia, {0}.',
 }

@@ -30,6 +30,7 @@ import { formatDate } from '@/lib/format'
 import { useRequete } from '@/lib/hooks/useRequete'
 import type { EtapeAcquereur } from '@/features/acquereur/types/domaine'
 import { tr } from '@/i18n/tr'
+import { IllustrationChantier } from '@/components/illustrations'
 
 export function PageEspaceAcquereur() {
   const logementEtat = useRequete(chargerAvancementLogement, [])
@@ -119,12 +120,17 @@ export function PageEspaceAcquereur() {
           <IndicateurEnLigne hauteur="h-6" />
         ) : (
           <div className="flex flex-col gap-6">
-            <JaugeProgression
-              valeur={logement.pourcentageValide}
-              valeurSecondaire={logement.pourcentageDeclare}
-              libelleValeur={tr('Validé')}
-              libelleValeurSecondaire={tr('Annoncé')}
-            />
+            <div className="flex items-center gap-6">
+              <div className="min-w-0 flex-1">
+                <JaugeProgression
+                  valeur={logement.pourcentageValide}
+                  valeurSecondaire={logement.pourcentageDeclare}
+                  libelleValeur={tr('Validé')}
+                  libelleValeurSecondaire={tr('Annoncé')}
+                />
+              </div>
+              <IllustrationChantier className="hidden w-40 shrink-0 sm:block" />
+            </div>
             {logement.etapes.length > 0 && <ParcoursLogement logement={logement} />}
           </div>
         )}

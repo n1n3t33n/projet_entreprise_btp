@@ -32,6 +32,7 @@ import {
 import type { CapacitesStock } from '@/features/stock/config/capacites'
 import type { LigneStock, MouvementStock } from '@/features/stock/types'
 import { tr } from '@/i18n/tr'
+import { VignetteArticle } from '@/components/illustrations'
 
 export type FicheArticleTiroirProps = {
   ligne: LigneStock | null
@@ -87,6 +88,18 @@ function FicheContenu({ ligne, idMagasin, capacites, onMiseAJour }: FicheContenu
 
   return (
     <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-4">
+        <VignetteArticle
+          codeFamille={ligne.codeFamille}
+          designation={ligne.designation}
+          taille="lg"
+        />
+        <p className="max-w-xs text-sm text-texte-secondaire">
+          {tr('Aucune photo pour cet article : illustration de sa famille, {0}.', {
+            0: ligne.libelleFamille,
+          })}
+        </p>
+      </div>
       <Tabs
         intitule={tr("Détail de l'article")}
         actif={onglet}

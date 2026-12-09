@@ -664,4 +664,6 @@ export const TEXTES_EN: Record<string, string> = {
   'Stocks négatifs': 'Negative stock',
   'Tous les articles': 'All items',
   'Articles concernés': 'Items concerned',
+  'Aucune photo pour cet article : illustration de sa famille, {0}.':
+    'No photo for this item: illustration of its family, {0}.',
 }
