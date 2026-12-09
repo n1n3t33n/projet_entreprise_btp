@@ -118,18 +118,17 @@ export function PageEspaceAcquereur() {
         {chargement || !logement ? (
           <IndicateurEnLigne hauteur="h-6" />
         ) : (
-          <JaugeProgression
-            valeur={logement.pourcentageValide}
-            valeurSecondaire={logement.pourcentageDeclare}
-            libelleValeur={tr('Validé')}
-            libelleValeurSecondaire={tr('Annoncé')}
-          />
+          <div className="flex flex-col gap-6">
+            <JaugeProgression
+              valeur={logement.pourcentageValide}
+              valeurSecondaire={logement.pourcentageDeclare}
+              libelleValeur={tr('Validé')}
+              libelleValeurSecondaire={tr('Annoncé')}
+            />
+            {logement.etapes.length > 0 && <ParcoursLogement logement={logement} />}
+          </div>
         )}
       </Card>
-
-      {logement && !chargement && logement.etapes.length > 0 && (
-        <ParcoursLogement logement={logement} />
-      )}
 
       <Card titre={tr('Les étapes de votre logement')} sansRemplissage>
         <div className="px-5 py-5">

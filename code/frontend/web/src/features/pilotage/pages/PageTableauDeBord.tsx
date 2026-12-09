@@ -57,7 +57,10 @@ import {
 } from '@/features/pilotage/api'
 import { GraphiquesPilotage } from '@/features/pilotage/components/GraphiquesPilotage'
 import { TableauAgregats } from '@/features/pilotage/components/TableauAgregats'
-import { useCapacitesPilotage } from '@/features/pilotage/hooks/useCapacitesPilotage'
+import {
+  useCapacitesPilotage,
+  usePanneauxPilotage,
+} from '@/features/pilotage/hooks/useCapacitesPilotage'
 import {
   libelleSens,
   LIBELLE_NIVEAU_STOCK,
@@ -79,6 +82,7 @@ async function aucuneDonnee<T>(valeur: T): Promise<T> {
 
 export function PageTableauDeBord() {
   const capacites = useCapacitesPilotage()
+  const panneaux = usePanneauxPilotage()
   const [groupement, setGroupement] = useState<Groupement>('zone')
 
   const chantierEtat = useRequete(
@@ -206,6 +210,7 @@ export function PageTableauDeBord() {
       </div>
 
       <GraphiquesPilotage
+        panneaux={panneaux}
         capacites={capacites}
         chantier={chantierEtat}
         zones={zonesEtat}

@@ -1,27 +1,15 @@
 /*
   Graphiques et parcours des étapes du tableau de bord, composés selon le rôle.
 
-  Le contenu suit les capacités du module pilotage (config/capacites) :
-  - direction et responsable technique : parcours complet, logements à suivre,
-    répartition, courbe dans le temps, radar par corps d'état, zones, Venn des
-    logements à surveiller, niveaux de stock ;
-  - commercial : avancement simplifié (parcours sans contrôle, répartition,
-    zones), sans stock, sans journal, sans détail par corps d'état.
-
-  Les données déjà chargées par la page lui sont passées ; seules la synthèse
-  (étapes à contrôler) et le journal (courbe) sont chargés ici, et uniquement
-  pour les rôles qui y ont droit.
+  Le choix des panneaux est une donnée (config/panneaux) : chaque rôle reçoit
+  les vues utiles à ses décisions, pas tous les graphiques. Ce composant ne
+  fait que les disposer et ne charge que ce que les panneaux affichés
+  utilisent : la synthèse (étapes à contrôler) pour le parcours, le journal
+  pour la progression dans le temps. Les autres données viennent de la page.
 */
 
-import {
-  ChartDonut,
-  ChartLine,
-  Intersect,
-  Package,
-  Path,
-  Polygon,
-  Rows,
-} from '@phosphor-icons/react'
+import type { ReactNode } from 'react'
+import { ChartLine, Intersect, Package, Path, Polygon, Rows } from '@phosphor-icons/react'
 import {
   CarteGraphique,
   DiagrammeVenn,
@@ -35,19 +23,15 @@ import { Card, ContenuAsynchrone, EtatVide, IndicateurAttente } from '@/componen
 import { obtenirSynthese } from '@/features/avancement/api'
 import { chargerJournal } from '@/features/pilotage/api'
 import { logementsASuivre } from '@/features/pilotage/calculs/priorites'
-import {
-  repartitionEtapes,
-  repartitionStock,
-  totalParts,
-} from '@/features/pilotage/calculs/repartitions'
+import { repartitionEtapes, repartitionStock } from '@/features/pilotage/calculs/repartitions'
 import { cumulParJour, mesuresAvancement } from '@/features/pilotage/calculs/series'
 import { calculerVenn, ENSEMBLES_LOGEMENTS } from '@/features/pilotage/calculs/venn'
 import { FluxEtapes } from '@/features/pilotage/components/FluxEtapes'
 import { LogementsASuivre } from '@/features/pilotage/components/LogementsASuivre'
 import type { CapacitesPilotage } from '@/features/pilotage/config/capacites'
+import type { PanneauPilotage } from '@/features/pilotage/config/panneaux'
 import {
   APPARENCE_ENSEMBLE,
-  APPARENCE_GROUPE_ETAPES,
   APPARENCE_GROUPE_STOCK,
   SERIES_AVANCEMENT,
   SERIES_CUMUL,
@@ -55,9 +39,10 @@ import {
 import {
   FILTRES_JOURNAL_VIDES,
   type AvancementAgrege,
+  type EvenementJournal,
   type SyntheseStock,
 } from '@/features/pilotage/types'
-import { formatJourCourt, formatPourcentage } from '@/lib/format'
+import { formatJourCourt } from '@/lib/format'
 import type { EtatRequete } from '@/lib/hooks/useRequete'
 import { useRequete } from '@/lib/hooks/useRequete'
 import { tr } from '@/i18n/tr'
@@ -65,6 +50,7 @@ import { tr } from '@/i18n/tr'
 type Etat<T> = EtatRequete<T> & { recharger: () => void }
 
 type GraphiquesPilotageProps = {
+  panneaux: ReadonlySet<PanneauPilotage>
   capacites: CapacitesPilotage
   chantier: Etat<AvancementAgrege | null>
   zones: Etat<AvancementAgrege[]>
@@ -84,7 +70,11 @@ const pourcentage = (valeur: number) => `${valeur} %`
 /** Barres : « validé » en premier, la légende suit l'ordre des barres. */
 const SERIES_BARRES = [...SERIES_AVANCEMENT].reverse()
 
+/** Panneaux qui occupent toute la largeur de la grille des graphiques. */
+const PLEINE_LARGEUR: ReadonlySet<PanneauPilotage> = new Set(['progression'])
+
 export function GraphiquesPilotage({
+  panneaux,
   capacites,
   chantier,
   zones,
@@ -92,218 +82,177 @@ export function GraphiquesPilotage({
   logements,
   stock,
 }: GraphiquesPilotageProps) {
-  // « À contrôler » n'est ouvert qu'aux rôles qui voient les alertes.
+  const avecParcours = panneaux.has('parcours')
+  const avecSuivi = panneaux.has('logementsASuivre')
+  // « À contrôler » n'est demandé que si le parcours l'affiche et si le rôle y a droit.
+  const chargerSynthese = avecParcours && capacites.peutVoirAlertes
   const synthese = useRequete(
-    () => (capacites.peutVoirAlertes ? obtenirSynthese() : rien(null)),
-    [capacites.peutVoirAlertes],
+    () => (chargerSynthese ? obtenirSynthese() : rien(null)),
+    [chargerSynthese],
   )
+  const chargerProgression = panneaux.has('progression')
   const journal = useRequete(
-    () => (capacites.peutVoirJournal ? chargerJournal(FILTRES_JOURNAL_VIDES) : rien([])),
-    [capacites.peutVoirJournal],
+    () => (chargerProgression ? chargerJournal(FILTRES_JOURNAL_VIDES) : rien([])),
+    [chargerProgression],
   )
 
-  const nombreAControler = capacites.peutVoirAlertes
-    ? (synthese.donnees?.nombreEtapesAValider ?? null)
-    : null
+  const nombreAControler = chargerSynthese ? (synthese.donnees?.nombreEtapesAValider ?? null) : null
   // Si la synthèse échoue, le parcours s'affiche quand même, sans le palier
   // « à contrôler » (les étapes concernées restent dans « à faire ou en cours »).
   const attendSynthese =
-    capacites.peutVoirAlertes && (synthese.statut === 'attente' || synthese.statut === 'chargement')
-  const cumul = cumulParJour(journal.donnees ?? [])
+    chargerSynthese && (synthese.statut === 'attente' || synthese.statut === 'chargement')
+
+  const graphiques: { cle: PanneauPilotage; contenu: ReactNode }[] = [
+    { cle: 'progression' as const, contenu: <ProgressionTemps journal={journal} /> },
+    { cle: 'corpsEtat' as const, contenu: <EquilibreCorpsEtat corps={corps} /> },
+    { cle: 'zones' as const, contenu: <AvancementZones zones={zones} /> },
+    { cle: 'venn' as const, contenu: <VennLogements logements={logements} /> },
+    { cle: 'stock' as const, contenu: <NiveauxStock stock={stock} /> },
+  ].filter((graphique) => panneaux.has(graphique.cle))
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="titre-parcours" className="grid items-start gap-4 xl:grid-cols-5">
-        <Card
-          titre={<span id="titre-parcours">{tr('Parcours des étapes')}</span>}
-          description={tr(
-            'Où en sont les étapes du chantier dans leur cycle : de la réalisation au contrôle, jusqu’à la validation.',
-          )}
-          icone={Path}
-          niveauTitre={2}
-          className={capacites.peutVoirAlertes ? 'xl:col-span-3' : 'xl:col-span-5'}
-        >
-          <ContenuAsynchrone
-            etat={chantier}
-            estVide={(donnees) => donnees === null || donnees.nombreEtapes === 0}
-            vide={<EtatVide titre={tr('Aucune étape planifiée sur ce chantier.')} compact />}
-            compact
-          >
-            {(donnees) =>
-              !donnees ? null : attendSynthese ? (
-                <IndicateurAttente actif compact />
-              ) : (
-                <FluxEtapes
-                  parts={repartitionEtapes(donnees, nombreAControler)}
-                  lienDetail={LIEN_AVANCEMENT}
-                />
-              )
-            }
-          </ContenuAsynchrone>
-        </Card>
-
-        {capacites.peutVoirAlertes && (
-          <Card
-            titre={tr('Logements à suivre')}
-            description={tr(
-              'Les plus urgents d’abord : blocages, puis retards, puis contrôles en attente.',
-            )}
-            icone={Rows}
-            niveauTitre={2}
-            className="xl:col-span-2"
-          >
-            <ContenuAsynchrone etat={logements} compact estVide={() => false}>
-              {(donnees) => (
-                <LogementsASuivre
-                  logements={logementsASuivre(donnees)}
-                  lienDetail={LIEN_AVANCEMENT}
-                />
+      {(avecParcours || avecSuivi) && (
+        <section aria-labelledby="titre-parcours" className="grid items-start gap-4 xl:grid-cols-5">
+          {avecParcours && (
+            <Card
+              titre={<span id="titre-parcours">{tr('Parcours des étapes')}</span>}
+              description={tr(
+                'Où en sont les étapes du chantier dans leur cycle : de la réalisation au contrôle, jusqu’à la validation.',
               )}
-            </ContenuAsynchrone>
-          </Card>
-        )}
-      </section>
-
-      <section className="grid gap-4 lg:grid-cols-3" aria-label={tr('Graphiques d’avancement')}>
-        <RepartitionEtapes chantier={chantier} nombreAControler={nombreAControler} />
-
-        {capacites.peutVoirJournal ? (
-          <CarteGraphique
-            titre={tr('Progression dans le temps')}
-            description={tr(
-              'Cumul des fins d’étapes déclarées et des étapes validées, jour après jour.',
-            )}
-            icone={ChartLine}
-            legende={SERIES_CUMUL}
-            className="lg:col-span-2"
-            tableau={{
-              entetes: [tr('Jour'), tr('Fins déclarées'), tr('Étapes validées')],
-              lignes: cumul.map((point) => [
-                formatJourCourt(point.jour),
-                point.declarees,
-                point.validees,
-              ]),
-            }}
-          >
-            <ContenuAsynchrone
-              etat={journal}
-              vide={<EtatVide titre={tr('Aucune étape déclarée pour l’instant.')} compact />}
-              estVide={() => cumul.length === 0}
-              compact
+              icone={Path}
+              niveauTitre={2}
+              className={avecSuivi ? 'xl:col-span-3' : 'xl:col-span-5'}
             >
-              {() => (
-                <GraphiqueCourbe
-                  donnees={cumul}
-                  cleAbscisse="jour"
-                  series={SERIES_CUMUL}
-                  formatAbscisse={formatJourCourt}
-                />
-              )}
-            </ContenuAsynchrone>
-          </CarteGraphique>
-        ) : (
-          <AvancementZones zones={zones} className="lg:col-span-2" />
-        )}
-      </section>
+              <ContenuAsynchrone
+                etat={chantier}
+                estVide={(donnees) => donnees === null || donnees.nombreEtapes === 0}
+                vide={<EtatVide titre={tr('Aucune étape planifiée sur ce chantier.')} compact />}
+                compact
+              >
+                {(donnees) =>
+                  !donnees ? null : attendSynthese ? (
+                    <IndicateurAttente actif compact />
+                  ) : (
+                    <FluxEtapes
+                      parts={repartitionEtapes(donnees, nombreAControler)}
+                      lienDetail={LIEN_AVANCEMENT}
+                    />
+                  )
+                }
+              </ContenuAsynchrone>
+            </Card>
+          )}
 
-      {capacites.peutVoirCorpsEtat && (
-        <section
-          className="grid gap-4 lg:grid-cols-2"
-          aria-label={tr('Avancement par métier et par zone')}
-        >
-          <CarteGraphique
-            titre={tr('Équilibre des corps d’état')}
-            description={tr(
-              'Diagramme de Kiviat : plus la surface est grande, plus les métiers sont avancés.',
-            )}
-            icone={Polygon}
-            legende={SERIES_AVANCEMENT}
-            tableau={{
-              entetes: [tr("Corps d'état"), tr('Validé'), tr('Déclaré')],
-              lignes: mesuresAvancement(corps.donnees ?? []).map((mesure) => [
-                mesure.libelle,
-                pourcentage(mesure.valide),
-                pourcentage(mesure.declare),
-              ]),
-            }}
-          >
-            <ContenuAsynchrone etat={corps} compact>
-              {(donnees) => (
-                <GraphiqueRadar
-                  donnees={mesuresAvancement(donnees)}
-                  cleAxe="libelle"
-                  series={SERIES_AVANCEMENT}
-                />
+          {avecSuivi && (
+            <Card
+              titre={tr('Logements à suivre')}
+              description={tr(
+                'Les plus urgents d’abord : blocages, puis retards, puis contrôles en attente.',
               )}
-            </ContenuAsynchrone>
-          </CarteGraphique>
-          <AvancementZones zones={zones} />
+              icone={Rows}
+              niveauTitre={2}
+              className={avecParcours ? 'xl:col-span-2' : 'xl:col-span-5'}
+            >
+              <ContenuAsynchrone etat={logements} compact estVide={() => false}>
+                {(donnees) => (
+                  <LogementsASuivre
+                    logements={logementsASuivre(donnees)}
+                    lienDetail={LIEN_AVANCEMENT}
+                  />
+                )}
+              </ContenuAsynchrone>
+            </Card>
+          )}
         </section>
       )}
 
-      {(capacites.peutVoirAlertes || capacites.peutVoirStock) && (
-        <section className="grid gap-4 lg:grid-cols-2" aria-label={tr('Points d’attention')}>
-          {capacites.peutVoirAlertes && <VennLogements logements={logements} />}
-          {capacites.peutVoirStock && <NiveauxStock stock={stock} />}
+      {graphiques.length > 0 && (
+        <section className="grid gap-4 lg:grid-cols-2" aria-label={tr('Graphiques d’avancement')}>
+          {graphiques.map((graphique) => (
+            <div
+              key={graphique.cle}
+              className={PLEINE_LARGEUR.has(graphique.cle) ? 'min-w-0 lg:col-span-2' : 'min-w-0'}
+            >
+              {graphique.contenu}
+            </div>
+          ))}
         </section>
       )}
     </div>
   )
 }
 
-function RepartitionEtapes({
-  chantier,
-  nombreAControler,
-}: {
-  chantier: Etat<AvancementAgrege | null>
-  nombreAControler: number | null
-}) {
-  const parts = chantier.donnees ? repartitionEtapes(chantier.donnees, nombreAControler) : []
-  const legende = parts.map((part) => ({
-    cle: part.cle,
-    libelle: APPARENCE_GROUPE_ETAPES[part.cle].libelle,
-    couleur: APPARENCE_GROUPE_ETAPES[part.cle].couleur,
-    valeur: String(part.valeur),
-    nombre: part.valeur,
-  }))
-
+function ProgressionTemps({ journal }: { journal: Etat<EvenementJournal[]> }) {
+  const cumul = cumulParJour(journal.donnees ?? [])
   return (
     <CarteGraphique
-      titre={tr('Répartition des étapes')}
-      description={tr('Chaque étape du chantier comptée une seule fois, selon son état.')}
-      icone={ChartDonut}
-      legende={legende}
+      titre={tr('Progression dans le temps')}
+      description={tr('Cumul des fins d’étapes déclarées et des étapes validées, jour après jour.')}
+      icone={ChartLine}
+      legende={SERIES_CUMUL}
+      className="h-full"
       tableau={{
-        entetes: [tr('État'), tr('Étapes')],
-        lignes: legende.map((element) => [element.libelle, element.nombre]),
+        entetes: [tr('Jour'), tr('Fins déclarées'), tr('Étapes validées')],
+        lignes: cumul.map((point) => [
+          formatJourCourt(point.jour),
+          point.declarees,
+          point.validees,
+        ]),
       }}
     >
       <ContenuAsynchrone
-        etat={chantier}
-        estVide={(donnees) => donnees === null || donnees.nombreEtapes === 0}
+        etat={journal}
+        vide={<EtatVide titre={tr('Aucune étape déclarée pour l’instant.')} compact />}
+        estVide={() => cumul.length === 0}
         compact
       >
-        {(donnees) =>
-          donnees ? (
-            <GraphiqueAnneau
-              parts={legende}
-              valeurCentre={formatPourcentage(donnees.pourcentageValide)}
-              libelleCentre={tr('validé ({0} étapes)', { 0: totalParts(parts) })}
-            />
-          ) : null
-        }
+        {() => (
+          <GraphiqueCourbe
+            donnees={cumul}
+            cleAbscisse="jour"
+            series={SERIES_CUMUL}
+            formatAbscisse={formatJourCourt}
+          />
+        )}
       </ContenuAsynchrone>
     </CarteGraphique>
   )
 }
 
-function AvancementZones({
-  zones,
-  className,
-}: {
-  zones: Etat<AvancementAgrege[]>
-  className?: string
-}) {
+function EquilibreCorpsEtat({ corps }: { corps: Etat<AvancementAgrege[]> }) {
+  return (
+    <CarteGraphique
+      titre={tr('Équilibre des corps d’état')}
+      description={tr(
+        'Diagramme de Kiviat : plus la surface est grande, plus les métiers sont avancés.',
+      )}
+      icone={Polygon}
+      legende={SERIES_AVANCEMENT}
+      className="h-full"
+      tableau={{
+        entetes: [tr("Corps d'état"), tr('Validé'), tr('Déclaré')],
+        lignes: mesuresAvancement(corps.donnees ?? []).map((mesure) => [
+          mesure.libelle,
+          pourcentage(mesure.valide),
+          pourcentage(mesure.declare),
+        ]),
+      }}
+    >
+      <ContenuAsynchrone etat={corps} compact>
+        {(donnees) => (
+          <GraphiqueRadar
+            donnees={mesuresAvancement(donnees)}
+            cleAxe="libelle"
+            series={SERIES_AVANCEMENT}
+          />
+        )}
+      </ContenuAsynchrone>
+    </CarteGraphique>
+  )
+}
+
+function AvancementZones({ zones }: { zones: Etat<AvancementAgrege[]> }) {
   const mesures = mesuresAvancement(zones.donnees ?? [])
   return (
     <CarteGraphique
@@ -311,7 +260,7 @@ function AvancementZones({
       description={tr('Part validée et part déclarée de chaque zone du chantier.')}
       icone={Rows}
       legende={SERIES_BARRES}
-      className={className}
+      className="h-full"
       tableau={{
         entetes: [tr('Zone'), tr('Validé'), tr('Déclaré')],
         lignes: mesures.map((mesure) => [
@@ -357,6 +306,7 @@ function VennLogements({ logements }: { logements: Etat<AvancementAgrege[]> }) {
         'Diagramme de Venn : les recoupements désignent les logements qui cumulent plusieurs difficultés. « Déclaré non validé » : le terrain a annoncé plus que ce qui est validé.',
       )}
       icone={Intersect}
+      className="h-full"
       legende={
         charge
           ? ensembles.map((ensemble) => ({ ...ensemble, valeur: String(ensemble.taille) }))
@@ -411,6 +361,7 @@ function NiveauxStock({ stock }: { stock: Etat<SyntheseStock | null> }) {
       titre={tr('Niveaux de stock')}
       description={tr('Articles suivis, du plus urgent au plus confortable.')}
       icone={Package}
+      className="h-full"
       legende={legende}
       tableau={{
         entetes: [tr('Niveau'), tr('Articles')],
