@@ -72,6 +72,7 @@ import type { AlerteEtape, MouvementRecent } from '@/features/pilotage/types'
 import { useRequete } from '@/lib/hooks/useRequete'
 import { formatDate, formatDateHeure, formatQuantite } from '@/lib/format'
 import { tr } from '@/i18n/tr'
+import { IllustrationChantier } from '@/components/illustrations'
 import { useDroits } from '@/app/droits-context'
 import { useRole } from '@/app/role-context'
 import { lienAvancement } from '@/features/avancement/calculs/selection'
@@ -169,18 +170,23 @@ export function PageTableauDeBord() {
         )}
       >
         {/* Pas de jauge à 0 % pendant le chargement : la valeur n'est pas encore connue. */}
-        <ContenuAsynchrone etat={chantierEtat} estVide={(donnees) => donnees === null} compact>
-          {(donnees) =>
-            donnees ? (
-              <JaugeProgression
-                valeur={donnees.pourcentageValide}
-                valeurSecondaire={donnees.pourcentageDeclare}
-                libelleValeur={tr('Validé')}
-                libelleValeurSecondaire={tr('Déclaré')}
-              />
-            ) : null
-          }
-        </ContenuAsynchrone>
+        <div className="flex items-center gap-6">
+          <div className="min-w-0 flex-1">
+            <ContenuAsynchrone etat={chantierEtat} estVide={(donnees) => donnees === null} compact>
+              {(donnees) =>
+                donnees ? (
+                  <JaugeProgression
+                    valeur={donnees.pourcentageValide}
+                    valeurSecondaire={donnees.pourcentageDeclare}
+                    libelleValeur={tr('Validé')}
+                    libelleValeurSecondaire={tr('Déclaré')}
+                  />
+                ) : null
+              }
+            </ContenuAsynchrone>
+          </div>
+          <IllustrationChantier className="hidden w-40 shrink-0 md:block" />
+        </div>
       </Card>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
