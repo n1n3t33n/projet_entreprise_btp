@@ -595,4 +595,72 @@ export const TEXTES_IT: Record<string, string> = {
   'Le chargement a échoué': 'Caricamento non riuscito',
   'Récupération des données du chantier…': 'Recupero dei dati del cantiere…',
   Réessayer: 'Riprova',
+  'Voir les données': 'Mostra i dati',
+  'Recoupements des logements à surveiller': 'Sovrapposizioni tra le unità da monitorare',
+  'aucun logement': 'nessuna unità',
+  'Survolez un nombre pour voir les logements concernés.':
+    'Passa sopra un numero per vedere le unità interessate.',
+  'Parcours des étapes': 'Percorso delle fasi',
+  'Une étape avance de gauche à droite ; une étape bloquée sort du parcours jusqu’à la levée du blocage.':
+    'Una fase avanza da sinistra a destra; una fase bloccata esce dal percorso finché il blocco non viene rimosso.',
+  'Où en sont les étapes du chantier dans leur cycle : de la réalisation au contrôle, jusqu’à la validation.':
+    'A che punto sono le fasi del cantiere nel loro ciclo: dall’esecuzione al controllo, fino alla convalida.',
+  'Aucune étape planifiée sur ce chantier.': 'Nessuna fase pianificata in questo cantiere.',
+  'Logements à suivre': 'Unità da seguire',
+  'Les plus urgents d’abord : blocages, puis retards, puis contrôles en attente.':
+    'Prima i più urgenti: blocchi, poi ritardi, poi controlli in attesa.',
+  'Graphiques d’avancement': 'Grafici di avanzamento',
+  'Progression dans le temps': 'Avanzamento nel tempo',
+  'Cumul des fins d’étapes déclarées et des étapes validées, jour après jour.':
+    'Totale cumulato delle fasi dichiarate concluse e delle fasi convalidate, giorno per giorno.',
+  Jour: 'Giorno',
+  'Fins déclarées': 'Conclusioni dichiarate',
+  'Aucune étape déclarée pour l’instant.': 'Nessuna fase dichiarata per ora.',
+  'Avancement par métier et par zone': 'Avanzamento per mestiere e per zona',
+  'Équilibre des corps d’état': 'Equilibrio tra i mestieri',
+  'Diagramme de Kiviat : plus la surface est grande, plus les métiers sont avancés.':
+    'Diagramma di Kiviat: più l’area è grande, più i mestieri sono avanzati.',
+  "Corps d'état": 'Mestiere',
+  'Répartition des étapes': 'Ripartizione delle fasi',
+  'Chaque étape du chantier comptée une seule fois, selon son état.':
+    'Ogni fase del cantiere contata una sola volta, secondo il suo stato.',
+  'validé ({0} étapes)': 'convalidato ({0} fasi)',
+  'Part validée et part déclarée de chaque zone du chantier.':
+    'Quota convalidata e quota dichiarata di ogni zona del cantiere.',
+  'Logements à surveiller': 'Unità da monitorare',
+  'Diagramme de Venn : les recoupements désignent les logements qui cumulent plusieurs difficultés. « Déclaré non validé » : le terrain a annoncé plus que ce qui est validé.':
+    'Diagramma di Venn: le sovrapposizioni indicano le unità che cumulano più difficoltà. «Dichiarato non convalidato»: il cantiere ha annunciato più di quanto convalidato.',
+  Situation: 'Situazione',
+  '{0} logement(s) sans difficulté signalée.': '{0} unità senza difficoltà segnalate.',
+  'Niveaux de stock': 'Livelli di scorta',
+  'Articles suivis, du plus urgent au plus confortable.':
+    'Articoli monitorati, dal più urgente al più tranquillo.',
+  'Aucun article suivi.': 'Nessun articolo monitorato.',
+  'articles suivis': 'articoli monitorati',
+  '{0} bloquée(s)': '{0} bloccata/e',
+  '{0} en retard': '{0} in ritardo',
+  'Étapes du logement {0}': 'Fasi dell’unità {0}',
+  'Arrêté à': 'Fermo a',
+  'Toutes les étapes sont validées.': 'Tutte le fasi sono convalidate.',
+  'Aucun logement ne demande d’attention particulière.':
+    'Nessuna unità richiede un’attenzione particolare.',
+  Validées: 'Convalidate',
+  Bloquées: 'Bloccate',
+  'À faire ou en cours': 'Da fare o in corso',
+  'Négatif à corriger': 'Negativo da correggere',
+  'Sous le seuil d’alerte': 'Sotto la soglia di allerta',
+  Confortable: 'Tranquillo',
+  Bloqués: 'Bloccate',
+  'Légende des états': 'Legenda degli stati',
+  Annoncée: 'Annunciata',
+  'Annoncées, en vérification': 'Annunciate, in verifica',
+  'À venir ou en cours': 'Da venire o in corso',
+  'Parcours de votre logement': 'Percorso della tua abitazione',
+  'Les étapes de construction, de la première à la remise des clés.':
+    'Le fasi di costruzione, dalla prima alla consegna delle chiavi.',
+  'Étape en cours de route :': 'Fase in corso:',
+  'Toutes les étapes de votre logement sont validées.':
+    'Tutte le fasi della tua abitazione sono convalidate.',
+  'Étapes de votre logement': 'Fasi della tua abitazione',
+  'Déclaré non validé': 'Dichiarato non convalidato',
 }
