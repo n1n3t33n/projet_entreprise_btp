@@ -2337,6 +2337,12 @@ abstract class Traductions {
   /// In fr, this message translates to:
   /// **'Export impossible sur cet appareil.'**
   String get exportIndisponible;
+
+  /// No description provided for @voirDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le détail'**
+  String get voirDetail;
 }
 
 class _TraductionsDelegate extends LocalizationsDelegate<Traductions> {

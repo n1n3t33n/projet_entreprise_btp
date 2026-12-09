@@ -372,5 +372,6 @@
   "prendrePhoto": "Scatta una foto",
   "photoIndisponible": "Foto non scattata.",
   "exporterJournal": "Esporta il registro mostrato",
-  "exportIndisponible": "Esportazione non possibile su questo dispositivo."
+  "exportIndisponible": "Esportazione non possibile su questo dispositivo.",
+  "voirDetail": "Vedi il dettaglio"
 }

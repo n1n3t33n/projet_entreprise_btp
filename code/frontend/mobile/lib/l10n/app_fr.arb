@@ -703,5 +703,6 @@
   "prendrePhoto": "Prendre une photo",
   "photoIndisponible": "Photo non prise.",
   "exporterJournal": "Exporter le journal affiché",
-  "exportIndisponible": "Export impossible sur cet appareil."
+  "exportIndisponible": "Export impossible sur cet appareil.",
+  "voirDetail": "Voir le détail"
 }

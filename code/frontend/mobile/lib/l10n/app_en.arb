@@ -372,5 +372,6 @@
   "prendrePhoto": "Take a photo",
   "photoIndisponible": "No photo taken.",
   "exporterJournal": "Export the displayed log",
-  "exportIndisponible": "Export is not possible on this device."
+  "exportIndisponible": "Export is not possible on this device.",
+  "voirDetail": "See details"
 }

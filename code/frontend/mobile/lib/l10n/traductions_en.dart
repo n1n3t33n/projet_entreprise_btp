@@ -1305,4 +1305,7 @@ class TraductionsEn extends Traductions {
 
   @override
   String get exportIndisponible => 'Export is not possible on this device.';
+
+  @override
+  String get voirDetail => 'See details';
 }

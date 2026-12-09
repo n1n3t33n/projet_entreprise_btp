@@ -19,6 +19,7 @@ import '../application/etat_stock.dart';
 import '../data/donnees_demo.dart';
 import '../domain/modeles.dart';
 import 'ecran_inventaire.dart';
+import 'ecran_journal.dart';
 import 'ecran_mouvement.dart';
 import 'ecran_registre.dart';
 import 'ecran_validation_stock.dart';
@@ -85,12 +86,17 @@ class TableauDeBord extends StatelessWidget {
 }
 
 /// Chiffre clé d'un tableau de bord : grand nombre + libellé.
+///
+/// Avec [onTap], le chiffre ouvre la liste qu'il résume (point d : tout
+/// indicateur est cliquable) : flèche discrète, enfoncement sous le doigt et
+/// annonce « bouton » pour les lecteurs d'écran.
 class ChiffreCle extends StatelessWidget {
   const ChiffreCle({
     required this.valeur,
     required this.libelle,
     this.ton = Ton.marine,
     this.surligne = false,
+    this.onTap,
     super.key,
   });
 
@@ -101,24 +107,28 @@ class ChiffreCle extends StatelessWidget {
   /// Vrai pour un fond teinté (chiffre à surveiller).
   final bool surligne;
 
+  /// Ouvre le détail du chiffre ; `null` pour un chiffre purement informatif.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Bloc(
+    final bloc = Bloc(
       couleur: surligne ? ton.fond(p) : null,
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          NombreAnime(
-            valeur: valeur,
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              height: 1.1,
-              color: ton.texte(p),
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+          Row(
+            children: [
+              Expanded(child: _nombre(p)),
+              if (onTap != null)
+                Icon(
+                  PhosphorIconsRegular.arrowUpRight,
+                  size: 14,
+                  color: p.texteSecondaire,
+                ),
+            ],
           ),
           const SizedBox(height: 2),
           Text(
@@ -130,6 +140,30 @@ class ChiffreCle extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+    final action = onTap;
+    if (action == null) return bloc;
+    return Semantics(
+      button: true,
+      label: '$valeur $libelle',
+      hint: context.t.voirDetail,
+      // Action déclarée ici : les enfants sont exclus de la sémantique.
+      onTap: action,
+      excludeSemantics: true,
+      child: Appui(onTap: action, echelle: 0.96, child: bloc),
+    );
+  }
+
+  Widget _nombre(Palette p) {
+    return NombreAnime(
+      valeur: valeur,
+      style: TextStyle(
+        fontSize: 28,
+        fontWeight: FontWeight.w800,
+        height: 1.1,
+        color: ton.texte(p),
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
   }
@@ -282,6 +316,8 @@ class AccueilMagasinier extends ConsumerWidget {
                     child: ChiffreCle(
                       valeur: articles.length,
                       libelle: t.references,
+                      onTap: () =>
+                          ouvrirEcran<void>(context, const EcranRegistre()),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -291,6 +327,10 @@ class AccueilMagasinier extends ConsumerWidget {
                       libelle: t.sousSeuil,
                       ton: Ton.alerte,
                       surligne: alertes.isNotEmpty,
+                      onTap: () => ouvrirEcran<void>(
+                        context,
+                        const EcranRegistre(filtreAlertes: true),
+                      ),
                     ),
                   ),
                 ],
@@ -406,6 +446,8 @@ class AccueilGestionnaire extends ConsumerWidget {
                     child: ChiffreCle(
                       valeur: articles.length,
                       libelle: t.references,
+                      onTap: () =>
+                          ouvrirEcran<void>(context, const EcranRegistre()),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -416,6 +458,8 @@ class AccueilGestionnaire extends ConsumerWidget {
                           .length,
                       libelle: t.mouvements24h,
                       ton: Ton.info,
+                      onTap: () =>
+                          ouvrirEcran<void>(context, const EcranJournal()),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -425,6 +469,10 @@ class AccueilGestionnaire extends ConsumerWidget {
                       libelle: t.sousSeuil,
                       ton: Ton.alerte,
                       surligne: alertes.isNotEmpty,
+                      onTap: () => ouvrirEcran<void>(
+                        context,
+                        const EcranRegistre(filtreAlertes: true),
+                      ),
                     ),
                   ),
                 ],
