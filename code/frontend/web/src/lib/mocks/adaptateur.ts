@@ -7,6 +7,7 @@
   est ajoutée pour que les écrans exercent leurs états d'attente.
 */
 
+import { AxiosError } from 'axios'
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import {
   appliquerMouvement,
@@ -180,6 +181,18 @@ export const adaptateurMock: AxiosAdapter = async (config) => {
     routerAuth(config)
   if (!resultat) {
     throw new Error(`Route non simulée : ${config.method?.toUpperCase()} ${config.url}`)
+  }
+  // Comme le vrai client : une réponse hors succès (400, 404…) devient une
+  // erreur, sinon un refus simulé passerait pour un enregistrement réussi.
+  const valider = config.validateStatus
+  if (valider && !valider(resultat.status)) {
+    throw new AxiosError(
+      `Request failed with status code ${resultat.status}`,
+      resultat.status >= 500 ? AxiosError.ERR_BAD_RESPONSE : AxiosError.ERR_BAD_REQUEST,
+      config,
+      undefined,
+      resultat,
+    )
   }
   return resultat
 }

@@ -32,6 +32,7 @@ import type {
   ZoneDto,
 } from '@/features/referentiels/api/dto'
 import type { ArticleDto as ArticleStockDto } from '@/features/stock/api/dto'
+import { erreurFichierPhoto } from '@/features/referentiels/calculs/photo'
 import {
   ARTICLES as ARTICLES_STOCK,
   FAMILLES,
@@ -101,6 +102,7 @@ function versArticleReferentiel(article: ArticleStockDto): ArticleDto {
     actif: article.actif,
     categorie_article_code_categorie: article.code_categorie,
     unite_mesure_code_unite: article.unite_base.code_unite,
+    photo_maj: article.photo_maj,
   }
 }
 
@@ -220,6 +222,7 @@ export function creerArticleMock(corps: Record<string, unknown>): ArticleDto {
     actif: booleen(corps.actif, true),
     unite_base: unite(texte(corps.unite_mesure_code_unite)),
     code_categorie: texte(corps.categorie_article_code_categorie),
+    photo_maj: null,
   }
   // Ajouté au catalogue commun : il apparaît aussitôt dans le stock (à zéro).
   ARTICLES_STOCK.push(article)
@@ -242,6 +245,47 @@ export function modifierArticleMock(
   article.code_categorie = texte(corps.categorie_article_code_categorie)
   article.unite_base = unite(texte(corps.unite_mesure_code_unite))
   return versArticleReferentiel(article)
+}
+
+/* ------------------------------ Photos d'articles ------------------------------ */
+
+// Photos envoyées pendant la session (mémoire seulement, comme le reste de la
+// simulation). Le vrai serveur, lui, ré-encode l'image en WebP.
+const PHOTOS = new Map<string, Blob>()
+
+export function lirePhotoMock(id: string): Blob | undefined {
+  return PHOTOS.get(id)
+}
+
+/** Enregistre la photo ; renvoie l'article à jour, ou un motif de refus. */
+export function enregistrerPhotoMock(
+  id: string,
+  fichier: unknown,
+): { article: ArticleDto } | { refus: string } | undefined {
+  const article = ARTICLES_STOCK.find((a) => a.id_article === id)
+  if (!article) {
+    return undefined
+  }
+  if (!(fichier instanceof Blob)) {
+    return { refus: 'Aucune image reçue.' }
+  }
+  const refus = erreurFichierPhoto(fichier)
+  if (refus) {
+    return { refus }
+  }
+  PHOTOS.set(id, fichier)
+  article.photo_maj = new Date().toISOString()
+  return { article: versArticleReferentiel(article) }
+}
+
+export function retirerPhotoMock(id: string): boolean {
+  const article = ARTICLES_STOCK.find((a) => a.id_article === id)
+  if (!article) {
+    return false
+  }
+  PHOTOS.delete(id)
+  article.photo_maj = null
+  return true
 }
 
 export function creerMagasinMock(corps: Record<string, unknown>): MagasinDto | undefined {

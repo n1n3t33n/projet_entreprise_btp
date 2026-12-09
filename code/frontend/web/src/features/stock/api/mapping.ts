@@ -107,6 +107,7 @@ export function mapperLigneStock(dto: LigneStockDto, idMagasin: string): LigneSt
     seuilCritique,
     actif: dto.article.actif,
     codeBarre: dto.article.code_barre,
+    photoMaj: dto.article.photo_maj,
   }
 }
 

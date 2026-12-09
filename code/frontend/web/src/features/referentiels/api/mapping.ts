@@ -160,6 +160,7 @@ export function mapperArticle(dto: ArticleDto): Article {
     actif: dto.actif,
     codeCategorie: dto.categorie_article_code_categorie,
     codeUnite: dto.unite_mesure_code_unite,
+    photoMaj: dto.photo_maj,
   }
 }
 

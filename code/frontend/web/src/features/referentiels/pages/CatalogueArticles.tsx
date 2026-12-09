@@ -31,7 +31,7 @@ import {
 } from '@/features/referentiels/presentation/libelles'
 import type { ArticleVue } from '@/features/referentiels/types'
 import { tr } from '@/i18n/tr'
-import { VignetteArticle } from '@/components/illustrations'
+import { VignettePhotoArticle } from '@/components/illustrations'
 
 type FiltreActif = 'tous' | 'actifs' | 'inactifs'
 
@@ -110,7 +110,12 @@ export function CatalogueArticles({ peutEditer }: CatalogueArticlesProps) {
       entete: tr('Désignation'),
       rendu: (article) => (
         <span className="flex items-center gap-3">
-          <VignetteArticle codeFamille={article.codeCategorie} designation={article.designation} />
+          <VignettePhotoArticle
+            idArticle={article.id}
+            photoMaj={article.photoMaj}
+            codeFamille={article.codeCategorie}
+            designation={article.designation}
+          />
           <span className="min-w-0">{article.designation}</span>
         </span>
       ),

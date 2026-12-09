@@ -32,6 +32,8 @@ export type ArticleDto = {
   actif: boolean
   categorie_article_code_categorie: string
   unite_mesure_code_unite: string
+  /** Date de la photo (version), null sans photo. Lecture seule ; hors MPD. */
+  photo_maj: string | null
 }
 
 /* -------------------------- Structure du chantier ------------------------- */

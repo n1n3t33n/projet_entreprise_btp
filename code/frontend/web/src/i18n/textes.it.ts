@@ -674,4 +674,24 @@ export const TEXTES_IT: Record<string, string> = {
   'Articles concernés': 'Articoli interessati',
   'Aucune photo pour cet article : illustration de sa famille, {0}.':
     'Nessuna foto per questo articolo: illustrazione della sua famiglia, {0}.',
+  'Photo enregistrée': 'Foto salvata',
+  "La photo n'a pas pu être enregistrée. Vérifiez le fichier et réessayez.":
+    'Non è stato possibile salvare la foto. Controlla il file e riprova.',
+  'Photo retirée': 'Foto rimossa',
+  "La photo n'a pas pu être retirée. Réessayez.":
+    'Non è stato possibile rimuovere la foto. Riprova.',
+  "Photo de l'article": "Foto dell'articolo",
+  'Photo réelle de l’article.': "Foto reale dell'articolo.",
+  'Pas de photo : l’illustration de sa famille est affichée.':
+    "Nessuna foto: viene mostrata l'illustrazione della sua famiglia.",
+  'JPEG, PNG ou WebP, 5 Mo au plus.': 'JPEG, PNG o WebP, al massimo 5 MB.',
+  'Remplacer la photo': 'Sostituisci la foto',
+  'Ajouter une photo': 'Aggiungi una foto',
+  'Retirer la photo': 'Rimuovi la foto',
+  'Famille : {0}.': 'Famiglia: {0}.',
+  "Détail de l'article": "Dettaglio dell'articolo",
+  "Les seuils n'ont pas pu être enregistrés": 'Non è stato possibile salvare le soglie',
+  'Formats acceptés : JPEG, PNG ou WebP.': 'Formati accettati: JPEG, PNG o WebP.',
+  'Ce fichier est vide.': 'Questo file è vuoto.',
+  "L'image dépasse 5 Mo.": "L'immagine supera i 5 MB.",
 }

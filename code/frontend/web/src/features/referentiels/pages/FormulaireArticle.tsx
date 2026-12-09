@@ -9,6 +9,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, FormField, Input, Modal, Select, useToast } from '@/components/ui'
 import { creerArticle, modifierArticle } from '@/features/referentiels/api'
+import { GestionPhotoArticle } from '@/features/referentiels/components/GestionPhotoArticle'
 import { ORIGINES } from '@/features/referentiels/presentation/libelles'
 import type {
   ArticleVue,
@@ -158,6 +159,16 @@ export function FormulaireArticle({
       }
     >
       <form id="formulaire-article" onSubmit={soumettre} className="flex flex-col gap-4" noValidate>
+        {article && (
+          <GestionPhotoArticle
+            key={article.id}
+            idArticle={article.id}
+            designation={article.designation}
+            codeCategorie={article.codeCategorie}
+            photoMaj={article.photoMaj}
+            onChange={onEnregistre}
+          />
+        )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField libelle={tr('Code article')} requis erreur={erreurs.code}>
             {(champ) => (

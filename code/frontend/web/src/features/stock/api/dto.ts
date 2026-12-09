@@ -45,6 +45,8 @@ export type ArticleDto = {
   actif: boolean
   unite_base: UniteMesureDto
   code_categorie: string
+  /** Date de la photo (version), null sans photo. Hors MPD. */
+  photo_maj: string | null
 }
 
 export type TypeMouvementDto = {

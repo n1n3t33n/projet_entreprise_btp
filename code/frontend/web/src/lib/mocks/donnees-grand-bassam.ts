@@ -238,6 +238,8 @@ export const ARTICLES: ArticleDto[] = CATALOGUE.map((entree, index) => {
     actif: true,
     unite_base: unite(entree.unite),
     code_categorie: entree.famille,
+    // Aucune photo simulée : seules celles envoyées pendant la session existent.
+    photo_maj: null,
   }
 })
 

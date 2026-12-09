@@ -43,7 +43,14 @@ def lignes_stock(id_magasin: Any) -> QuerySet[SeuilStock]:
     premier mouvement, Q-O), avec son stock courant."""
     return (
         SeuilStock.objects.filter(magasin_id=id_magasin)
-        .select_related("article__unite_mesure", "article__categorie_article", "stock_courant")
+        .select_related(
+            "article__unite_mesure",
+            "article__categorie_article",
+            "article__photo",
+            "stock_courant",
+        )
+        # La date de la photo suffit à la liste : jamais ses octets.
+        .defer("article__photo__contenu")
         .order_by("article__code")
     )
 
