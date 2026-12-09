@@ -41,11 +41,10 @@ import { SuiviLogements } from '@/features/avancement/pages/SuiviLogements'
 import type { FiltreAvancement } from '@/features/avancement/types'
 import {
   lienAvancement,
-  lireSelectionAvancement,
-  parametresAvancement,
-  type SelectionAvancement,
-  type VueAvancement,
+  lireEtatLogements,
+  parametresLogements,
 } from '@/features/avancement/calculs/selection'
+import { useSousSection } from '@/lib/hooks/useSousSection'
 import { tr } from '@/i18n/tr'
 
 type FiltreLocal = Omit<FiltreAvancement, 'logements'>
@@ -54,12 +53,13 @@ const FILTRE_INITIAL: FiltreLocal = { recherche: '', idZone: 'toutes' }
 export function PageAvancement() {
   const capacites = useCapacitesAvancement()
 
-  // Onglet et état des logements vivent dans l'adresse : un indicateur
-  // cliquable y mène directement, et « Précédent » revient à la vue d'avant.
+  // Sous-section (chemin) et état des logements (paramètre) vivent dans
+  // l'adresse : un indicateur cliquable y mène directement, et « Précédent »
+  // revient à la vue d'avant.
+  const sousSection = useSousSection('avancement')
   const [parametres, setParametres] = useSearchParams()
-  const selection = lireSelectionAvancement(parametres)
   const [filtreLocal, setFiltreLocal] = useState<FiltreLocal>(FILTRE_INITIAL)
-  const filtre: FiltreAvancement = { ...filtreLocal, logements: selection.logements }
+  const filtre: FiltreAvancement = { ...filtreLocal, logements: lireEtatLogements(parametres) }
   const [cible, setCible] = useState<CibleLogement | null>(null)
 
   const syntheseEtat = useRequete(obtenirSynthese, [])
@@ -74,14 +74,10 @@ export function PageAvancement() {
   const aValider = aValiderEtat.donnees ?? []
   const motifs = motifsEtat.donnees ?? []
 
-  function changerSelection(modification: Partial<SelectionAvancement>) {
-    setParametres(parametresAvancement({ ...selection, ...modification }))
-  }
-
   function changerFiltre({ logements, ...local }: FiltreAvancement) {
     setFiltreLocal(local)
-    if (logements !== selection.logements) {
-      changerSelection({ logements })
+    if (logements !== filtre.logements) {
+      setParametres(parametresLogements(logements))
     }
   }
 
@@ -183,19 +179,15 @@ export function PageAvancement() {
 
       <Tabs
         intitule={tr("Vues de l'avancement")}
-        actif={selection.vue}
-        onChanger={(id) => changerSelection({ vue: id as VueAvancement })}
-        onglets={[
-          { id: 'suivi', libelle: tr('Suivi par logement'), icone: Buildings },
-          {
-            id: 'a-valider',
-            libelle:
-              aValider.length > 0 ? tr('À valider ({0})', { 0: aValider.length }) : tr('À valider'),
-            icone: ClipboardText,
-          },
-        ]}
+        actif={sousSection.actif}
+        onChanger={sousSection.changer}
+        onglets={sousSection.onglets.map((onglet) =>
+          onglet.id === 'a-valider' && aValider.length > 0
+            ? { ...onglet, badge: aValider.length }
+            : onglet,
+        )}
       >
-        {selection.vue === 'suivi' ? (
+        {sousSection.actif === 'suivi' ? (
           logementsEtat.statut === 'erreur' ? (
             <Card>
               <EtatErreur

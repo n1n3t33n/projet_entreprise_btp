@@ -85,15 +85,15 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <RedirectionAccueil /> },
           { path: '/tableau-de-bord', element: ecran('tableau-de-bord', <PageTableauDeBord />) },
-          { path: '/avancement', element: ecran('avancement', <PageAvancement />) },
+          { path: '/avancement/:section?', element: ecran('avancement', <PageAvancement />) },
           { path: '/journal', element: ecran('journal', <PageJournalExecution />) },
-          { path: '/stock', element: ecran('stock', <PageStock />) },
-          { path: '/referentiels', element: ecran('referentiels', <PageReferentiels />) },
-          { path: '/gammes', element: ecran('gammes', <PageGammes />) },
-          { path: '/equipes', element: ecran('equipes', <PageEquipes />) },
-          { path: '/parametrage', element: ecran('parametrage', <PageParametrage />) },
+          { path: '/stock/:section?', element: ecran('stock', <PageStock />) },
+          { path: '/referentiels/:section?', element: ecran('referentiels', <PageReferentiels />) },
+          { path: '/gammes/:section?', element: ecran('gammes', <PageGammes />) },
+          { path: '/equipes/:section?', element: ecran('equipes', <PageEquipes />) },
+          { path: '/parametrage/:section?', element: ecran('parametrage', <PageParametrage />) },
           {
-            path: '/administration',
+            path: '/administration/:section?',
             element: ecran('administration', <PageAdministration />),
           },
           {

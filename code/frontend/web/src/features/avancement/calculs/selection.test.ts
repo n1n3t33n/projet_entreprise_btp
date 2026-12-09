@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   lienAvancement,
-  lireSelectionAvancement,
+  lireEtatLogements,
   logementCorrespond,
 } from '@/features/avancement/calculs/selection'
 
@@ -11,15 +11,15 @@ describe('sélection de l’écran Avancement', () => {
     expect(lienAvancement({ vue: 'suivi', logements: 'tous' })).toBe('/avancement')
   })
 
-  it('écrit puis relit la même sélection (aller-retour)', () => {
-    const lien = lienAvancement({ vue: 'a-valider', logements: 'bloques' })
-    const parametres = new URLSearchParams(lien.split('?')[1])
-    expect(lireSelectionAvancement(parametres)).toEqual({ vue: 'a-valider', logements: 'bloques' })
+  it('place la sous-section dans le chemin et l’état dans les paramètres', () => {
+    expect(lienAvancement({ vue: 'a-valider' })).toBe('/avancement/a-valider')
+    const lien = lienAvancement({ logements: 'bloques' })
+    expect(lien).toBe('/avancement?logements=bloques')
+    expect(lireEtatLogements(new URLSearchParams(lien.split('?')[1]))).toBe('bloques')
   })
 
   it('ignore une valeur inconnue au lieu d’échouer', () => {
-    const parametres = new URLSearchParams('vue=inconnue&logements=pirate')
-    expect(lireSelectionAvancement(parametres)).toEqual({ vue: 'suivi', logements: 'tous' })
+    expect(lireEtatLogements(new URLSearchParams('logements=pirate'))).toBe('tous')
   })
 
   it('retient les logements selon leurs blocages et retards', () => {

@@ -17,7 +17,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { lireSelectionStock, parametresStock } from '@/features/stock/calculs/selection'
-import { Package, TreeStructure } from '@phosphor-icons/react'
 import { Card, EtatErreur, Tabs } from '@/components/ui'
 import {
   listerLogementsChantier,
@@ -35,6 +34,7 @@ import { FormulaireSortie } from '@/features/stock/pages/FormulaireSortie'
 import { ListeArticlesStock } from '@/features/stock/pages/ListeArticlesStock'
 import type { FiltreStock, LigneStock, LogementDestination } from '@/features/stock/types'
 import { tr } from '@/i18n/tr'
+import { useSousSection } from '@/lib/hooks/useSousSection'
 
 type FiltreLocal = Omit<FiltreStock, 'niveau'>
 const FILTRE_INITIAL: FiltreLocal = { recherche: '', codeFamille: 'toutes' }
@@ -42,7 +42,7 @@ const FILTRE_INITIAL: FiltreLocal = { recherche: '', codeFamille: 'toutes' }
 export function PageStock() {
   const capacites = useCapacitesStock()
 
-  const [onglet, setOnglet] = useState('articles')
+  const { actif: onglet, changer: setOnglet, onglets } = useSousSection('stock')
   // Le niveau retenu vit dans l'adresse : un indicateur de stock y mène
   // directement (liste déjà filtrée), et l'adresse se partage telle quelle.
   const [parametres, setParametres] = useSearchParams()
@@ -94,15 +94,7 @@ export function PageStock() {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <Tabs
-        intitule={tr('Vues du stock')}
-        actif={onglet}
-        onChanger={setOnglet}
-        onglets={[
-          { id: 'articles', libelle: tr('Articles'), icone: Package },
-          { id: 'arborescence', libelle: tr('Magasins & familles'), icone: TreeStructure },
-        ]}
-      >
+      <Tabs intitule={tr('Vues du stock')} actif={onglet} onChanger={setOnglet} onglets={onglets}>
         {onglet === 'articles' ? (
           stockEtat.statut === 'erreur' ? (
             <Card>

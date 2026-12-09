@@ -1,10 +1,63 @@
 import { SignOut, UserCircle } from '@phosphor-icons/react'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useT } from '@/app/preferences-context'
 import { useRole } from '@/app/role-context'
 import { useSession } from '@/app/session-context'
 import { Logo } from '@/components/ui/Logo'
 import { useDroits } from '@/app/droits-context'
+import type { EntreeNavigation } from '@/config/navigation'
+import {
+  cheminSousSection,
+  decouperChemin,
+  sousSectionActive,
+  sousSectionsDe,
+} from '@/config/sous-sections'
+
+/*
+  Sous-entrées de l'écran ouvert : elles rendent visible la hiérarchie
+  écran → sous-section. Un filet vertical les rattache à leur écran ; seule
+  la sous-section ouverte est mise en avant. Les autres écrans restent
+  repliés pour garder un menu court.
+*/
+function SousEntrees({ entree }: { entree: EntreeNavigation }) {
+  const { pathname } = useLocation()
+  const { base, segment } = decouperChemin(pathname)
+  const sousSections = sousSectionsDe(entree.id)
+  if (base !== entree.chemin || sousSections.length === 0) {
+    return null
+  }
+  const active = sousSectionActive(entree.id, segment)
+
+  return (
+    <ul className="animate-cascade ml-6 mt-1 space-y-0.5 border-l border-white/20 pl-3">
+      {sousSections.map((sousSection) => {
+        const estActive = sousSection.id === active?.id
+        return (
+          <li key={sousSection.id} className="relative">
+            {/* Repère de la sous-section ouverte, posé sur le filet. */}
+            {estActive && (
+              <span
+                aria-hidden
+                className="absolute -left-[15px] top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-ciel"
+              />
+            )}
+            <Link
+              to={cheminSousSection(entree.id, sousSection.id)}
+              aria-current={estActive ? 'page' : undefined}
+              className={`block truncate rounded-full px-3 py-1.5 text-[0.8125rem] transition-colors duration-[var(--duree-bouton)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+                estActive
+                  ? 'bg-white/15 font-semibold text-white'
+                  : 'text-white/70 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              {sousSection.libelle}
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 export function Sidebar() {
   const { role } = useRole()
@@ -39,6 +92,7 @@ export function Sidebar() {
                   <Icone size={20} weight="regular" aria-hidden />
                   <span>{t.navigation[entree.id]}</span>
                 </NavLink>
+                <SousEntrees entree={entree} />
               </li>
             )
           })}

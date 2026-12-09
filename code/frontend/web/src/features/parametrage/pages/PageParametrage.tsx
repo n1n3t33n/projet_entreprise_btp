@@ -7,17 +7,16 @@
   et responsable technique) ; l'édition par les capacités.
 */
 
-import { useState } from 'react'
-import { ShieldCheck, SlidersHorizontal } from '@phosphor-icons/react'
 import { Card, Tabs } from '@/components/ui'
 import { ParametresChantier } from '@/features/parametrage/pages/ParametresChantier'
 import { ReglesValidation } from '@/features/parametrage/pages/ReglesValidation'
 import { useCapacitesParametrage } from '@/features/parametrage/hooks/useCapacitesParametrage'
 import { tr } from '@/i18n/tr'
+import { useSousSection } from '@/lib/hooks/useSousSection'
 
 export function PageParametrage() {
   const capacites = useCapacitesParametrage()
-  const [onglet, setOnglet] = useState('parametres')
+  const { actif: onglet, changer: setOnglet, onglets } = useSousSection('parametrage')
 
   if (!capacites.peutConsulter) {
     return (
@@ -35,10 +34,7 @@ export function PageParametrage() {
         intitule={tr('Paramétrage du chantier')}
         actif={onglet}
         onChanger={setOnglet}
-        onglets={[
-          { id: 'parametres', libelle: tr('Paramètres'), icone: SlidersHorizontal },
-          { id: 'regles', libelle: tr('Règles de validation'), icone: ShieldCheck },
-        ]}
+        onglets={onglets}
       >
         {onglet === 'parametres' && <ParametresChantier peutEditer={capacites.peutEditer} />}
         {onglet === 'regles' && <ReglesValidation peutEditer={capacites.peutEditer} />}
