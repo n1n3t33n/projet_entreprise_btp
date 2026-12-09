@@ -13,7 +13,15 @@
 
 import { useMemo } from 'react'
 import { BellRinging, HouseLine } from '@phosphor-icons/react'
-import { Card, type ColonneTable, JaugeProgression, StatusPill, Table } from '@/components/ui'
+import {
+  Card,
+  type ColonneTable,
+  EtatErreur,
+  IndicateurEnLigne,
+  JaugeProgression,
+  StatusPill,
+  Table,
+} from '@/components/ui'
 import { EnTetePage } from '@/components/templates'
 import { chargerAvancementLogement, chargerNotificationsAcquereur } from '@/features/acquereur/api'
 import { LIBELLE_STATUT_ETAPE, TON_STATUT_ETAPE } from '@/features/avancement/presentation/libelles'
@@ -72,7 +80,7 @@ export function PageEspaceAcquereur() {
       <div className="flex min-w-0 flex-col gap-6">
         <EnTetePage titre={tr('Mon logement')} niveauTitre={2} />
         <Card titre={tr('Avancement indisponible')}>
-          <p className="text-sm text-danger">{logementEtat.erreur}</p>
+          <EtatErreur message={logementEtat.erreur} onReessayer={logementEtat.recharger} compact />
         </Card>
       </div>
     )
@@ -107,7 +115,7 @@ export function PageEspaceAcquereur() {
         }
       >
         {chargement || !logement ? (
-          <div className="h-6 w-full animate-pulse rounded-full bg-fond-alt" />
+          <IndicateurEnLigne hauteur="h-6" />
         ) : (
           <JaugeProgression
             valeur={logement.pourcentageValide}

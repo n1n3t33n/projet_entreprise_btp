@@ -9,7 +9,15 @@
 
 import { useMemo, useState } from 'react'
 import { PencilSimple, Plus, UserCircle, UsersThree } from '@phosphor-icons/react'
-import { Button, Card, type ColonneTable, KpiCard, StatusPill, Table } from '@/components/ui'
+import {
+  Button,
+  Card,
+  EtatErreur,
+  KpiCard,
+  StatusPill,
+  Table,
+  type ColonneTable,
+} from '@/components/ui'
 import { libelleRole } from '@/app/role-context'
 import { useSession } from '@/app/session-context'
 import { listerComptes, listerPerimetres } from '@/features/auth/api'
@@ -129,7 +137,7 @@ export function ComptesUtilisateurs({ peutModifier }: ComptesUtilisateursProps) 
   if (comptesEtat.statut === 'erreur') {
     return (
       <Card titre={tr('Comptes indisponibles')}>
-        <p className="text-sm text-danger">{comptesEtat.erreur}</p>
+        <EtatErreur message={comptesEtat.erreur} onReessayer={comptesEtat.recharger} compact />
       </Card>
     )
   }

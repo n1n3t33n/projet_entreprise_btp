@@ -32,7 +32,21 @@ import { routerImport } from '@/lib/mocks/adaptateur-import'
 import { routerEquipes } from '@/lib/mocks/adaptateur-equipes'
 import { routerAcquereur } from '@/lib/mocks/adaptateur-acquereur'
 
-const LATENCE_MS = 280
+/** Latence simulée par défaut : assez courte pour ne jamais montrer d'indicateur. */
+const LATENCE_PAR_DEFAUT_MS = 280
+
+/**
+ * Latence simulée, réglable par `VITE_MOCK_LATENCE_MS` pour observer les
+ * états d'attente (3000 montre l'indicateur, 7000 ajoute la phrase).
+ * Une valeur absente ou invalide garde la latence par défaut.
+ */
+function lireLatence(): number {
+  const brute = import.meta.env.VITE_MOCK_LATENCE_MS
+  const valeur = Number(brute)
+  return brute && Number.isFinite(valeur) && valeur >= 0 ? valeur : LATENCE_PAR_DEFAUT_MS
+}
+
+const LATENCE_MS = lireLatence()
 
 function attendre(ms: number): Promise<void> {
   return new Promise((resoudre) => {

@@ -1,13 +1,11 @@
-import { tr } from '@/i18n/tr'
 /*
-  Indicateur discret affiché pendant ltr('arrivée d')un module chargé à la demande
-  (voir `routes/index.tsx`).
+  Attente affichée pendant l'arrivée d'un module chargé à la demande
+  (voir `routes/index.tsx`). Elle suit la règle commune des attentes : rien
+  avant 2 s, un indicateur ensuite, une phrase au-delà de 5 s.
 */
 
+import { IndicateurAttente } from '@/components/ui'
+
 export function ChargementModule() {
-  return (
-    <p role="status" className="px-1 py-6 text-sm text-texte-secondaire">
-      {tr('Chargement…')}
-    </p>
-  )
+  return <IndicateurAttente actif />
 }

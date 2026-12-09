@@ -7,7 +7,7 @@
 
 import { useMemo, useState } from 'react'
 import { HardHat, PencilSimple, Plus } from '@phosphor-icons/react'
-import { Button, Card, type ColonneTable, KpiCard, Table } from '@/components/ui'
+import { Button, Card, EtatErreur, KpiCard, Table, type ColonneTable } from '@/components/ui'
 import { PageListe } from '@/components/templates'
 import { listerCorpsEtat } from '@/features/gammes/api'
 import { FormulaireCorpsEtat } from '@/features/gammes/pages/FormulaireCorpsEtat'
@@ -96,7 +96,7 @@ export function CorpsEtatReferentiel({ peutEditer }: CorpsEtatReferentielProps) 
   if (corpsEtat.statut === 'erreur') {
     return (
       <Card>
-        <p className="text-sm text-danger">{corpsEtat.erreur}</p>
+        <EtatErreur message={corpsEtat.erreur} onReessayer={corpsEtat.recharger} compact />
       </Card>
     )
   }

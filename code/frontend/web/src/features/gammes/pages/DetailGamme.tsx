@@ -14,7 +14,16 @@
 
 import { useState } from 'react'
 import { Archive, CheckCircle, CopySimple, PencilSimple, SealCheck } from '@phosphor-icons/react'
-import { Button, type ColonneTable, Drawer, StatusPill, Table, useToast } from '@/components/ui'
+import {
+  Button,
+  type ColonneTable,
+  Drawer,
+  EtatErreur,
+  IndicateurAttente,
+  StatusPill,
+  Table,
+  useToast,
+} from '@/components/ui'
 import { archiverGamme, chargerGamme, creerVersion, publierGamme } from '@/features/gammes/api'
 import { EditeurEtapes } from '@/features/gammes/pages/EditeurEtapes'
 import { LIBELLE_STATUT_GAMME, TON_STATUT_GAMME } from '@/features/gammes/presentation/libelles'
@@ -196,7 +205,7 @@ export function DetailGamme({
         pied={pied}
       >
         {detail.statut === 'erreur' ? (
-          <p className="text-sm text-danger">{detail.erreur}</p>
+          <EtatErreur message={detail.erreur} onReessayer={detail.recharger} compact />
         ) : gamme ? (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-3">
@@ -237,7 +246,7 @@ export function DetailGamme({
             />
           </div>
         ) : (
-          <p className="text-sm text-texte-secondaire">{tr('Chargement…')}</p>
+          <IndicateurAttente actif compact />
         )}
       </Drawer>
 

@@ -8,7 +8,15 @@
 
 import { useMemo, useState } from 'react'
 import { Buildings, PencilSimple, Plus, Warehouse } from '@phosphor-icons/react'
-import { Button, Card, type ColonneTable, KpiCard, StatusPill, Table } from '@/components/ui'
+import {
+  Button,
+  Card,
+  EtatErreur,
+  KpiCard,
+  StatusPill,
+  Table,
+  type ColonneTable,
+} from '@/components/ui'
 import { PageListe } from '@/components/templates'
 import { listerChantiers, listerMagasins } from '@/features/referentiels/api'
 import { FormulaireMagasin } from '@/features/referentiels/pages/FormulaireMagasin'
@@ -107,7 +115,7 @@ export function MagasinsReferentiel({ peutEditer }: MagasinsReferentielProps) {
   if (magasinsEtat.statut === 'erreur') {
     return (
       <Card>
-        <p className="text-sm text-danger">{magasinsEtat.erreur}</p>
+        <EtatErreur message={magasinsEtat.erreur} onReessayer={magasinsEtat.recharger} compact />
       </Card>
     )
   }

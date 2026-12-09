@@ -7,7 +7,7 @@
 */
 
 import { Buildings, type Icon, Package, Stack } from '@phosphor-icons/react'
-import { Card, type NoeudArbre, Tree } from '@/components/ui'
+import { Card, EtatErreur, IndicateurAttente, type NoeudArbre, Tree } from '@/components/ui'
 import { listerArborescenceStock } from '@/features/stock/api'
 import { useRequete } from '@/lib/hooks/useRequete'
 import type { NoeudStock } from '@/features/stock/types'
@@ -35,7 +35,7 @@ export function ArborescenceMagasins() {
   if (etat.statut === 'erreur') {
     return (
       <Card>
-        <p className="text-sm text-danger">{etat.erreur}</p>
+        <EtatErreur message={etat.erreur} onReessayer={etat.recharger} compact />
       </Card>
     )
   }
@@ -52,7 +52,7 @@ export function ArborescenceMagasins() {
       description={tr("Organisation du stock du chantier : magasin pilote et familles d'articles.")}
     >
       {etat.statut === 'chargement' && !etat.donnees ? (
-        <div className="h-48 animate-pulse rounded-controle bg-fond-alt" />
+        <IndicateurAttente actif />
       ) : (
         <Tree
           intitule={tr("Magasins et familles d'articles")}
