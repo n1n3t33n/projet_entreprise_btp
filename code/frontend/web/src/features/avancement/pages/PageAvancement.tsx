@@ -8,8 +8,15 @@
 */
 
 import { useState } from 'react'
-import { Buildings, ClipboardText, Clock, Prohibit } from '@phosphor-icons/react'
-import { Card, EtatErreur, KpiCard, Tabs } from '@/components/ui'
+import { Buildings, ClipboardText, Clock, Path, Prohibit } from '@phosphor-icons/react'
+import {
+  Card,
+  EtatErreur,
+  IndicateurEnLigne,
+  IndicateurAttente,
+  KpiCard,
+  Tabs,
+} from '@/components/ui'
 import { EnTetePage } from '@/components/templates'
 import {
   listerEtapesAValider,
@@ -21,6 +28,8 @@ import {
 import { BarreAvancement } from '@/features/avancement/components/BarreAvancement'
 import { useCapacitesAvancement } from '@/features/avancement/hooks/useCapacitesAvancement'
 import { useRequete } from '@/lib/hooks/useRequete'
+import { repartitionEtapes, sommeComptesEtapes } from '@/features/pilotage/calculs/repartitions'
+import { FluxEtapes } from '@/features/pilotage/components/FluxEtapes'
 import { EtapesAValider } from '@/features/avancement/pages/EtapesAValider'
 import {
   FicheLogementTiroir,
@@ -76,10 +85,17 @@ export function PageAvancement() {
       />
 
       <Card titre={tr('Avancement du chantier')}>
-        <BarreAvancement
-          pourcentageDeclare={synthese?.pourcentageDeclare ?? 0}
-          pourcentageValide={synthese?.pourcentageValide ?? 0}
-        />
+        {/* Pas de barre à 0 % pendant le chargement : la valeur n'est pas encore connue. */}
+        {synthese ? (
+          <BarreAvancement
+            pourcentageDeclare={synthese.pourcentageDeclare}
+            pourcentageValide={synthese.pourcentageValide}
+          />
+        ) : syntheseEtat.statut === 'erreur' ? (
+          <EtatErreur message={syntheseEtat.erreur} onReessayer={syntheseEtat.recharger} compact />
+        ) : (
+          <IndicateurEnLigne hauteur="h-6" />
+        )}
       </Card>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -108,6 +124,28 @@ export function PageAvancement() {
           accent="or"
         />
       </div>
+
+      <Card
+        titre={tr('Parcours des étapes')}
+        description={tr(
+          'Où en sont les étapes du chantier dans leur cycle : de la réalisation au contrôle, jusqu’à la validation.',
+        )}
+        icone={Path}
+      >
+        {synthese && logementsEtat.donnees ? (
+          <FluxEtapes
+            parts={repartitionEtapes(
+              sommeComptesEtapes(logementsEtat.donnees),
+              synthese.nombreEtapesAValider,
+            )}
+          />
+        ) : (
+          <IndicateurAttente
+            actif={syntheseEtat.statut !== 'erreur' && logementsEtat.statut !== 'erreur'}
+            compact
+          />
+        )}
+      </Card>
 
       <Tabs
         intitule={tr("Vues de l'avancement")}

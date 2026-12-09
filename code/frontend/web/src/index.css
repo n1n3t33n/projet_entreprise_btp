@@ -88,6 +88,22 @@
   --duree-apparition: 160ms; /* fondu d'un contenu qui vient d'être chargé */
   --duree-rotation: 900ms; /* un tour de l'indicateur d'attente */
 
+  /*
+    Couleurs des graphiques. Les séries (identité : « validé », « déclaré »…)
+    et les statuts (sens : bon, attention, sérieux, critique) sont deux jeux
+    distincts. Palette vérifiée pour les daltonismes et le contraste, en clair
+    sur #ffffff et en sombre sur #0f2a47 (bloc data-theme='sombre').
+  */
+  --graphe-serie-1: #1f7fa8;
+  --graphe-serie-2: #c2850c;
+  --graphe-serie-3: #b5487c;
+  --graphe-bon: #2e7d32;
+  --graphe-attention: #8a6508;
+  --graphe-serieux: #c4561a;
+  --graphe-critique: #c0392b;
+  --graphe-neutre: #9aa5b1;
+  --graphe-grille: #e3edf5;
+
   --courbe-entree: cubic-bezier(0.16, 1, 0.3, 1); /* décélère à l'arrivée */
   --courbe-sortie: cubic-bezier(0.4, 0, 1, 1); /* accélère au départ */
 }
@@ -208,6 +224,16 @@
   --color-succes: #86d391;
   --color-danger: #ff9485;
   --color-bordure: #214668;
+
+  --graphe-serie-1: #2aa3d4;
+  --graphe-serie-2: #c48f12;
+  --graphe-serie-3: #e0598f;
+  --graphe-bon: #86d391;
+  --graphe-attention: #f0d98c;
+  --graphe-serieux: #ffab73;
+  --graphe-critique: #ff9485;
+  --graphe-neutre: #8aa0b6;
+  --graphe-grille: #214668;
 }
 
 @layer base {
@@ -296,6 +322,96 @@
   animation: rotation var(--duree-rotation) linear infinite;
 }
 
+/*
+  Flux des étapes (tableau de bord) : un point glisse le long de chaque liaison
+  pour montrer le sens du parcours, et l'état qui attend une action « respire ».
+  Mouvement d'indication d'état, lent et discret ; coupé si l'utilisateur
+  réduit les animations (règle générale plus bas).
+*/
+@keyframes flux-deplacement {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes respiration {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.flux-liaison {
+  position: relative;
+  overflow: hidden;
+}
+
+.flux-liaison::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--graphe-serie-1), transparent);
+  animation: flux-deplacement 2.4s linear infinite;
+}
+
+.etat-respire {
+  position: relative;
+}
+
+.etat-respire::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0;
+  animation: respiration 2s ease-in-out infinite;
+}
+
+/*
+  Variante pour un segment de frise : un contour fin qui apparaît et s'efface
+  autour du segment, sans le grossir, pour ne pas déborder sur ses voisins.
+*/
+@keyframes contour-respire {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.segment-respire {
+  position: relative;
+}
+
+.segment-respire::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  opacity: 0;
+  animation: contour-respire 2s ease-in-out infinite;
+}
+
 /* Variante pour une valeur en ligne (chiffre d'un indicateur, jauge). */
 .indicateur-petit {
   width: 1.125rem;
@@ -305,6 +421,23 @@
 
 /* Repli accessibilité : rendu final immédiat si l'utilisateur réduit les animations. */
 @media (prefers-reduced-motion: reduce) {
+  /*
+    Flux des étapes sans mouvement : l'état qui attend une action garde un
+    halo fixe, l'étape courante un contour fixe ; le point glissant disparaît.
+  */
+  .etat-respire::before {
+    opacity: 0.3;
+    transform: scale(1.35);
+  }
+
+  .segment-respire::before {
+    opacity: 0.9;
+  }
+
+  .flux-liaison::after {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {

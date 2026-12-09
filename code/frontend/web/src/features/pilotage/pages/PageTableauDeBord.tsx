@@ -36,6 +36,7 @@ import {
 } from '@phosphor-icons/react'
 import {
   Card,
+  ContenuAsynchrone,
   EtatErreur,
   JaugeProgression,
   KpiCard,
@@ -54,6 +55,7 @@ import {
   chargerMouvementsRecents,
   chargerSyntheseStock,
 } from '@/features/pilotage/api'
+import { GraphiquesPilotage } from '@/features/pilotage/components/GraphiquesPilotage'
 import { TableauAgregats } from '@/features/pilotage/components/TableauAgregats'
 import { useCapacitesPilotage } from '@/features/pilotage/hooks/useCapacitesPilotage'
 import {
@@ -153,16 +155,19 @@ export function PageTableauDeBord() {
           'Pourcentage pondéré par les poids des étapes : part validée au premier plan, part déclarée en arrière-plan.',
         )}
       >
-        {chantierEtat.statut === 'erreur' ? (
-          <EtatErreur message={chantierEtat.erreur} onReessayer={chantierEtat.recharger} compact />
-        ) : (
-          <JaugeProgression
-            valeur={chantier?.pourcentageValide ?? 0}
-            valeurSecondaire={chantier?.pourcentageDeclare ?? 0}
-            libelleValeur={tr('Validé')}
-            libelleValeurSecondaire={tr('Déclaré')}
-          />
-        )}
+        {/* Pas de jauge à 0 % pendant le chargement : la valeur n'est pas encore connue. */}
+        <ContenuAsynchrone etat={chantierEtat} estVide={(donnees) => donnees === null} compact>
+          {(donnees) =>
+            donnees ? (
+              <JaugeProgression
+                valeur={donnees.pourcentageValide}
+                valeurSecondaire={donnees.pourcentageDeclare}
+                libelleValeur={tr('Validé')}
+                libelleValeurSecondaire={tr('Déclaré')}
+              />
+            ) : null
+          }
+        </ContenuAsynchrone>
       </Card>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -199,6 +204,15 @@ export function PageTableauDeBord() {
           chargement={chantierEtat.statut === 'chargement'}
         />
       </div>
+
+      <GraphiquesPilotage
+        capacites={capacites}
+        chantier={chantierEtat}
+        zones={zonesEtat}
+        corps={corpsEtat}
+        logements={logementsEtat}
+        stock={stockEtat}
+      />
 
       <Card
         titre={tr('Avancement détaillé')}
@@ -253,7 +267,13 @@ export function PageTableauDeBord() {
           sansRemplissage
         >
           {alertesEtat.statut === 'erreur' ? (
-            <p className="p-5 text-sm text-danger">{alertesEtat.erreur}</p>
+            <div className="p-5">
+              <EtatErreur
+                message={alertesEtat.erreur}
+                onReessayer={alertesEtat.recharger}
+                compact
+              />
+            </div>
           ) : (
             <TableauAlertes lignes={alertes} chargement={alertesEtat.statut === 'chargement'} />
           )}
@@ -301,7 +321,13 @@ export function PageTableauDeBord() {
           }
         >
           {mouvementsEtat.statut === 'erreur' ? (
-            <p className="p-5 text-sm text-danger">{mouvementsEtat.erreur}</p>
+            <div className="p-5">
+              <EtatErreur
+                message={mouvementsEtat.erreur}
+                onReessayer={mouvementsEtat.recharger}
+                compact
+              />
+            </div>
           ) : (
             <TableauMouvements
               lignes={mouvementsEtat.donnees ?? []}

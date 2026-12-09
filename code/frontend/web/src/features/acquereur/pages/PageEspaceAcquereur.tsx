@@ -24,6 +24,7 @@ import {
 } from '@/components/ui'
 import { EnTetePage } from '@/components/templates'
 import { chargerAvancementLogement, chargerNotificationsAcquereur } from '@/features/acquereur/api'
+import { ParcoursLogement } from '@/features/acquereur/components/ParcoursLogement'
 import { LIBELLE_STATUT_ETAPE, TON_STATUT_ETAPE } from '@/features/avancement/presentation/libelles'
 import { formatDate } from '@/lib/format'
 import { useRequete } from '@/lib/hooks/useRequete'
@@ -125,6 +126,10 @@ export function PageEspaceAcquereur() {
           />
         )}
       </Card>
+
+      {logement && !chargement && logement.etapes.length > 0 && (
+        <ParcoursLogement logement={logement} />
+      )}
 
       <Card titre={tr('Les étapes de votre logement')} sansRemplissage>
         <div className="px-5 py-5">

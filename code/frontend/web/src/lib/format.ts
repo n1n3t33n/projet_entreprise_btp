@@ -72,6 +72,17 @@ export function formatDate(iso: string | null): string {
   return Number.isNaN(date.getTime()) ? '—' : FORMAT_DATE.format(date)
 }
 
+const FORMAT_JOUR_COURT = new Intl.DateTimeFormat(LOCALE_COURANTE, {
+  day: '2-digit',
+  month: 'short',
+})
+
+/** Jour court (« 03 nov. »), pour les graduations d'un graphique dans le temps. */
+export function formatJourCourt(iso: string): string {
+  const date = new Date(`${iso.slice(0, 10)}T12:00:00`)
+  return Number.isNaN(date.getTime()) ? iso : FORMAT_JOUR_COURT.format(date)
+}
+
 /** Date et heure, pour l'horodatage d'un mouvement ou d'un événement. */
 export function formatDateHeure(iso: string | null): string {
   if (!iso) {
