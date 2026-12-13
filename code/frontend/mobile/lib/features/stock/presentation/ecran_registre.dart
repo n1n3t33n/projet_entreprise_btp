@@ -19,6 +19,7 @@ import 'ecran_journal.dart';
 import 'ecran_mouvement.dart';
 import 'elements_stock.dart';
 import '../../../theme/icones.dart';
+import 'vignette_article.dart';
 
 enum _Filtre { tous, sousSeuil, critique, negatif }
 
@@ -303,6 +304,8 @@ class _CarteArticle extends StatelessWidget {
         children: [
           Row(
             children: [
+              VignetteArticle(article, taille: 34),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   '${article.code} · ${article.famille}',

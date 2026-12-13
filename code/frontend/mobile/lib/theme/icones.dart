@@ -374,6 +374,52 @@ abstract final class PhosphorIconsRegular {
     fontFamily: _familleRegular,
     matchTextDirection: true,
   );
+  // Illustrations des familles d'articles (vignettes du stock).
+  static const IconData cube = IconData(
+    0xe1da,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
+  static const IconData gridFour = IconData(
+    0xe296,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
+  static const IconData hardHat = IconData(
+    0xed46,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
+  static const IconData mountains = IconData(
+    0xe7ae,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
+  static const IconData paintRoller = IconData(
+    0xe6f4,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
+  static const IconData pipe = IconData(
+    0xed86,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
+  static const IconData plug = IconData(
+    0xe946,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
+  static const IconData tree = IconData(
+    0xe6da,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
+  static const IconData wall = IconData(
+    0xe688,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
 }
 
 /// Style « Bold ».
