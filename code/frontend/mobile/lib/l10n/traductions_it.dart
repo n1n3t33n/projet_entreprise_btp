@@ -1319,4 +1319,23 @@ class TraductionsIt extends Traductions {
 
   @override
   String get voirDetail => 'Vedi il dettaglio';
+
+  @override
+  String get parcoursEtapes => 'Percorso delle fasi';
+
+  @override
+  String get parcoursEtapesAide =>
+      'Una fase avanza da sinistra a destra; una fase bloccata esce dal percorso finché il blocco non viene rimosso.';
+
+  @override
+  String get parcoursAFaireEnCours => 'Da fare o in corso';
+
+  @override
+  String get parcoursAControler => 'Da controllare';
+
+  @override
+  String get parcoursValidees => 'Convalidate';
+
+  @override
+  String get parcoursBloquees => 'Bloccate, fuori dal percorso';
 }

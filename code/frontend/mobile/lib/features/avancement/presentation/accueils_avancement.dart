@@ -292,6 +292,7 @@ class AccueilChef extends ConsumerWidget {
             ],
           ),
         ),
+        parcoursSupervision(context, toutes),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -503,6 +504,7 @@ class AccueilResponsable extends ConsumerWidget {
             ],
           ),
         ),
+        parcoursSupervision(context, toutes),
         Carte(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -611,4 +613,19 @@ class AccueilResponsable extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Parcours des étapes des accueils de supervision : chaque étape du cycle
+/// ouvre la liste qui la détaille (« à contrôler » → contrôles, le reste →
+/// onglet Fiches, où figurent aussi les étapes bloquées).
+Widget parcoursSupervision(BuildContext context, List<EtapeTravaux> etapes) {
+  void versFiches() =>
+      NavigationOnglets.of(context).allerVers(OngletRole.fiches);
+  return CarteParcoursEtapes(
+    parcours: ParcoursEtapes.depuis(etapes),
+    onAFaire: versFiches,
+    onAControler: () => ouvrirEcran<void>(context, const EcranControles()),
+    onValidees: versFiches,
+    onBloquees: versFiches,
+  );
 }
