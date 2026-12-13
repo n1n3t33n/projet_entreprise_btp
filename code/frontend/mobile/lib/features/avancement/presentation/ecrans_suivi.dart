@@ -742,7 +742,11 @@ class EcranJournalEtape extends ConsumerWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
+                                    Wrap(
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      spacing: 8,
+                                      runSpacing: 4,
                                       children: [
                                         Text(
                                           DateFormat.MMMd(
@@ -756,7 +760,6 @@ class EcranJournalEtape extends ConsumerWidget {
                                             ],
                                           ),
                                         ),
-                                        const SizedBox(width: 8),
                                         Pastille(
                                           libelle: libelleEvenement(
                                             t,
@@ -835,13 +838,19 @@ class _Chiffre extends StatelessWidget {
         children: [
           Icon(icone, size: 20, color: p.accent),
           const SizedBox(height: 6),
-          Text(
-            valeur,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: p.sombre ? p.texte : Jetons.marine,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          // Une valeur (durée, nombre) ne se coupe jamais : réduite au besoin.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              valeur,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: p.sombre ? p.texte : Jetons.marine,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
           Text(

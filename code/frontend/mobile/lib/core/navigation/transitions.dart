@@ -14,7 +14,13 @@ Future<T?> ouvrirEcran<T>(BuildContext context, Widget ecran) {
       reverseTransitionDuration: Jetons.dureeMicro,
       pageBuilder: (_, _, _) => ecran,
       transitionsBuilder: (_, animation, _, child) {
-        final courbe = CurvedAnimation(parent: animation, curve: Jetons.courbe);
+        // À la fermeture, la courbe miroir garde un départ vif (pas d'effet
+        // « ease-in » qui retarderait la disparition).
+        final courbe = CurvedAnimation(
+          parent: animation,
+          curve: Jetons.courbe,
+          reverseCurve: Jetons.courbe.flipped,
+        );
         final fondu = FadeTransition(opacity: courbe, child: child);
         if (reduit) return fondu;
         return SlideTransition(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../theme/icones.dart';
+import '../theme/jetons.dart';
 import '../theme/palette.dart';
 import 'boutons.dart';
 import 'surfaces.dart';
@@ -100,14 +101,28 @@ class _ContenuDonneesState extends ConsumerState<ContenuDonnees> {
     ]);
     _suivreAttente(etat == EtatDonnees.chargement);
 
-    switch (etat) {
-      case EtatDonnees.pret:
-        return widget.child;
-      case EtatDonnees.erreur:
-        return _Erreur(onReessayer: _reessayer);
-      case EtatDonnees.chargement:
-        return _Attente(phase: phaseAttente(_ecoule));
-    }
+    final (cle, vue) = switch (etat) {
+      EtatDonnees.pret => ('pret', widget.child),
+      EtatDonnees.erreur => ('erreur', _Erreur(onReessayer: _reessayer)),
+      EtatDonnees.chargement => (
+        'attente-${phaseAttente(_ecoule).name}',
+        _Attente(phase: phaseAttente(_ecoule)),
+      ),
+    };
+    // Fondu entre les états. Au premier affichage, aucune transition : des
+    // données lues tout de suite apparaissent tout de suite.
+    return AnimatedSwitcher(
+      duration: context.animationsReduites
+          ? Duration.zero
+          : Jetons.dureeNormale,
+      switchInCurve: Jetons.courbe,
+      switchOutCurve: Jetons.courbe.flipped,
+      layoutBuilder: (actuel, precedents) => Stack(
+        alignment: Alignment.topCenter,
+        children: [...precedents, ?actuel],
+      ),
+      child: KeyedSubtree(key: ValueKey(cle), child: vue),
+    );
   }
 }
 

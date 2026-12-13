@@ -1,5 +1,6 @@
 import 'package:chantiersync_mobile/core/roles/role_terrain.dart';
 import 'package:chantiersync_mobile/features/shell/presentation/coquille.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/aide_tests.dart';
@@ -49,5 +50,21 @@ void main() {
     await tester.tap(find.text('Italiano'));
     await tester.pumpAndSettle();
     expect(find.text('Lingua'), findsOneWidget);
+  });
+
+  testWidgets('changer d\'onglet conserve l\'état des onglets', (tester) async {
+    await ouvrir(tester, RoleTerrain.magasinier);
+    // Défilement de l'accueil, puis aller-retour vers l'historique.
+    final avant = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    avant.position.jumpTo(120);
+
+    await tester.tap(find.text('Historique'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stock'));
+    await tester.pumpAndSettle();
+
+    final apres = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(identical(apres, avant), isTrue);
+    expect(apres.position.pixels, 120);
   });
 }

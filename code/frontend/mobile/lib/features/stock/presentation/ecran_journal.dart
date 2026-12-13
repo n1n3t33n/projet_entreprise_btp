@@ -156,30 +156,35 @@ class _EcranJournalState extends ConsumerState<EcranJournal> {
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                for (final (sens, libelle, icone) in [
-                  (_Sens.tous, t.filtreTous, PhosphorIconsRegular.stack),
-                  (
-                    _Sens.sorties,
-                    t.filtreSorties,
-                    PhosphorIconsRegular.arrowUpRight,
-                  ),
-                  (
-                    _Sens.entrees,
-                    t.filtreEntrees,
-                    PhosphorIconsRegular.arrowDownLeft,
-                  ),
-                ]) ...[
-                  PuceChoix(
-                    libelle: libelle,
-                    icone: icone,
-                    selectionnee: _sens == sens,
-                    onTap: () => setState(() => _sens = sens),
-                  ),
-                  const SizedBox(width: 8),
+            // Défilement horizontal si les filtres ne tiennent pas (petit
+            // écran, texte agrandi), comme sur la fiche de route.
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final (sens, libelle, icone) in [
+                    (_Sens.tous, t.filtreTous, PhosphorIconsRegular.stack),
+                    (
+                      _Sens.sorties,
+                      t.filtreSorties,
+                      PhosphorIconsRegular.arrowUpRight,
+                    ),
+                    (
+                      _Sens.entrees,
+                      t.filtreEntrees,
+                      PhosphorIconsRegular.arrowDownLeft,
+                    ),
+                  ]) ...[
+                    PuceChoix(
+                      libelle: libelle,
+                      icone: icone,
+                      selectionnee: _sens == sens,
+                      onTap: () => setState(() => _sens = sens),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                 ],
-              ],
+              ),
             ),
             const SizedBox(height: 12),
             Row(

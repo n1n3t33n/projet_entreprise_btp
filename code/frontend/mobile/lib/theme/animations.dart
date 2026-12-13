@@ -9,6 +9,9 @@ import 'palette.dart';
 /// l'on respecte la préférence « réduire les animations » : le rendu final est
 /// alors immédiat.
 
+/// Longueur de la montée d'apparition, en points.
+const double _monteeApparition = 12;
+
 /// Apparition par fondu + légère montée. Un [rang] croissant d'un élément à
 /// l'autre produit la révélation « en cascade » d'une liste.
 class Apparition extends StatefulWidget {
@@ -66,13 +69,16 @@ class _ApparitionState extends State<Apparition>
   @override
   Widget build(BuildContext context) {
     if (context.animationsReduites) return widget.child;
+    // Montée de longueur fixe : une grande carte ne bouge pas plus qu'une
+    // petite, la cascade reste homogène.
     return FadeTransition(
       opacity: _progression,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.05),
-          end: Offset.zero,
-        ).animate(_progression),
+      child: AnimatedBuilder(
+        animation: _progression,
+        builder: (_, enfant) => Transform.translate(
+          offset: Offset(0, _monteeApparition * (1 - _progression.value)),
+          child: enfant,
+        ),
         child: widget.child,
       ),
     );
@@ -125,6 +131,9 @@ class _AppuiState extends State<Appui> {
 
 /// Nombre qui glisse vers sa nouvelle valeur quand elle change (compteur de
 /// quantité, indicateur). Sans mouvement si les animations sont réduites.
+///
+/// Un nombre ne se coupe jamais sur deux lignes : s'il manque de place
+/// (petit écran, texte agrandi), il est légèrement réduit.
 class NombreAnime extends StatelessWidget {
   const NombreAnime({
     required this.valeur,
@@ -144,14 +153,18 @@ class NombreAnime extends StatelessWidget {
       return '${entier ? v.round() : v.toStringAsFixed(1)}$suffixe';
     }
 
-    if (context.animationsReduites) {
-      return Text(formater(valeur.toDouble()), style: style);
-    }
+    Widget texte(double v) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(formater(v), maxLines: 1, softWrap: false, style: style),
+    );
+
+    if (context.animationsReduites) return texte(valeur.toDouble());
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: valeur.toDouble()),
       duration: Jetons.dureeNormale,
       curve: Jetons.courbe,
-      builder: (_, v, _) => Text(formater(v), style: style),
+      builder: (_, v, _) => texte(v),
     );
   }
 }
