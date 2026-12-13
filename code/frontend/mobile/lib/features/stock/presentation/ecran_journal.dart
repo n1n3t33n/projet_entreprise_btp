@@ -6,6 +6,7 @@ import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
 import '../../../core/appareil/materiel.dart';
 import '../../../components/saisie.dart';
+import '../../../components/contenu_donnees.dart';
 import '../../../components/surfaces.dart';
 import '../../../core/providers.dart';
 import '../../../theme/animations.dart';
@@ -137,118 +138,121 @@ class _EcranJournalState extends ConsumerState<EcranJournal> {
         titre: t.journalTitre,
         sousTitre: widget.codeArticle ?? t.journalSousTitre,
       ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          Jetons.margeMobile,
-          Jetons.margeMobile,
-          Jetons.margeMobile,
-          widget.racine ? espaceBarreBasse : 24,
-        ),
-        children: [
-          TextField(
-            onChanged: (v) => setState(() => _recherche = v),
-            decoration: InputDecoration(
-              hintText: t.journalRecherche,
-              prefixIcon: const Icon(PhosphorIconsRegular.magnifyingGlass),
-            ),
+      body: ContenuDonnees(
+        sources: [mouvementsProvider],
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            Jetons.margeMobile,
+            Jetons.margeMobile,
+            Jetons.margeMobile,
+            widget.racine ? espaceBarreBasse : 24,
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              for (final (sens, libelle, icone) in [
-                (_Sens.tous, t.filtreTous, PhosphorIconsRegular.stack),
-                (
-                  _Sens.sorties,
-                  t.filtreSorties,
-                  PhosphorIconsRegular.arrowUpRight,
-                ),
-                (
-                  _Sens.entrees,
-                  t.filtreEntrees,
-                  PhosphorIconsRegular.arrowDownLeft,
-                ),
-              ]) ...[
-                PuceChoix(
-                  libelle: libelle,
-                  icone: icone,
-                  selectionnee: _sens == sens,
-                  onTap: () => setState(() => _sens = sens),
+          children: [
+            TextField(
+              onChanged: (v) => setState(() => _recherche = v),
+              decoration: InputDecoration(
+                hintText: t.journalRecherche,
+                prefixIcon: const Icon(PhosphorIconsRegular.magnifyingGlass),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                for (final (sens, libelle, icone) in [
+                  (_Sens.tous, t.filtreTous, PhosphorIconsRegular.stack),
+                  (
+                    _Sens.sorties,
+                    t.filtreSorties,
+                    PhosphorIconsRegular.arrowUpRight,
+                  ),
+                  (
+                    _Sens.entrees,
+                    t.filtreEntrees,
+                    PhosphorIconsRegular.arrowDownLeft,
+                  ),
+                ]) ...[
+                  PuceChoix(
+                    libelle: libelle,
+                    icone: icone,
+                    selectionnee: _sens == sens,
+                    onTap: () => setState(() => _sens = sens),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _Indicateur(
+                    valeur: duJour.length,
+                    libelle: t.mouvementsDuJour,
+                  ),
                 ),
                 const SizedBox(width: 8),
-              ],
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _Indicateur(
-                  valeur: duJour.length,
-                  libelle: t.mouvementsDuJour,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _Indicateur(
-                  valeur: duJour
-                      .where((m) => m.sens == SensMouvement.entree)
-                      .length,
-                  libelle: t.entreesDuJour,
-                  ton: Ton.succes,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _Indicateur(
-                  valeur: ref.watch(nombreEnAttenteProvider),
-                  libelle: t.etatEnAttenteEnvoi,
-                  ton: Ton.alerte,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (visibles.isEmpty)
-            EtatVide(
-              icone: PhosphorIconsRegular.clockCounterClockwise,
-              titre: t.aucunMouvement,
-              texte: t.aucunMouvementAide,
-            ),
-          ...elements,
-          if (visibles.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            BoutonSecondaire(
-              libelle: t.exporterJournal,
-              icone: PhosphorIconsRegular.export,
-              compact: true,
-              onPressed: () => _exporter(visibles),
-            ),
-          ],
-          if (visibles.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    PhosphorIconsRegular.lockSimple,
-                    size: 14,
-                    color: p.texteAttenue,
+                Expanded(
+                  child: _Indicateur(
+                    valeur: duJour
+                        .where((m) => m.sens == SensMouvement.entree)
+                        .length,
+                    libelle: t.entreesDuJour,
+                    ton: Ton.succes,
                   ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      t.journalNonModifiable,
-                      style: TextStyle(
-                        color: p.texteSecondaire,
-                        fontSize: 12.5,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _Indicateur(
+                    valeur: ref.watch(nombreEnAttenteProvider),
+                    libelle: t.etatEnAttenteEnvoi,
+                    ton: Ton.alerte,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (visibles.isEmpty)
+              EtatVide(
+                icone: PhosphorIconsRegular.clockCounterClockwise,
+                titre: t.aucunMouvement,
+                texte: t.aucunMouvementAide,
+              ),
+            ...elements,
+            if (visibles.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              BoutonSecondaire(
+                libelle: t.exporterJournal,
+                icone: PhosphorIconsRegular.export,
+                compact: true,
+                onPressed: () => _exporter(visibles),
+              ),
+            ],
+            if (visibles.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      PhosphorIconsRegular.lockSimple,
+                      size: 14,
+                      color: p.texteAttenue,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        t.journalNonModifiable,
+                        style: TextStyle(
+                          color: p.texteSecondaire,
+                          fontSize: 12.5,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

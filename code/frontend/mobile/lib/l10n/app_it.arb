@@ -379,5 +379,9 @@
   "parcoursAFaireEnCours": "Da fare o in corso",
   "parcoursAControler": "Da controllare",
   "parcoursValidees": "Convalidate",
-  "parcoursBloquees": "Bloccate, fuori dal percorso"
+  "parcoursBloquees": "Bloccate, fuori dal percorso",
+  "reessayer": "Riprova",
+  "erreurDonneesAide": "Non è stato possibile leggere i dati del dispositivo. Riprova; se il problema continua, avvisa l'amministratore.",
+  "chargementDonnees": "Lettura dei dati del dispositivo",
+  "chargementLong": "Ci vuole più del solito: la lettura continua…"
 }

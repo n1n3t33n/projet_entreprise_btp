@@ -379,5 +379,9 @@
   "parcoursAFaireEnCours": "To do or in progress",
   "parcoursAControler": "To check",
   "parcoursValidees": "Approved",
-  "parcoursBloquees": "Blocked, out of the journey"
+  "parcoursBloquees": "Blocked, out of the journey",
+  "reessayer": "Try again",
+  "erreurDonneesAide": "The device data could not be read. Try again; if the problem persists, tell the administrator.",
+  "chargementDonnees": "Reading device data",
+  "chargementLong": "This is taking longer than usual: still reading…"
 }

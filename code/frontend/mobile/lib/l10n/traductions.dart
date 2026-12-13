@@ -2379,6 +2379,30 @@ abstract class Traductions {
   /// In fr, this message translates to:
   /// **'Bloquées, hors du parcours'**
   String get parcoursBloquees;
+
+  /// No description provided for @reessayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get reessayer;
+
+  /// No description provided for @erreurDonneesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les données de l\'appareil n\'ont pas pu être lues. Réessayez ; si le problème continue, prévenez l\'administrateur.'**
+  String get erreurDonneesAide;
+
+  /// No description provided for @chargementDonnees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture des données de l\'appareil'**
+  String get chargementDonnees;
+
+  /// No description provided for @chargementLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est plus long que d’habitude : la lecture continue…'**
+  String get chargementLong;
 }
 
 class _TraductionsDelegate extends LocalizationsDelegate<Traductions> {

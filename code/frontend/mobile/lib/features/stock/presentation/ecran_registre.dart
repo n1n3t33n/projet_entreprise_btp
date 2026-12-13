@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
 import '../../../components/saisie.dart';
+import '../../../components/contenu_donnees.dart';
 import '../../../components/surfaces.dart';
 import '../../../core/appareil/materiel.dart';
 import '../../../core/navigation/transitions.dart';
@@ -169,117 +170,120 @@ class _EcranRegistreState extends ConsumerState<EcranRegistre> {
               ),
             )
           : null,
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          Jetons.margeMobile,
-          Jetons.margeMobile,
-          Jetons.margeMobile,
-          (widget.racine ? espaceBarreBasse : 24) + (peutSaisir ? 72 : 0),
-        ),
-        children: [
-          Carte(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      body: ContenuDonnees(
+        sources: [articlesProvider],
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            Jetons.margeMobile,
+            Jetons.margeMobile,
+            Jetons.margeMobile,
+            (widget.racine ? espaceBarreBasse : 24) + (peutSaisir ? 72 : 0),
+          ),
+          children: [
+            Carte(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          t.registreTitre,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: p.sombre ? p.texte : Jetons.marine,
+                          ),
+                        ),
+                        Text(
+                          t.registreSousTitre,
+                          style: TextStyle(
+                            color: p.texteSecondaire,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
-                        t.registreTitre,
+                      NombreAnime(
+                        valeur: articles.length,
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 30,
                           fontWeight: FontWeight.w800,
+                          height: 1,
                           color: p.sombre ? p.texte : Jetons.marine,
                         ),
                       ),
                       Text(
-                        t.registreSousTitre,
+                        t.references,
                         style: TextStyle(
                           color: p.texteSecondaire,
-                          fontSize: 13,
+                          fontSize: 12.5,
                         ),
                       ),
                     ],
                   ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    NombreAnime(
-                      valeur: articles.length,
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                        height: 1,
-                        color: p.sombre ? p.texte : Jetons.marine,
-                      ),
-                    ),
-                    Text(
-                      t.references,
-                      style: TextStyle(
-                        color: p.texteSecondaire,
-                        fontSize: 12.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            onChanged: (v) => setState(() => _recherche = v),
-            decoration: InputDecoration(
-              hintText: t.rechercherArticle,
-              prefixIcon: const Icon(PhosphorIconsRegular.magnifyingGlass),
-              suffixIcon: IconButton(
-                tooltip: t.scanTitre,
-                icon: const Icon(PhosphorIconsRegular.barcode),
-                onPressed: () => _scanner(articles),
+                ],
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final (filtre, libelle, ton) in [
-                  (_Filtre.tous, t.filtreTous, Ton.marine),
-                  (_Filtre.sousSeuil, t.filtreSousSeuil, Ton.alerte),
-                  (_Filtre.critique, t.niveauCritique, Ton.danger),
-                  (_Filtre.negatif, t.stockNegatif, Ton.danger),
-                ]) ...[
-                  PuceChoix(
-                    libelle: libelle,
-                    ton: ton,
-                    compteur: articles
-                        .where((a) => _correspond(a, filtre))
-                        .length,
-                    selectionnee: _filtre == filtre,
-                    onTap: () => setState(() => _filtre = filtre),
-                  ),
-                  const SizedBox(width: 8),
+            const SizedBox(height: 12),
+            TextField(
+              onChanged: (v) => setState(() => _recherche = v),
+              decoration: InputDecoration(
+                hintText: t.rechercherArticle,
+                prefixIcon: const Icon(PhosphorIconsRegular.magnifyingGlass),
+                suffixIcon: IconButton(
+                  tooltip: t.scanTitre,
+                  icon: const Icon(PhosphorIconsRegular.barcode),
+                  onPressed: () => _scanner(articles),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final (filtre, libelle, ton) in [
+                    (_Filtre.tous, t.filtreTous, Ton.marine),
+                    (_Filtre.sousSeuil, t.filtreSousSeuil, Ton.alerte),
+                    (_Filtre.critique, t.niveauCritique, Ton.danger),
+                    (_Filtre.negatif, t.stockNegatif, Ton.danger),
+                  ]) ...[
+                    PuceChoix(
+                      libelle: libelle,
+                      ton: ton,
+                      compteur: articles
+                          .where((a) => _correspond(a, filtre))
+                          .length,
+                      selectionnee: _filtre == filtre,
+                      onTap: () => setState(() => _filtre = filtre),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          if (visibles.isEmpty)
-            EtatVide(
-              icone: PhosphorIconsRegular.magnifyingGlass,
-              titre: t.aucunResultat,
-              texte: t.aucunResultatAide,
-            ),
-          for (final (rang, article) in visibles.indexed) ...[
-            Apparition(
-              key: ValueKey(article.code),
-              rang: rang,
-              child: _CarteArticle(article),
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
+            if (visibles.isEmpty)
+              EtatVide(
+                icone: PhosphorIconsRegular.magnifyingGlass,
+                titre: t.aucunResultat,
+                texte: t.aucunResultatAide,
+              ),
+            for (final (rang, article) in visibles.indexed) ...[
+              Apparition(
+                key: ValueKey(article.code),
+                rang: rang,
+                child: _CarteArticle(article),
+              ),
+              const SizedBox(height: 10),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

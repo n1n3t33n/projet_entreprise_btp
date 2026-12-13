@@ -1338,4 +1338,17 @@ class TraductionsIt extends Traductions {
 
   @override
   String get parcoursBloquees => 'Bloccate, fuori dal percorso';
+
+  @override
+  String get reessayer => 'Riprova';
+
+  @override
+  String get erreurDonneesAide =>
+      'Non è stato possibile leggere i dati del dispositivo. Riprova; se il problema continua, avvisa l\'amministratore.';
+
+  @override
+  String get chargementDonnees => 'Lettura dei dati del dispositivo';
+
+  @override
+  String get chargementLong => 'Ci vuole più del solito: la lettura continua…';
 }
