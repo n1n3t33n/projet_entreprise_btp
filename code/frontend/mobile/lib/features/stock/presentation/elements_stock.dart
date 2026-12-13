@@ -8,6 +8,7 @@ import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
 import '../domain/modeles.dart';
 import '../../../theme/icones.dart';
+import 'vignette_article.dart';
 
 // Éléments d'interface partagés par les écrans du stock : libellés traduits,
 // pastille de niveau, jauge de seuils, carte de mouvement, choix d'article.
@@ -264,11 +265,7 @@ class ResumeArticle extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       child: Row(
         children: [
-          TuileIcone(
-            icone: PhosphorIconsRegular.package,
-            ton: tonNiveau(article.niveau),
-            taille: 46,
-          ),
+          VignetteArticle(article, ton: tonNiveau(article.niveau), taille: 46),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
