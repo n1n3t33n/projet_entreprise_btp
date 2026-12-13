@@ -5,6 +5,7 @@
 // moteur de test, qui fait alors échouer le cas avec l'emplacement fautif.
 
 import 'package:chantiersync_mobile/theme/animations.dart';
+import 'package:chantiersync_mobile/core/navigation/fil_ariane.dart';
 import 'package:chantiersync_mobile/core/navigation/onglet_role.dart';
 import 'package:chantiersync_mobile/core/preferences/preferences.dart';
 import 'package:chantiersync_mobile/core/roles/role_terrain.dart';
@@ -77,7 +78,16 @@ void main() {
     group('langue ${langue.languageCode}', () {
       for (final MapEntry(key: nom, value: ecran) in _ecrans.entries) {
         testWidgets('écran $nom sans débordement', (tester) async {
-          await monterSerre(tester, ecran, langue: langue);
+          // Écran ouvert depuis un onglet : son en-tête porte le fil
+          // d'Ariane (cas le plus chargé).
+          await monterSerre(
+            tester,
+            FilAriane(
+              maillon: MaillonAriane.enfant(MaillonAriane.racine('Magazzino')),
+              child: ecran,
+            ),
+            langue: langue,
+          );
         });
       }
 

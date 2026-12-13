@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/navigation/fil_ariane.dart';
 import '../../../core/navigation/onglet_role.dart';
 import '../../../core/roles/role_terrain.dart';
 import '../../../theme/jetons.dart';
@@ -74,10 +75,13 @@ class _CoquilleState extends ConsumerState<Coquille> {
             index: onglets.indexOf(courant),
             children: [
               for (final onglet in onglets)
-                racineOnglet(
-                  onglet: onglet,
-                  role: widget.role,
-                  profil: widget.profil,
+                FilAriane(
+                  maillon: MaillonAriane.racine(onglet.libelle(context.t)),
+                  child: racineOnglet(
+                    onglet: onglet,
+                    role: widget.role,
+                    profil: widget.profil,
+                  ),
                 ),
             ],
           ),

@@ -4,6 +4,7 @@ import '../theme/animations.dart';
 import '../theme/jetons.dart';
 import '../theme/palette.dart';
 import 'surfaces.dart';
+import 'libelle_sans_coupure.dart';
 
 /// Bouton principal : pilule pleine de 56 px (cible tactile de chantier), avec
 /// retour tactile et état de chargement.
@@ -79,7 +80,7 @@ class BoutonPrincipal extends StatelessWidget {
                       ],
                       Flexible(
                         child: ExcludeSemantics(
-                          child: Text(
+                          child: LibelleSansCoupure(
                             libelle,
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -167,7 +168,7 @@ class BoutonSecondaire extends StatelessWidget {
                 ],
                 Flexible(
                   child: ExcludeSemantics(
-                    child: Text(
+                    child: LibelleSansCoupure(
                       libelle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -267,7 +268,7 @@ class TuileAction extends StatelessWidget {
         children: [
           TuileIcone(icone: icone, ton: ton),
           const SizedBox(height: 10),
-          Text(
+          LibelleSansCoupure(
             libelle,
             textAlign: TextAlign.center,
             style: TextStyle(

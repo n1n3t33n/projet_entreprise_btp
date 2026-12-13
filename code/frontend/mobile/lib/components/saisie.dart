@@ -5,6 +5,7 @@ import '../theme/jetons.dart';
 import '../theme/palette.dart';
 import 'surfaces.dart';
 import '../theme/icones.dart';
+import 'libelle_sans_coupure.dart';
 
 /// Étape numérotée d'un formulaire de terrain (1 Article, 2 Quantité…).
 /// Le numéro porte une information réelle : l'ordre de saisie.
@@ -283,7 +284,7 @@ class PuceChoix extends StatelessWidget {
                   const SizedBox(width: 6),
                 ],
                 Flexible(
-                  child: Text(
+                  child: LibelleSansCoupure(
                     libelle,
                     style: TextStyle(
                       color: selectionnee ? couleur : p.texte,

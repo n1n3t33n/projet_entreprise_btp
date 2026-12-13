@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/navigation/fil_ariane.dart';
 import '../theme/jetons.dart';
 import '../theme/palette.dart';
 import 'boutons.dart';
@@ -182,13 +183,22 @@ class BarreEcran extends StatelessWidget implements PreferredSizeWidget {
   final String? sousTitre;
   final List<Widget> actions;
 
+  /// Hauteur de l'en-tête : de quoi loger le fil d'Ariane, le titre et le
+  /// sous-titre même avec un texte agrandi.
+  static const double _hauteur = 76;
+
+  /// Interligne resserré : les trois lignes tiennent à 130 % de texte.
+  static const double _interligne = 1.15;
+
   @override
-  Size get preferredSize => const Size.fromHeight(68);
+  Size get preferredSize => const Size.fromHeight(_hauteur);
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final peutRevenir = Navigator.of(context).canPop();
+    final maillon = FilAriane.de(context)?..inscrire(titre);
+    final chemin = maillon?.chemin ?? const <String>[];
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: p.sombre ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Container(
@@ -199,7 +209,7 @@ class BarreEcran extends StatelessWidget implements PreferredSizeWidget {
         child: SafeArea(
           bottom: false,
           child: SizedBox(
-            height: 68,
+            height: _hauteur,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
@@ -220,12 +230,26 @@ class BarreEcran extends StatelessWidget implements PreferredSizeWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (chemin.isNotEmpty)
+                          Text(
+                            chemin.join(' › '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: _interligne,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.2,
+                              color: p.accent,
+                            ),
+                          ),
                         Text(
                           titre,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 18,
+                            height: _interligne,
                             fontWeight: FontWeight.w700,
                             color: p.sombre ? p.texte : Jetons.marine,
                           ),
@@ -237,6 +261,7 @@ class BarreEcran extends StatelessWidget implements PreferredSizeWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12.5,
+                              height: _interligne,
                               color: p.texteSecondaire,
                             ),
                           ),
