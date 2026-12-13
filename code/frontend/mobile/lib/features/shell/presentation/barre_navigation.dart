@@ -165,14 +165,22 @@ class _Onglet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 3),
-              Text(
-                libelle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: couleur,
-                  fontWeight: actif ? FontWeight.w700 : FontWeight.w500,
+              // Le libellé reste entier : réduit légèrement s'il manque de
+              // place (petit écran, texte agrandi), jamais tronqué.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    libelle,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: couleur,
+                      fontWeight: actif ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
                 ),
               ),
             ],

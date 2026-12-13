@@ -1,3 +1,4 @@
+import 'package:chantiersync_mobile/components/en_tetes.dart';
 import 'package:chantiersync_mobile/core/roles/role_terrain.dart';
 import 'package:chantiersync_mobile/features/shell/presentation/coquille.dart';
 import 'package:flutter/widgets.dart';
@@ -66,5 +67,23 @@ void main() {
     final apres = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(identical(apres, avant), isTrue);
     expect(apres.position.pixels, 120);
+  });
+
+  testWidgets('un écran ouvert rappelle la section d\'où il vient', (
+    tester,
+  ) async {
+    await ouvrir(tester, RoleTerrain.magasinier);
+    Finder fil(String texte) => find.descendant(
+      of: find.byType(BarreEcran),
+      matching: find.text(texte),
+    );
+
+    await tester.tap(find.text('références'));
+    await tester.pumpAndSettle();
+    expect(fil('Stock'), findsOneWidget);
+
+    await tester.tap(find.text('Ciment CPJ 45 — sac 50 kg').first);
+    await tester.pumpAndSettle();
+    expect(fil('Stock › Registre du stock'), findsOneWidget);
   });
 }

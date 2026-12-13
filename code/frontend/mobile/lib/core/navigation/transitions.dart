@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/jetons.dart';
+import 'fil_ariane.dart';
 import '../../theme/palette.dart';
 
 /// Ouvre un écran par-dessus l'écran courant : fondu et légère montée
@@ -8,11 +9,15 @@ import '../../theme/palette.dart';
 /// animations, seul un fondu bref est conservé.
 Future<T?> ouvrirEcran<T>(BuildContext context, Widget ecran) {
   final reduit = context.animationsReduites;
+  // L'écran ouvert prolonge le fil d'Ariane de l'écran d'origine.
+  final parent = FilAriane.lire(context);
+  final maillon = parent == null ? null : MaillonAriane.enfant(parent);
   return Navigator.of(context).push<T>(
     PageRouteBuilder<T>(
       transitionDuration: Jetons.dureeNormale,
       reverseTransitionDuration: Jetons.dureeMicro,
-      pageBuilder: (_, _, _) => ecran,
+      pageBuilder: (_, _, _) =>
+          maillon == null ? ecran : FilAriane(maillon: maillon, child: ecran),
       transitionsBuilder: (_, animation, _, child) {
         // À la fermeture, la courbe miroir garde un départ vif (pas d'effet
         // « ease-in » qui retarderait la disparition).
