@@ -93,23 +93,46 @@ class _CoquilleState extends ConsumerState<Coquille> {
   }
 }
 
-/// Fondu bref au changement d'onglet (les onglets gardent leur état).
-class _Fondu extends StatelessWidget {
+/// Fondu bref au changement d'onglet. Le sous-arbre n'est jamais recréé :
+/// les onglets gardent leur état (défilement, saisie en cours) et leurs
+/// cascades d'apparition ne se rejouent pas. Seule l'opacité est animée.
+class _Fondu extends StatefulWidget {
   const _Fondu({required this.cle, required this.child});
 
   final OngletRole cle;
   final Widget child;
 
   @override
+  State<_Fondu> createState() => _FonduState();
+}
+
+class _FonduState extends State<_Fondu> with SingleTickerProviderStateMixin {
+  late final AnimationController _controleur = AnimationController(
+    vsync: this,
+    duration: Jetons.dureeNormale,
+    value: 1,
+  );
+  late final Animation<double> _opacite = Tween<double>(
+    begin: 0.4,
+    end: 1,
+  ).animate(CurvedAnimation(parent: _controleur, curve: Jetons.courbe));
+
+  @override
+  void didUpdateWidget(_Fondu ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.cle != widget.cle && !context.animationsReduites) {
+      _controleur.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controleur.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (context.animationsReduites) return child;
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(cle),
-      tween: Tween<double>(begin: 0.4, end: 1),
-      duration: Jetons.dureeNormale,
-      curve: Jetons.courbe,
-      builder: (_, opacite, enfant) => Opacity(opacity: opacite, child: enfant),
-      child: child,
-    );
+    return FadeTransition(opacity: _opacite, child: widget.child);
   }
 }

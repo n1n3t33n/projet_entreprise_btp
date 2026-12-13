@@ -226,14 +226,17 @@ class _EcranInventaireState extends ConsumerState<EcranInventaire> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
                       children: [
                         Pastille(
                           libelle: t.articleEnControle,
                           ton: Ton.info,
                           pleine: true,
                         ),
-                        const Spacer(),
                         Text(
                           active.emplacement,
                           style: TextStyle(

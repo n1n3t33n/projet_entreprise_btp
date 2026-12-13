@@ -59,6 +59,8 @@ void main() {
     lecture.complete(1);
     await tester.pump();
     expect(find.text('contenu'), findsOneWidget);
+    // L'indicateur s'efface en fondu (240 ms), puis disparaît.
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
