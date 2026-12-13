@@ -316,3 +316,51 @@ class Equipe {
   final int effectif;
   final double charge;
 }
+
+/// Où en sont les étapes dans leur cycle (point c des améliorations) : même
+/// regroupement que le poste web (pilotage, « Parcours des étapes »).
+///
+/// Une étape avance de « à faire ou en cours » vers « à contrôler » (déclarée
+/// terminée), puis « validée ». Une étape bloquée sort du parcours jusqu'à la
+/// levée du blocage : elle est comptée à part.
+class ParcoursEtapes {
+  const ParcoursEtapes({
+    required this.aFaireOuEnCours,
+    required this.aControler,
+    required this.validees,
+    required this.bloquees,
+  });
+
+  factory ParcoursEtapes.depuis(Iterable<EtapeTravaux> etapes) {
+    var aFaire = 0;
+    var aControler = 0;
+    var validees = 0;
+    var bloquees = 0;
+    for (final etape in etapes) {
+      switch (etape.statut) {
+        case StatutEtape.aFaire:
+        case StatutEtape.enCours:
+          aFaire++;
+        case StatutEtape.termineeDeclaree:
+          aControler++;
+        case StatutEtape.validee:
+          validees++;
+        case StatutEtape.bloquee:
+          bloquees++;
+      }
+    }
+    return ParcoursEtapes(
+      aFaireOuEnCours: aFaire,
+      aControler: aControler,
+      validees: validees,
+      bloquees: bloquees,
+    );
+  }
+
+  final int aFaireOuEnCours;
+  final int aControler;
+  final int validees;
+  final int bloquees;
+
+  int get total => aFaireOuEnCours + aControler + validees + bloquees;
+}

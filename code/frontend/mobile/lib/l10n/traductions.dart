@@ -2343,6 +2343,42 @@ abstract class Traductions {
   /// In fr, this message translates to:
   /// **'Voir le détail'**
   String get voirDetail;
+
+  /// No description provided for @parcoursEtapes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parcours des étapes'**
+  String get parcoursEtapes;
+
+  /// No description provided for @parcoursEtapesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une étape avance de gauche à droite ; une étape bloquée sort du parcours jusqu\'à la levée du blocage.'**
+  String get parcoursEtapesAide;
+
+  /// No description provided for @parcoursAFaireEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'À faire ou en cours'**
+  String get parcoursAFaireEnCours;
+
+  /// No description provided for @parcoursAControler.
+  ///
+  /// In fr, this message translates to:
+  /// **'À contrôler'**
+  String get parcoursAControler;
+
+  /// No description provided for @parcoursValidees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validées'**
+  String get parcoursValidees;
+
+  /// No description provided for @parcoursBloquees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquées, hors du parcours'**
+  String get parcoursBloquees;
 }
 
 class _TraductionsDelegate extends LocalizationsDelegate<Traductions> {

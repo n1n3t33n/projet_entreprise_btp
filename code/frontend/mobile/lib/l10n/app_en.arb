@@ -373,5 +373,11 @@
   "photoIndisponible": "No photo taken.",
   "exporterJournal": "Export the displayed log",
   "exportIndisponible": "Export is not possible on this device.",
-  "voirDetail": "See details"
+  "voirDetail": "See details",
+  "parcoursEtapes": "Step journey",
+  "parcoursEtapesAide": "A step moves from left to right; a blocked step leaves the journey until the block is lifted.",
+  "parcoursAFaireEnCours": "To do or in progress",
+  "parcoursAControler": "To check",
+  "parcoursValidees": "Approved",
+  "parcoursBloquees": "Blocked, out of the journey"
 }

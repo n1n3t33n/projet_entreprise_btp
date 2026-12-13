@@ -704,5 +704,11 @@
   "photoIndisponible": "Photo non prise.",
   "exporterJournal": "Exporter le journal affiché",
   "exportIndisponible": "Export impossible sur cet appareil.",
-  "voirDetail": "Voir le détail"
+  "voirDetail": "Voir le détail",
+  "parcoursEtapes": "Parcours des étapes",
+  "parcoursEtapesAide": "Une étape avance de gauche à droite ; une étape bloquée sort du parcours jusqu'à la levée du blocage.",
+  "parcoursAFaireEnCours": "À faire ou en cours",
+  "parcoursAControler": "À contrôler",
+  "parcoursValidees": "Validées",
+  "parcoursBloquees": "Bloquées, hors du parcours"
 }

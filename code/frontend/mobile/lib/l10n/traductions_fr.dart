@@ -1316,4 +1316,23 @@ class TraductionsFr extends Traductions {
 
   @override
   String get voirDetail => 'Voir le détail';
+
+  @override
+  String get parcoursEtapes => 'Parcours des étapes';
+
+  @override
+  String get parcoursEtapesAide =>
+      'Une étape avance de gauche à droite ; une étape bloquée sort du parcours jusqu\'à la levée du blocage.';
+
+  @override
+  String get parcoursAFaireEnCours => 'À faire ou en cours';
+
+  @override
+  String get parcoursAControler => 'À contrôler';
+
+  @override
+  String get parcoursValidees => 'Validées';
+
+  @override
+  String get parcoursBloquees => 'Bloquées, hors du parcours';
 }

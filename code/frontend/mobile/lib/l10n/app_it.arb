@@ -373,5 +373,11 @@
   "photoIndisponible": "Foto non scattata.",
   "exporterJournal": "Esporta il registro mostrato",
   "exportIndisponible": "Esportazione non possibile su questo dispositivo.",
-  "voirDetail": "Vedi il dettaglio"
+  "voirDetail": "Vedi il dettaglio",
+  "parcoursEtapes": "Percorso delle fasi",
+  "parcoursEtapesAide": "Una fase avanza da sinistra a destra; una fase bloccata esce dal percorso finché il blocco non viene rimosso.",
+  "parcoursAFaireEnCours": "Da fare o in corso",
+  "parcoursAControler": "Da controllare",
+  "parcoursValidees": "Convalidate",
+  "parcoursBloquees": "Bloccate, fuori dal percorso"
 }

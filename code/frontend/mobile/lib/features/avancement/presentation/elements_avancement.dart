@@ -6,6 +6,7 @@ import '../../../components/surfaces.dart';
 import '../../../l10n/traductions.dart';
 import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
+import '../../../theme/animations.dart';
 import '../domain/modeles.dart';
 import '../../../theme/icones.dart';
 
@@ -266,6 +267,215 @@ class CarteEtape extends StatelessWidget {
           ],
           if (pied != null) ...[const SizedBox(height: 12), pied!],
         ],
+      ),
+    );
+  }
+}
+
+/// Carte « Parcours des étapes » des accueils de supervision (chef de
+/// chantier, responsable technique) : une barre proportionnelle, puis les
+/// trois étapes du cycle, chacune ouvrant la liste qui la détaille. Les
+/// étapes bloquées sont montrées à part, hors du parcours.
+class CarteParcoursEtapes extends StatelessWidget {
+  const CarteParcoursEtapes({
+    required this.parcours,
+    required this.onAFaire,
+    required this.onAControler,
+    required this.onValidees,
+    required this.onBloquees,
+    super.key,
+  });
+
+  final ParcoursEtapes parcours;
+  final VoidCallback onAFaire;
+  final VoidCallback onAControler;
+  final VoidCallback onValidees;
+  final VoidCallback onBloquees;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = context.t;
+    final segments = [
+      (parcours.aFaireOuEnCours, Ton.info),
+      (parcours.aControler, Ton.alerte),
+      (parcours.validees, Ton.succes),
+      (parcours.bloquees, Ton.danger),
+    ];
+    return Carte(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TitreSection(
+            t.parcoursEtapes,
+            icone: PhosphorIconsRegular.listChecks,
+            complement: Pastille(
+              libelle: t.nombreEtapes(parcours.total),
+              ton: Ton.marine,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            t.parcoursEtapesAide,
+            style: TextStyle(color: p.texteSecondaire, fontSize: 12.5),
+          ),
+          const SizedBox(height: 12),
+          // Barre proportionnelle : largeurs fixées par les nombres, sans
+          // animation (donnée lue, pas décor).
+          ExcludeSemantics(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(Jetons.rayonPilule),
+              child: SizedBox(
+                height: 10,
+                child: parcours.total == 0
+                    ? ColoredBox(color: p.bordure)
+                    : Row(
+                        children: [
+                          for (final (rang, (nombre, ton)) in segments.indexed)
+                            if (nombre > 0)
+                              Expanded(
+                                flex: nombre,
+                                child: Container(
+                                  margin: EdgeInsets.only(
+                                    left: rang == 0 ? 0 : 1,
+                                  ),
+                                  color: ton.texte(p),
+                                ),
+                              ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _EtapeParcours(
+                  nombre: parcours.aFaireOuEnCours,
+                  libelle: t.parcoursAFaireEnCours,
+                  ton: Ton.info,
+                  onTap: onAFaire,
+                ),
+              ),
+              const _Fleche(),
+              Expanded(
+                child: _EtapeParcours(
+                  nombre: parcours.aControler,
+                  libelle: t.parcoursAControler,
+                  ton: Ton.alerte,
+                  onTap: onAControler,
+                ),
+              ),
+              const _Fleche(),
+              Expanded(
+                child: _EtapeParcours(
+                  nombre: parcours.validees,
+                  libelle: t.parcoursValidees,
+                  ton: Ton.succes,
+                  onTap: onValidees,
+                ),
+              ),
+            ],
+          ),
+          if (parcours.bloquees > 0) ...[
+            const SizedBox(height: 10),
+            _EtapeParcours(
+              nombre: parcours.bloquees,
+              libelle: t.parcoursBloquees,
+              ton: Ton.danger,
+              onTap: onBloquees,
+              horizontal: true,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Fleche extends StatelessWidget {
+  const _Fleche();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 18, 4, 0),
+      child: ExcludeSemantics(
+        child: Icon(
+          PhosphorIconsRegular.caretRight,
+          size: 14,
+          color: context.palette.texteSecondaire,
+        ),
+      ),
+    );
+  }
+}
+
+/// Une étape du parcours : nombre et libellé, touchable.
+class _EtapeParcours extends StatelessWidget {
+  const _EtapeParcours({
+    required this.nombre,
+    required this.libelle,
+    required this.ton,
+    required this.onTap,
+    this.horizontal = false,
+  });
+
+  final int nombre;
+  final String libelle;
+  final Ton ton;
+  final VoidCallback onTap;
+  final bool horizontal;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final chiffre = Text(
+      '$nombre',
+      style: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w800,
+        height: 1.1,
+        color: ton.texte(p),
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+    final texte = Text(
+      libelle,
+      style: TextStyle(color: p.texteSecondaire, fontSize: 12, height: 1.25),
+    );
+    return Semantics(
+      button: true,
+      label: '$nombre $libelle',
+      hint: context.t.voirDetail,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Appui(
+        onTap: onTap,
+        echelle: 0.96,
+        child: Bloc(
+          couleur: ton.fond(p),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: horizontal
+              ? Row(
+                  children: [
+                    chiffre,
+                    const SizedBox(width: 10),
+                    Expanded(child: texte),
+                    Icon(
+                      PhosphorIconsRegular.arrowUpRight,
+                      size: 14,
+                      color: p.texteSecondaire,
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [chiffre, const SizedBox(height: 2), texte],
+                ),
+        ),
       ),
     );
   }
