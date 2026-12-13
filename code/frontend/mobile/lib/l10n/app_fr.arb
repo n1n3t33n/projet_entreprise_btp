@@ -710,5 +710,9 @@
   "parcoursAFaireEnCours": "À faire ou en cours",
   "parcoursAControler": "À contrôler",
   "parcoursValidees": "Validées",
-  "parcoursBloquees": "Bloquées, hors du parcours"
+  "parcoursBloquees": "Bloquées, hors du parcours",
+  "reessayer": "Réessayer",
+  "erreurDonneesAide": "Les données de l'appareil n'ont pas pu être lues. Réessayez ; si le problème continue, prévenez l'administrateur.",
+  "chargementDonnees": "Lecture des données de l'appareil",
+  "chargementLong": "C’est plus long que d’habitude : la lecture continue…"
 }

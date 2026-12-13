@@ -189,6 +189,7 @@ class AccueilTechnicien extends ConsumerWidget {
       profil: profil,
       role: RoleTerrain.technicien,
       sousTitre: lotDemo,
+      sources: [toutesEtapesProvider],
       blocs: [
         _CarteProgression(
           titre: t.maFicheDuJour,
@@ -257,6 +258,7 @@ class AccueilChef extends ConsumerWidget {
       profil: profil,
       role: RoleTerrain.chefChantier,
       sousTitre: lotDemo,
+      sources: [toutesEtapesProvider, articlesProvider, mouvementsProvider],
       blocs: [
         Carte(
           child: Column(
@@ -440,6 +442,7 @@ class AccueilResponsable extends ConsumerWidget {
       profil: profil,
       role: RoleTerrain.responsableTechnique,
       sousTitre: t.supervisionTravaux,
+      sources: [toutesEtapesProvider],
       blocs: [
         Carte(
           child: Column(

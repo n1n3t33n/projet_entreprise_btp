@@ -1335,4 +1335,18 @@ class TraductionsFr extends Traductions {
 
   @override
   String get parcoursBloquees => 'Bloquées, hors du parcours';
+
+  @override
+  String get reessayer => 'Réessayer';
+
+  @override
+  String get erreurDonneesAide =>
+      'Les données de l\'appareil n\'ont pas pu être lues. Réessayez ; si le problème continue, prévenez l\'administrateur.';
+
+  @override
+  String get chargementDonnees => 'Lecture des données de l\'appareil';
+
+  @override
+  String get chargementLong =>
+      'C’est plus long que d’habitude : la lecture continue…';
 }

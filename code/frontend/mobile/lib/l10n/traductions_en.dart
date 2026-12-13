@@ -1327,4 +1327,18 @@ class TraductionsEn extends Traductions {
 
   @override
   String get parcoursBloquees => 'Blocked, out of the journey';
+
+  @override
+  String get reessayer => 'Try again';
+
+  @override
+  String get erreurDonneesAide =>
+      'The device data could not be read. Try again; if the problem persists, tell the administrator.';
+
+  @override
+  String get chargementDonnees => 'Reading device data';
+
+  @override
+  String get chargementLong =>
+      'This is taking longer than usual: still reading…';
 }

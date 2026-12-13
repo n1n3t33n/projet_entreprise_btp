@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../components/bandeau_synchro.dart';
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
+import '../../../components/contenu_donnees.dart';
 import '../../../components/surfaces.dart';
 import '../../../core/navigation/onglet_role.dart';
 import '../../../core/navigation/transitions.dart';
@@ -34,6 +35,7 @@ class TableauDeBord extends StatelessWidget {
     required this.role,
     required this.blocs,
     this.sousTitre,
+    this.sources = const [],
     super.key,
   });
 
@@ -41,6 +43,10 @@ class TableauDeBord extends StatelessWidget {
   final RoleTerrain role;
   final String? sousTitre;
   final List<Widget> blocs;
+
+  /// Données lues par les blocs : tant qu'elles ne sont pas prêtes, les blocs
+  /// cèdent la place à l'attente ou à l'erreur (jamais à un faux « vide »).
+  final List<ProviderBase<AsyncValue<Object?>>> sources;
 
   @override
   Widget build(BuildContext context) {
@@ -73,10 +79,18 @@ class TableauDeBord extends StatelessWidget {
               BandeauSynchro(
                 onSynchroniser: () => ouvrirSynchronisation(context),
               ),
-              for (final (rang, bloc) in blocs.indexed) ...[
-                const SizedBox(height: 12),
-                Apparition(rang: rang, child: bloc),
-              ],
+              ContenuDonnees(
+                sources: sources,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (rang, bloc) in blocs.indexed) ...[
+                      const SizedBox(height: 12),
+                      Apparition(rang: rang, child: bloc),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -273,6 +287,7 @@ class AccueilMagasinier extends ConsumerWidget {
     return TableauDeBord(
       profil: profil,
       role: RoleTerrain.magasinier,
+      sources: [articlesProvider, mouvementsProvider, inventaireProvider],
       blocs: [
         Carte(
           child: Column(
@@ -422,6 +437,7 @@ class AccueilGestionnaire extends ConsumerWidget {
     return TableauDeBord(
       profil: profil,
       role: RoleTerrain.gestionnaireStock,
+      sources: [articlesProvider, mouvementsProvider, inventaireProvider],
       blocs: [
         Carte(
           child: Column(
