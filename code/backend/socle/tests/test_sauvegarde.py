@@ -6,15 +6,19 @@ restauration réelle (54 tables comparées) est un essai manuel documenté.
 """
 
 import subprocess
+from io import StringIO
 from pathlib import Path
 from typing import Any
 
 import pytest
 from cryptography.fernet import Fernet
 from django.conf import settings
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import override_settings
 
-from socle import sauvegarde
+from socle import sauvegarde, traitements
+from socle.models import STATUT_ECHEC, STATUT_REUSSI
 
 CONTENU = b"PGDMP export factice"
 
@@ -106,3 +110,102 @@ def test_un_echec_de_l_outil_est_lisible_et_sans_secret(
     assert message.startswith("pg_dump a échoué")
     mot_de_passe = str(settings.DATABASES["migration"]["PASSWORD"])
     assert not mot_de_passe or mot_de_passe not in message
+
+
+# --- Commandes d'exploitation « sauvegarder » et « restaurer » -------------
+# Les opérations elles-mêmes sont testées ci-dessus ; ici, seule la réaction
+# des commandes à chaque issue (doublures, aucune base touchée).
+
+
+class _Execution:
+    def __init__(self, statut: str, detail: str) -> None:
+        self.statut = statut
+        self.detail = detail
+
+
+def _executer_avec(monkeypatch: pytest.MonkeyPatch, resultat: Any) -> None:
+    def doublure(nom: str, fonction: Any = None) -> Any:
+        assert nom == "sauvegarder_base"
+        if isinstance(resultat, Exception):
+            raise resultat
+        return resultat
+
+    monkeypatch.setattr(traitements, "executer", doublure)
+
+
+def test_sauvegarder_affiche_le_compte_rendu(monkeypatch: pytest.MonkeyPatch) -> None:
+    _executer_avec(monkeypatch, _Execution(STATUT_REUSSI, "Sauvegarde écrite."))
+    sortie = StringIO()
+    call_command("sauvegarder", stdout=sortie)
+    assert "Sauvegarde écrite." in sortie.getvalue()
+
+
+def test_sauvegarder_signale_un_echec(monkeypatch: pytest.MonkeyPatch) -> None:
+    _executer_avec(monkeypatch, _Execution(STATUT_ECHEC, "pg_dump introuvable"))
+    with pytest.raises(CommandError, match="pg_dump introuvable"):
+        call_command("sauvegarder")
+
+
+def test_sauvegarder_refuse_un_second_passage(monkeypatch: pytest.MonkeyPatch) -> None:
+    _executer_avec(monkeypatch, traitements.TraitementDejaEnCours("déjà en cours"))
+    with pytest.raises(CommandError, match="déjà en cours"):
+        call_command("sauvegarder")
+
+
+@pytest.fixture
+def restauration(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    """Doublures de restaurer/comparer ; mémorise les arguments reçus."""
+    etat: dict[str, Any] = {"ecarts": [], "erreur": None}
+
+    def restaurer(fichier: Path, base: str, ecraser: bool = False) -> None:
+        if etat["erreur"]:
+            raise sauvegarde.ErreurSauvegarde(etat["erreur"])
+        etat["appel"] = (fichier, base, ecraser)
+
+    monkeypatch.setattr(sauvegarde, "restaurer", restaurer)
+    monkeypatch.setattr(sauvegarde, "comparer", lambda base: (54, etat["ecarts"]))
+    return etat
+
+
+def test_restaurer_sans_ecart(restauration: dict[str, Any]) -> None:
+    sortie = StringIO()
+    call_command("restaurer", "--fichier", "s.dump.chiffre", "--base", "essai", stdout=sortie)
+    assert restauration["appel"] == (Path("s.dump.chiffre"), "essai", False)
+    assert "54 tables, aucun écart" in sortie.getvalue()
+
+
+def test_restaurer_signale_chaque_ecart(restauration: dict[str, Any]) -> None:
+    restauration["ecarts"] = [sauvegarde.Ecart("article", 12, 11)]
+    sortie = StringIO()
+    with pytest.raises(CommandError, match="1 table"):
+        call_command("restaurer", "--fichier", "s", "--base", "essai", stdout=sortie)
+    assert "Écart sur article : 12" in sortie.getvalue()
+
+
+def test_restaurer_sans_comparaison(restauration: dict[str, Any]) -> None:
+    restauration["ecarts"] = [sauvegarde.Ecart("article", 12, 11)]
+    sortie = StringIO()
+    call_command(
+        "restaurer", "--fichier", "s", "--base", "essai", "--sans-comparaison", stdout=sortie
+    )
+    assert "Écart" not in sortie.getvalue()
+
+
+def test_restaurer_transmet_l_accord_d_ecraser(restauration: dict[str, Any]) -> None:
+    call_command(
+        "restaurer",
+        "--fichier",
+        "s",
+        "--base",
+        "principale",
+        "--ecraser-la-base-principale",
+        "--sans-comparaison",
+        stdout=StringIO(),
+    )
+    assert restauration["appel"][2] is True
+
+
+def test_restaurer_rend_l_erreur_lisible(restauration: dict[str, Any]) -> None:
+    restauration["erreur"] = "Clé de sauvegarde invalide."
+    with pytest.raises(CommandError, match="Clé de sauvegarde invalide"):
+        call_command("restaurer", "--fichier", "s", "--base", "essai")

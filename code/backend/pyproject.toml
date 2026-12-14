@@ -36,6 +36,12 @@ markers = [
 source = ["socle", "domaines", "configuration"]
 omit = ["*/migrations/*", "*/tests/*"]
 
+[tool.coverage.report]
+# Seuil bloquant : « pytest --cov » échoue sous 80 % de lignes couvertes.
+fail_under = 80
+show_missing = true
+skip_covered = true
+
 [tool.mypy]
 python_version = "3.13"
 plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
