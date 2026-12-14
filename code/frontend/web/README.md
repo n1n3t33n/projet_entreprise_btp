@@ -31,6 +31,13 @@ Le serveur de développement démarre sur http://localhost:5173.
 | `npm run preview`  | Prévisualisation du build de production         |
 | `npm run lint`     | Analyse statique (ESLint)                       |
 | `npm run format`   | Formatage du code (Prettier)                    |
+| `npm test`         | Tests unitaires (Vitest, fichiers `*.test.ts`)  |
+| `npm run test:e2e` | Parcours critiques de bout en bout (Playwright) |
+
+Les tests de bout en bout (`e2e/*.e2e.ts`) démarrent eux-mêmes l'application
+en mode simulation (latence 0) et utilisent le Chrome installé sur le poste :
+connexion (refus, redirection, accès), sous-sections pilotées par l'adresse,
+chiffres clés qui ouvrent leur liste filtrée.
 
 ## Structure
 
