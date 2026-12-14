@@ -11,7 +11,10 @@ par TRUNCATE et échouerait volontairement sur le journal d'audit immuable.
 On ne l'utilise donc pas.
 """
 
+import importlib.util
+import sys
 from collections.abc import Callable, Iterator
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -19,6 +22,28 @@ from django.core.cache import cache
 from rest_framework.test import APIClient
 
 MOT_DE_PASSE_TEST = "ChantierSync2026!"
+
+
+RAPPORT_TESTS = Path(__file__).resolve().parent.parent / "outils" / "rapport_tests.py"
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    """Régénère le rapport de tests commun (code/rapports/) après chaque
+    exécution, une fois le JUnit et la couverture écrits. Un échec de
+    génération est signalé, sans changer le verdict des tests."""
+    if not RAPPORT_TESTS.is_file():
+        return
+    try:
+        specification = importlib.util.spec_from_file_location("rapport_tests", RAPPORT_TESTS)
+        if specification is None or specification.loader is None:
+            raise ImportError(str(RAPPORT_TESTS))
+        module = importlib.util.module_from_spec(specification)
+        sys.modules["rapport_tests"] = module
+        specification.loader.exec_module(module)
+        page = module.generer()
+        sys.stdout.write(f"\nRapport de tests : {page}\n")
+    except Exception as erreur:  # noqa: BLE001 (le rapport ne doit jamais casser la suite)
+        sys.stderr.write(f"\nAvertissement : rapport de tests non régénéré ({erreur!r}).\n")
 
 
 @pytest.fixture(autouse=True)

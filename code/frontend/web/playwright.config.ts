@@ -20,7 +20,13 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: [['list']],
+  // Résultats écrits à chaque exécution dans code/rapports/web/ (repris par
+  // le rapport de tests commun, outils/rapport_tests.py).
+  reporter: [
+    ['list'],
+    ['junit', { outputFile: '../../rapports/web/e2e.xml' }],
+    ['html', { outputFolder: '../../rapports/web/e2e', open: 'never' }],
+  ],
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     channel: 'chrome',

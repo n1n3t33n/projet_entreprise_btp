@@ -30,3 +30,7 @@ dist-ssr
 
 # Artefacts de compilation TypeScript
 *.tsbuildinfo
+
+# Sorties de Playwright (rapports dans code/rapports/web/)
+test-results/
+playwright-report/
