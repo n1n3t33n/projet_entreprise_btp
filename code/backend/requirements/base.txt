@@ -3,10 +3,13 @@
 # Choix des versions : rapport B0, arbitrage Q1 (Django 5.2 LTS, DRF 3.18.3).
 
 # --- Cadre et API ---
-Django==5.2.19
+Django==5.2.20
 djangorestframework==3.18.3
 # Schéma OpenAPI généré depuis le code, Swagger et ReDoc (exigence 6.9).
 drf-spectacular==0.30.0
+# Fichiers de Swagger et ReDoc servis par le serveur lui-même (version figée,
+# aucune dépendance à un CDN : la documentation marche sur un réseau fermé).
+drf-spectacular-sidecar==2026.10.1
 # Politique CORS du poste de pilotage web (rapport B0 § 3.7).
 django-cors-headers==4.9.0
 # Fichiers statiques de l'admin et de la documentation servis par

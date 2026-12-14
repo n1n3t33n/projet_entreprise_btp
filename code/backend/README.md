@@ -70,6 +70,31 @@ journaux immuables (RG-S8). Les migrations, elles, passent par un rôle qui
 agit sous le rôle propriétaire. Un simple `migrate` échoue donc, par
 construction.
 
+## Documentation et essai de l'API
+
+Deux pages, générées depuis le code et servies par le serveur lui-même
+(aucun CDN : elles marchent aussi sur un réseau d'entreprise fermé) :
+
+| Page | Adresse | Usage |
+| --- | --- | --- |
+| ReDoc | `/api/docs/redoc/` | **Lire** le contrat : chemins, paramètres, corps, réponses, droits |
+| Swagger | `/api/docs/swagger/` | **Essayer** chaque opération (« Try it out ») |
+
+ReDoc est une documentation en lecture seule : il n'envoie pas de requête.
+L'essai se fait dans Swagger, sur le même schéma.
+
+1. Ouvrir `/admin/` et se connecter avec un compte qui a le droit
+   « technique / documentation / LIRE » (administrateur `y.bamba` en démo).
+2. Ouvrir `/api/docs/swagger/`, déplier `POST /api/auth/connexion`, « Try it
+   out », envoyer l'identifiant et le mot de passe du compte **dont on veut
+   tester les droits** (magasinier, chef…) : la réponse contient `jeton`.
+3. Bouton « Authorize » → coller le jeton → toutes les opérations suivantes
+   partent avec ce jeton (il reste mémorisé au rechargement de la page).
+4. Changer de rôle = refaire l'étape 2 avec un autre compte puis « Authorize ».
+
+Codes attendus : 200/201 succès, 400 données invalides, 401 sans jeton,
+403 droit manquant pour ce rôle, 404 introuvable, 409 conflit d'état.
+
 ## Contrôles avant commit
 
 ```powershell

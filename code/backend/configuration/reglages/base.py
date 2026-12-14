@@ -46,6 +46,7 @@ APPLICATIONS_DJANGO = [
 APPLICATIONS_TIERCES = [
     "rest_framework",
     "drf_spectacular",
+    "drf_spectacular_sidecar",
     "corsheaders",
 ]
 # Une application par domaine du MERISE (README de modélisation § 7) plus le
@@ -237,6 +238,25 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "StatutActiviteEnum": "domaines.identite.constantes.STATUTS_UTILISATEUR",
         "StatutLogementEnum": "domaines.organisation.constantes.STATUTS_LOGEMENT",
+    },
+    # Swagger et ReDoc servis localement (drf-spectacular-sidecar) : version
+    # figée, aucun appel à un CDN, fonctionne sur le réseau de l'entreprise.
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+    # Titres lisibles dans ReDoc et Swagger (première phrase de la docstring)
+    # ; le crochet par défaut (énumérations) est conservé en tête.
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "socle.documentation_api.titres_lisibles",
+    ],
+    # Console d'essai : le jeton saisi dans « Authorize » survit au
+    # rechargement de la page, recherche par nom d'opération, durée affichée.
+    "SWAGGER_UI_SETTINGS": {
+        "persistAuthorization": True,
+        "filter": True,
+        "displayRequestDuration": True,
+        "tryItOutEnabled": True,
     },
 }
 
