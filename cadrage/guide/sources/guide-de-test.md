@@ -1,7 +1,7 @@
 # Guide de test — ChantierSync
 
 <p class="garde">Italia Construction · Schiavone Group — chantier de Grand-Bassam<br>
-Contrôles automatiques, recette des écrans et recette complète de l'API · version du 2 décembre 2026</p>
+Contrôles automatiques et rapports, recette des écrans et recette complète de l'API · version du 14 décembre 2026</p>
 
 Ce guide explique, étape par étape, comment vérifier que ChantierSync
 fonctionne : d'abord les contrôles automatiques de chaque partie, puis une
@@ -18,6 +18,48 @@ de l'API, à rejouer dans une console PowerShell.
 
 [TOC]
 
+## 0. Tout lancer en une commande
+
+Depuis `code\`, dans PowerShell :
+
+```powershell
+.\outils\tester_tout.ps1                          # serveur, web et mobile
+.\outils\tester_tout.ps1 -Parties backend         # une seule partie
+.\outils\tester_tout.ps1 -Parties web -SansE2E    # sans les parcours Playwright
+```
+
+Le script enchaîne tous les contrôles du § 1 ; un échec n'arrête pas les
+suivants. Il se termine par un tableau récapitulatif et rend le code 0 si
+tout a réussi, 1 sinon. Si PowerShell refuse d'exécuter le script, lancez
+une fois `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+### 0.1 Rapports générés automatiquement
+
+Chaque exécution de tests met le rapport à jour, que l'on passe par le
+script ou que l'on lance une suite seule (`python -m pytest`, `npm test`,
+`npm run test:e2e`) :
+
+| Fichier (dans `code\rapports\`) | Contenu |
+| --- | --- |
+| `index.html` | **rapport complet** : verdict, une ligne par suite (total, réussis, échecs, ignorés, durée, date), couverture, contrôles, détail des échecs, historique |
+| `RAPPORT.md` | le même rapport, lisible dans VS Code |
+| `historique.csv` | une ligne par exécution de chaque suite (à ouvrir dans un tableur) |
+| `backend\couverture\index.html` | couverture du serveur, fichier par fichier, lignes non testées surlignées |
+| `web\e2e\index.html` | rapport Playwright : chaque parcours, ses étapes et, en cas d'échec, la trace |
+| `backend\tests.xml`, `web\*.xml`, `mobile\tests.json` | résultats bruts (JUnit / JSON), relus par le rapport |
+
+Ces fichiers ne sont pas versionnés (ils changent à chaque exécution). Pour
+régénérer la page sans relancer de test : `python outils\rapport_tests.py`.
+Les tests mobiles n'alimentent le rapport que lancés par le script (ou avec
+`flutter test --file-reporter json:..\..\rapports\mobile\tests.json`).
+
+**Lire le rapport.** Le verdict en tête n'est « réussi » que si aucune
+suite ni aucun contrôle n'a échoué. Une suite « jamais lancé » n'a pas
+encore été exécutée sur ce poste. En cas d'échec, la section « Échecs »
+donne le nom exact du test et le message : corriger, puis relancer ce test
+seul (par exemple `python -m pytest -k nom_du_test`) : le rapport se met à
+jour.
+
 ## 1. Contrôles automatiques
 
 ### 1.1 Serveur (Django)
@@ -29,11 +71,12 @@ Depuis `code\backend`, l'environnement virtuel activé
 | --- | --- | --- |
 | Style et erreurs courantes | `python -m ruff check .` | `All checks passed!` |
 | Mise en forme | `python -m black --check .` | aucun fichier à reformater |
+| Conventions | `python -m flake8` | aucune sortie |
 | Types | `python -m mypy .` | `Success: no issues found` |
 | Sécurité du code | `python -m bandit -c pyproject.toml -r .` | aucun problème |
-| Failles connues des dépendances | `python -m pip_audit -r requirements\dev.txt -r requirements\production.txt` | aucune vulnérabilité |
+| Failles connues des dépendances | `python -m pip_audit -r requirements\dev.txt -r requirements\production.txt --no-deps --disable-pip` | aucune vulnérabilité |
 | Migrations à jour | `python manage.py makemigrations --check --dry-run` | `No changes detected` |
-| Tests et couverture | `python -m pytest --cov` | tous réussis (306 au 2 décembre 2026) |
+| Tests et couverture | `python -m pytest --cov` | tous réussis (330 au 14 décembre 2026) ; couverture ≥ 80 %, sinon échec (95,3 % mesurés) |
 | Réglages de production | `$env:DJANGO_SETTINGS_MODULE="configuration.reglages.production"; python manage.py check --deploy` | seul le préchargement HSTS est signalé (volontaire tant que le domaine n'est pas choisi) |
 
 La suite de tests couvre notamment : connexion et verrouillage, matrice des
@@ -43,6 +86,10 @@ référence), notifications, pilotage, espace acquéreur, sauvegarde et
 restauration, et l'affichage de l'administration avec les réglages de
 développement.
 
+L'essai de charge (Locust) et la documentation interactive de l'API sont
+décrits dans `code\backend\README.md` (« Essai de charge », « Documentation
+et essai de l'API ») ; voir aussi le § 3.0 ci-dessous.
+
 ### 1.2 Poste de pilotage web
 
 Depuis `code\frontend\web` :
@@ -50,12 +97,15 @@ Depuis `code\frontend\web` :
 | Contrôle | Commande | Attendu |
 | --- | --- | --- |
 | Types | `npx tsc -b` | aucune erreur |
-| Analyse statique | `npm run lint` | 0 erreur (un avertissement connu dans `SupervisionAppareils.tsx`) |
+| Analyse statique | `npm run lint` | 0 erreur, 0 avertissement |
 | Mise en forme | `npm run format:check` | `All matched files use Prettier code style!` |
+| Tests unitaires | `npm test` | tous réussis (47 au 14 décembre 2026) |
 | Construction | `npm run build` | `built in …` |
+| Parcours de bout en bout | `npm run test:e2e` | 6 réussis (connexion, sous-sections, chiffres clés) |
+| Failles des dépendances | `npm audit` | `found 0 vulnerabilities` |
 
-Le projet web n'embarque pas encore de tests de bout en bout (Playwright) :
-ils sont à installer avec le branchement au serveur.
+Les parcours de bout en bout démarrent eux-mêmes l'application en mode
+simulation et utilisent le Chrome installé : aucun serveur à lancer.
 
 ### 1.3 Application mobile
 
@@ -65,7 +115,7 @@ Depuis `code\frontend\mobile` :
 | --- | --- | --- |
 | Analyse | `flutter analyze` | 0 erreur, 0 avertissement (seulement des informations de dépréciation liées à Flutter 3.50) |
 | Mise en forme | `dart format --set-exit-if-changed lib test` | `0 changed` |
-| Tests | `flutter test` | `All tests passed!` (60 réussis, 23 captures sautées par défaut) |
+| Tests | `flutter test` | `All tests passed!` (135 réussis au 14 décembre 2026, 23 captures sautées par défaut) |
 | Captures d'écran | `flutter test test/apercus --dart-define=APERCUS=true` | 23 réussis ; images dans `build/apercus/` |
 | Construction Android | `flutter build apk --debug` | `Built build\app\outputs\flutter-apk\app-debug.apk` |
 
@@ -100,6 +150,12 @@ l'action, comparez au résultat attendu, déconnectez-vous.
 | W11 | `y.bamba` | Administration › Appareils › Révoquer | statut « Révoqué » |
 | W12 | `y.bamba` | Administration › Import CSV › Analyser le fichier | contrôle ligne par ligne affiché |
 | W13 | tout compte | boutons FR / EN / IT puis Clair / Sombre | textes traduits, thème appliqué |
+| W14 | `a.kouassi` puis `k.n-guessan` | Tableau de bord | graphiques adaptés au rôle ; aucun graphique en double sur une même page |
+| W15 | `k.n-guessan` | Avancement › cliquer un chiffre clé | la liste s'ouvre déjà filtrée ; le filtre figure dans l'adresse (`?…`) |
+| W16 | `k.n-guessan` | ouvrir `/stock/arborescence`, puis l'onglet Articles | la sous-section suit l'adresse ; menu latéral et fil d'Ariane la montrent |
+| W17 | tout compte | relancer `npm run dev` avec `VITE_MOCK_LATENCE_MS=3000`, puis `7000` (fichier `.env`) | rien avant 2 s, une roue de 2 à 5 s, une phrase d'attente au-delà ; jamais d'attente quand la réponse est immédiate |
+| W18 | `y.bamba` | Référentiels › Catalogue › un article › photo (JPEG ou PNG) | « Photo enregistrée » ; la photo remplace l'illustration de la famille ; « Photo retirée » au retrait |
+| W19 | tout compte | réduire la fenêtre à 360 px de large | aucun texte coupé ni débordement horizontal |
 
 ### 2.2 Application mobile
 
@@ -120,11 +176,36 @@ PIN à 6 chiffres.
 | M9 | `chef` | Réaffecter une étape | réaffectation tracée |
 | M10 | tout compte | Profil › langue italienne, thème sombre | textes et couleurs changent |
 | M11 | `technicien` | mode avion, faire une saisie, revenir en ligne | bandeau « en attente », puis « Données à jour » |
+| M12 | `chef` | Accueil › carte « Parcours des étapes » › « À contrôler » | l'écran des étapes à contrôler s'ouvre ; les autres étapes mènent aux fiches |
+| M13 | `magasinier` | Stock › Registre › un article | en-tête de l'écran : « Stock › Registre du stock » au-dessus du titre |
+| M14 | tout compte | changer d'onglet après avoir fait défiler une liste, puis revenir | la liste est restée à la même position |
+| M15 | tout compte | réglages du téléphone : texte au plus grand, langue italienne | aucun texte coupé au milieu d'un mot, aucun débordement (bandes jaunes et noires) |
+| M16 | `magasinier` | Stock › Registre | chaque article a l'illustration de sa famille (ciment, acier, plomberie…) |
 
 > M11 et la révocation d'un téléphone ne prennent tout leur sens qu'avec le
 > serveur réel : à refaire après le branchement.
 
 ## 3. Recette complète de l'API
+
+### 3.0 Lire et essayer l'API dans le navigateur
+
+Serveur lancé (`python manage.py runserver 8000`), connectez-vous d'abord
+sur `http://localhost:8000/admin/` avec `y.bamba` (seul compte ayant le droit
+de lire la documentation), puis :
+
+- **ReDoc** — `http://localhost:8000/api/docs/redoc/` : lecture du contrat
+  (chaque route, ses paramètres, ses corps, ses réponses, ses droits). ReDoc
+  n'envoie pas de requête ;
+- **Swagger** — `http://localhost:8000/api/docs/swagger/` : essai réel.
+  1. `POST /api/auth/connexion` › « Try it out » › identifiant et mot de
+     passe du compte **dont on veut vérifier les droits** › « Execute » ;
+  2. copier la valeur `jeton` de la réponse › bouton « Authorize » › coller ;
+  3. essayer les routes : 200/201 attendu pour ce que le rôle peut faire,
+     403 pour le reste, 400 pour une saisie invalide, 409 pour un conflit ;
+  4. changer de rôle : refaire 1 et 2 avec un autre compte.
+
+Les essais écrivent dans la base : faites-les sur une base de démonstration,
+rechargée ensuite par `python manage.py charger_demo`.
 
 Cette partie reprend le guide de test de l'API
 (`cadrage/api/guide-de-test-api.md`). Il a été joué en entier sur une base

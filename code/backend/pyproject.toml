@@ -27,7 +27,12 @@ ignore = ["E501"]
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "configuration.reglages.test"
 python_files = ["test_*.py"]
-addopts = "--strict-markers -p no:cacheprovider"
+# Chaque exécution écrit son résultat dans code/rapports/ (rapport de tests
+# régénéré en fin de session par conftest.py). Les options de couverture ne
+# s'appliquent qu'avec --cov.
+addopts = """--strict-markers -p no:cacheprovider
+  --junitxml=../rapports/backend/tests.xml
+  --cov-report=term-missing:skip-covered --cov-report=html --cov-report=json"""
 markers = [
     "integration: exerce la vraie base PostgreSQL (rôles, déclencheurs, partitions)",
 ]
@@ -35,6 +40,15 @@ markers = [
 [tool.coverage.run]
 source = ["socle", "domaines", "configuration"]
 omit = ["*/migrations/*", "*/tests/*"]
+# Données de couverture hors du code suivi par git (fichier régénéré à
+# chaque exécution).
+data_file = "../rapports/backend/.coverage"
+
+[tool.coverage.html]
+directory = "../rapports/backend/couverture"
+
+[tool.coverage.json]
+output = "../rapports/backend/couverture.json"
 
 [tool.coverage.report]
 # Seuil bloquant : « pytest --cov » échoue sous 80 % de lignes couvertes.
