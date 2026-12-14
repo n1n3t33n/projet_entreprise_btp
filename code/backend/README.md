@@ -73,13 +73,36 @@ construction.
 ## Contrôles avant commit
 
 ```powershell
-python -m ruff check . ; python -m black --check . ; python -m mypy .
+python -m ruff check . ; python -m black --check . ; python -m flake8 . ; python -m mypy .
 python -m bandit -c pyproject.toml -r . ; python -m pip_audit -r requirements\dev.txt -r requirements\production.txt
 python -m pytest --cov
 ```
 
 La suite de tests crée et détruit sa propre base `test_chantiersync` ; elle
-ne touche jamais la base de développement.
+ne touche jamais la base de développement. `pytest --cov` échoue si la
+couverture descend sous 80 % (`[tool.coverage.report]` de `pyproject.toml`).
+flake8 lit sa configuration dans `.flake8`, alignée sur black et ruff.
+
+### Essai de charge (Locust)
+
+Scénario des parcours quotidiens par métier (magasinier, gestionnaire de
+stock, technicien, chef de chantier, responsable technique) et sonde de
+santé : `charge/locustfile.py`. Sur le poste de développement (base migrée,
+jeu de démonstration chargé), lancer le serveur avec des limites de débit
+relevées — les refus 429 sont voulus en production, pas pendant l'essai :
+
+```powershell
+$env:LIMITE_UTILISATEUR = "100000/min" ; $env:LIMITE_CONNEXION_IP = "1000/min"
+$env:LIMITE_CONNEXION_IDENTIFIANT = "1000/min"
+python manage.py runserver 127.0.0.1:8077
+# dans un second terminal (mot de passe des comptes de démonstration) :
+$env:CHARGE_MOT_DE_PASSE = "<mot de passe>"
+python -m locust -f charge/locustfile.py --host http://127.0.0.1:8077 --headless -u 12 -r 4 -t 1m
+```
+
+Référence mesurée le 2026-12-14 (poste de développement, 12 utilisateurs,
+40 s) : 200 requêtes, 0 échec, médiane 76 ms, lectures sous 310 ms. La
+connexion (~2,6 s) reflète le coût voulu du hachage des mots de passe.
 
 ## Publication (PaaS)
 

@@ -29,7 +29,7 @@ from domaines.referentiels.constantes import (
 from domaines.referentiels.models import EtapeModele, Gamme
 from socle import importation
 from socle.api_outils import conflit, donnee_invalide
-from socle.api_outils import enregistrer as enregistrer  # utilisé par les vues
+from socle.api_outils import enregistrer as enregistrer  # noqa: F401 (réexporté pour les vues)
 from socle.erreurs import ErreurApi
 
 SEPARATEUR_CODE = "~"

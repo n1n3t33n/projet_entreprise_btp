@@ -1,0 +1,19 @@
+# flake8 ne lit pas pyproject.toml : sa configuration vit ici.
+# Mêmes choix que black et ruff (pyproject.toml) pour que les trois outils
+# ne se contredisent jamais.
+[flake8]
+# Même longueur de ligne que black ; la longueur elle-même est laissée à
+# black (E501 ignorée, comme dans ruff).
+max-line-length = 100
+# E203 (espace avant « : ») et W503 (opérateur en début de ligne) sont
+# contraires au style imposé par black.
+extend-ignore = E203, W503, E501
+exclude =
+    .git,
+    __pycache__,
+    */migrations/*,
+    .venv,
+    venv
+per-file-ignores =
+    # Réexportations volontaires des modules d'agrégation.
+    __init__.py: F401

@@ -14,7 +14,7 @@ import secrets
 
 from socle import environnement as env
 
-from .base import *  # noqa: F403
+from .base import *  # noqa: F401, F403 (réglages de base repris en bloc)
 from .base import DATABASES, LOGGING, REST_FRAMEWORK
 
 # Clé aléatoire à chaque lancement si aucune n'est fournie : les tests ne
