@@ -21,6 +21,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AvancementLogement'
           description: ''
+      summary: Lire · acquereur › logement
   /api/acquereur/notifications:
     get:
       operationId: acquereur_notifications_list
@@ -38,6 +39,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/NotificationAcquereur'
           description: ''
+      summary: Lire · acquereur › notifications
   /api/appareils:
     get:
       operationId: appareils_list
@@ -73,6 +75,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Lire · appareils
   /api/appareils/{id_appareil}/revocation:
     post:
       operationId: appareils_revocation_create
@@ -119,6 +122,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Action « revocation » · appareils
   /api/audit:
     get:
       operationId: audit_list
@@ -170,6 +174,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Lire · audit
   /api/auth/comptes:
     get:
       operationId: auth_comptes_list
@@ -205,6 +210,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Lire · auth › comptes
     post:
       operationId: auth_comptes_create
       description: GET /api/auth/comptes (lister) et POST /api/auth/comptes (créer).
@@ -243,6 +249,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Créer · auth › comptes
   /api/auth/comptes/{id_utilisateur}:
     put:
       operationId: auth_comptes_update
@@ -295,6 +302,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Remplacer · auth › comptes (un élément)
   /api/auth/connexion:
     post:
       operationId: auth_connexion_create
@@ -343,6 +351,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Créer · auth › connexion
   /api/auth/deconnexion:
     post:
       operationId: auth_deconnexion_create
@@ -364,6 +373,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Créer · auth › deconnexion
   /api/auth/moi:
     get:
       operationId: auth_moi_retrieve
@@ -389,6 +399,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Lire · auth › moi
   /api/auth/perimetres:
     get:
       operationId: auth_perimetres_list
@@ -424,6 +435,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Lire · auth › perimetres
   /api/avancement/etapes-a-valider:
     get:
       operationId: avancement_etapes_a_valider_list
@@ -443,6 +455,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/LigneEtape'
           description: ''
+      summary: Lire · avancement › etapes-a-valider
   /api/avancement/logements:
     get:
       operationId: avancement_logements_list
@@ -460,6 +473,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/LigneLogement'
           description: ''
+      summary: Lire · avancement › logements
   /api/avancement/synthese:
     get:
       operationId: avancement_synthese_retrieve
@@ -477,6 +491,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Synthese'
           description: ''
+      summary: Lire · avancement › synthese
   /api/avancement/zones:
     get:
       operationId: avancement_zones_list
@@ -494,6 +509,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/ZoneAvancement'
           description: ''
+      summary: Lire · avancement › zones
   /api/chantiers/{id_chantier}/logements:
     get:
       operationId: chantiers_logements_list
@@ -519,6 +535,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/LogementDestination'
           description: ''
+      summary: Lire · chantiers › logements
   /api/droits/accordes:
     get:
       operationId: droits_accordes_list
@@ -554,6 +571,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Lire · droits › accordes
     put:
       operationId: droits_accordes_update
       description: GET /api/droits/accordes (lire) et PUT (remplacer) la matrice.
@@ -600,6 +618,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Remplacer · droits › accordes
   /api/droits/permissions:
     get:
       operationId: droits_permissions_list
@@ -635,6 +654,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Lire · droits › permissions
   /api/droits/roles:
     get:
       operationId: droits_roles_list
@@ -670,6 +690,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erreur'
           description: ''
+      summary: Lire · droits › roles
   /api/etapes/{id_etape}/blocage:
     post:
       operationId: etapes_blocage_create
@@ -698,6 +719,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Evenement'
           description: ''
+      summary: Action « blocage » · etapes
   /api/etapes/{id_etape}/declaration:
     post:
       operationId: etapes_declaration_create
@@ -730,6 +752,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Evenement'
           description: ''
+      summary: Action « declaration » · etapes
   /api/etapes/{id_etape}/evenements:
     get:
       operationId: etapes_evenements_list
@@ -754,6 +777,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Evenement'
           description: ''
+      summary: Lire · etapes › evenements
   /api/etapes/{id_etape}/levee-blocage:
     post:
       operationId: etapes_levee_blocage_create
@@ -781,6 +805,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Evenement'
           description: ''
+      summary: Action « levee-blocage » · etapes
   /api/etapes/{id_etape}/validation:
     post:
       operationId: etapes_validation_create
@@ -811,6 +836,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Evenement'
           description: ''
+      summary: Action « validation » · etapes
   /api/fiches-route:
     get:
       operationId: fiches_route_list
@@ -839,6 +865,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/FicheRoute'
           description: ''
+      summary: Lire · fiches-route
   /api/fiches-route/{id_fiche}:
     get:
       operationId: fiches_route_retrieve
@@ -861,6 +888,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FicheRoute'
           description: ''
+      summary: Lire · fiches-route (un élément)
   /api/fiches-route/{id_fiche}/cloture:
     post:
       operationId: fiches_route_cloture_create
@@ -890,6 +918,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FicheRoute'
           description: ''
+      summary: Action « cloture » · fiches-route
   /api/fiches-route/affectations:
     post:
       operationId: fiches_route_affectations_create
@@ -915,6 +944,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/LigneEtape'
           description: ''
+      summary: Créer · fiches-route › affectations
   /api/fiches-route/courante:
     get:
       operationId: fiches_route_courante_list
@@ -934,6 +964,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/FicheRoute'
           description: ''
+      summary: Lire · fiches-route › courante
   /api/gammes:
     get:
       operationId: gammes_list
@@ -951,6 +982,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Gamme'
           description: ''
+      summary: Lire · gammes
   /api/gammes/{id_gamme}:
     get:
       operationId: gammes_retrieve
@@ -973,6 +1005,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Gamme'
           description: ''
+      summary: Lire · gammes (un élément)
   /api/gammes/{id_gamme}/archivage:
     post:
       operationId: gammes_archivage_create
@@ -995,6 +1028,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Gamme'
           description: ''
+      summary: Action « archivage » · gammes
   /api/gammes/{id_gamme}/etapes:
     get:
       operationId: gammes_etapes_list
@@ -1021,6 +1055,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/EtapeModele'
           description: ''
+      summary: Lire · gammes › etapes
     put:
       operationId: gammes_etapes_update
       description: |-
@@ -1052,6 +1087,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/EtapeModele'
           description: ''
+      summary: Remplacer · gammes › etapes
   /api/gammes/{id_gamme}/publication:
     post:
       operationId: gammes_publication_create
@@ -1074,6 +1110,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Gamme'
           description: ''
+      summary: Action « publication » · gammes
   /api/gammes/{id_gamme}/versions:
     post:
       operationId: gammes_versions_create
@@ -1096,6 +1133,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Gamme'
           description: ''
+      summary: Action « versions » · gammes
   /api/gammes/corps-etat:
     get:
       operationId: gammes_corps_etat_list
@@ -1113,6 +1151,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/CorpsEtat'
           description: ''
+      summary: Lire · gammes › corps-etat
     post:
       operationId: gammes_corps_etat_create
       description: GET et POST /api/gammes/corps-etat.
@@ -1133,6 +1172,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CorpsEtat'
           description: ''
+      summary: Créer · gammes › corps-etat
   /api/gammes/corps-etat/{code}:
     put:
       operationId: gammes_corps_etat_update
@@ -1160,6 +1200,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CorpsEtat'
           description: ''
+      summary: Remplacer · gammes › corps-etat (un élément)
   /api/import/analyse:
     post:
       operationId: import_analyse_create
@@ -1181,6 +1222,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/RapportImport'
           description: ''
+      summary: Créer · import › analyse
   /api/import/confirmation:
     post:
       operationId: import_confirmation_create
@@ -1204,6 +1246,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResultatImport'
           description: ''
+      summary: Créer · import › confirmation
   /api/inventaires:
     get:
       operationId: inventaires_list
@@ -1226,6 +1269,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Inventaire'
           description: ''
+      summary: Lire · inventaires
     post:
       operationId: inventaires_create
       description: GET /api/inventaires?magasin= et POST /api/inventaires (ouverture).
@@ -1246,6 +1290,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/InventaireDetail'
           description: ''
+      summary: Créer · inventaires
   /api/inventaires/{id_inventaire}:
     get:
       operationId: inventaires_retrieve
@@ -1268,6 +1313,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/InventaireDetail'
           description: ''
+      summary: Lire · inventaires (un élément)
   /api/inventaires/{id_inventaire}/lignes/{id_ligne}:
     put:
       operationId: inventaires_lignes_update
@@ -1302,6 +1348,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/LigneInventaire'
           description: ''
+      summary: Remplacer · inventaires › lignes (un élément)
   /api/inventaires/{id_inventaire}/lignes/{id_ligne}/validation:
     post:
       operationId: inventaires_lignes_validation_create
@@ -1339,6 +1386,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/InventaireDetail'
           description: ''
+      summary: Action « validation » · inventaires › lignes
   /api/inventaires/{id_inventaire}/soumission:
     post:
       operationId: inventaires_soumission_create
@@ -1361,6 +1409,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/InventaireDetail'
           description: ''
+      summary: Action « soumission » · inventaires
   /api/logements/{id_logement}/etapes:
     get:
       operationId: logements_etapes_list
@@ -1385,6 +1434,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/LigneEtape'
           description: ''
+      summary: Lire · logements › etapes
   /api/magasins:
     get:
       operationId: magasins_list
@@ -1402,6 +1452,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/MagasinStock'
           description: ''
+      summary: Lire · magasins
   /api/magasins/{id_magasin}/articles/{id_article}/mouvements:
     get:
       operationId: magasins_articles_mouvements_list
@@ -1432,6 +1483,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Mouvement'
           description: ''
+      summary: Lire · magasins › articles › mouvements
   /api/magasins/{id_magasin}/articles/{id_article}/seuil:
     put:
       operationId: magasins_articles_seuil_update
@@ -1463,6 +1515,7 @@ paths:
       responses:
         '204':
           description: No response body
+      summary: Remplacer · magasins › articles › seuil
   /api/magasins/{id_magasin}/stock:
     get:
       operationId: magasins_stock_list
@@ -1488,6 +1541,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/LigneStock'
           description: ''
+      summary: Lire · magasins › stock
   /api/metriques:
     get:
       operationId: metriques_retrieve
@@ -1505,6 +1559,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Metriques'
           description: ''
+      summary: Lire · metriques
   /api/motifs-blocage:
     get:
       operationId: motifs_blocage_list
@@ -1522,6 +1577,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/MotifBlocage'
           description: ''
+      summary: Lire · motifs-blocage
   /api/mouvements:
     get:
       operationId: mouvements_list
@@ -1573,6 +1629,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Mouvement'
           description: ''
+      summary: Lire · mouvements
     post:
       operationId: mouvements_create
       description: |-
@@ -1601,6 +1658,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Mouvement'
           description: ''
+      summary: Créer · mouvements
   /api/mouvements/{uuid_mouvement}/annulation:
     post:
       operationId: mouvements_annulation_create
@@ -1631,6 +1689,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Mouvement'
           description: ''
+      summary: Action « annulation » · mouvements
   /api/mouvements/{uuid_mouvement}/validation:
     post:
       operationId: mouvements_validation_create
@@ -1662,6 +1721,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Mouvement'
           description: ''
+      summary: Action « validation » · mouvements
   /api/mouvements/a-valider:
     get:
       operationId: mouvements_a_valider_list
@@ -1681,6 +1741,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Mouvement'
           description: ''
+      summary: Lire · mouvements › a-valider
   /api/notifications:
     get:
       operationId: notifications_list
@@ -1713,6 +1774,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Notification'
           description: ''
+      summary: Lire · notifications
   /api/notifications/{id_notification}/lecture:
     post:
       operationId: notification_lecture
@@ -1736,6 +1798,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Notification'
           description: ''
+      summary: Action « lecture » · notifications
   /api/notifications/compteur:
     get:
       operationId: notifications_compteur_retrieve
@@ -1753,6 +1816,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Compteur'
           description: ''
+      summary: Lire · notifications › compteur
   /api/notifications/lecture:
     post:
       operationId: notifications_lecture_groupee
@@ -1768,6 +1832,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/LectureGroupee'
           description: ''
+      summary: Créer · notifications › lecture
   /api/parametrage/parametres:
     get:
       operationId: parametrage_parametres_list
@@ -1793,6 +1858,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Parametre'
           description: ''
+      summary: Lire · parametrage › parametres
     post:
       operationId: parametrage_parametres_create
       description: |-
@@ -1815,6 +1881,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Parametre'
           description: ''
+      summary: Créer · parametrage › parametres
   /api/parametrage/parametres/{id_parametre}:
     put:
       operationId: parametrage_parametres_update
@@ -1843,6 +1910,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Parametre'
           description: ''
+      summary: Remplacer · parametrage › parametres (un élément)
   /api/parametrage/regles:
     get:
       operationId: parametrage_regles_list
@@ -1860,6 +1928,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Regle'
           description: ''
+      summary: Lire · parametrage › regles
     post:
       operationId: parametrage_regles_create
       description: GET et POST /api/parametrage/regles.
@@ -1880,6 +1949,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Regle'
           description: ''
+      summary: Créer · parametrage › regles
   /api/parametrage/regles/{id_regle}:
     put:
       operationId: parametrage_regles_update
@@ -1908,6 +1978,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Regle'
           description: ''
+      summary: Remplacer · parametrage › regles (un élément)
   /api/pilotage/alertes-etapes:
     get:
       operationId: pilotage_alertes_etapes_list
@@ -1927,6 +1998,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/AlerteEtape'
           description: ''
+      summary: Lire · pilotage › alertes-etapes
   /api/pilotage/avancement/chantier:
     get:
       operationId: pilotage_avancement_chantier_retrieve
@@ -1944,6 +2016,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AvancementAgrege'
           description: ''
+      summary: Lire · pilotage › avancement › chantier
   /api/pilotage/avancement/corps-etat:
     get:
       operationId: pilotage_avancement_corps_etat_list
@@ -1963,6 +2036,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/AvancementAgrege'
           description: ''
+      summary: Lire · pilotage › avancement › corps-etat
   /api/pilotage/avancement/logements:
     get:
       operationId: pilotage_avancement_logements_list
@@ -1980,6 +2054,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/AvancementAgrege'
           description: ''
+      summary: Lire · pilotage › avancement › logements
   /api/pilotage/avancement/zones:
     get:
       operationId: pilotage_avancement_zones_list
@@ -1997,6 +2072,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/AvancementAgrege'
           description: ''
+      summary: Lire · pilotage › avancement › zones
   /api/pilotage/journal:
     get:
       operationId: pilotage_journal_list
@@ -2061,6 +2137,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/EvenementJournal'
           description: ''
+      summary: Lire · pilotage › journal
   /api/pilotage/journal/intervenants:
     get:
       operationId: pilotage_journal_intervenants_list
@@ -2080,6 +2157,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Intervenant'
           description: ''
+      summary: Lire · pilotage › journal › intervenants
   /api/pilotage/rapport-hebdomadaire:
     get:
       operationId: pilotage_rapport_hebdomadaire_retrieve
@@ -2111,6 +2189,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Rapport'
           description: ''
+      summary: Lire · pilotage › rapport-hebdomadaire
   /api/pilotage/stock/mouvements-recents:
     get:
       operationId: pilotage_stock_mouvements_recents_list
@@ -2135,6 +2214,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/MouvementRecent'
           description: ''
+      summary: Lire · pilotage › stock › mouvements-recents
   /api/pilotage/stock/synthese:
     get:
       operationId: pilotage_stock_synthese_retrieve
@@ -2152,6 +2232,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/SyntheseStock'
           description: ''
+      summary: Lire · pilotage › stock › synthese
   /api/pilotage/usage:
     get:
       operationId: pilotage_usage_retrieve
@@ -2177,6 +2258,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Usage'
           description: ''
+      summary: Lire · pilotage › usage
   /api/referentiels/articles:
     get:
       operationId: referentiels_articles_list
@@ -2194,6 +2276,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Article'
           description: ''
+      summary: Lire · referentiels › articles
     post:
       operationId: referentiels_articles_create
       description: GET et POST /api/referentiels/articles (EF-REF-03).
@@ -2214,6 +2297,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Article'
           description: ''
+      summary: Créer · referentiels › articles
   /api/referentiels/articles/{id_article}:
     put:
       operationId: referentiels_articles_update
@@ -2242,6 +2326,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Article'
           description: ''
+      summary: Remplacer · referentiels › articles (un élément)
   /api/referentiels/articles/{id_article}/photo:
     get:
       operationId: referentiels_articles_photo_retrieve
@@ -2270,6 +2355,7 @@ paths:
                 type: string
                 format: binary
           description: ''
+      summary: Lire · referentiels › articles › photo
     put:
       operationId: referentiels_articles_photo_update
       description: |-
@@ -2305,6 +2391,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Article'
           description: ''
+      summary: Remplacer · referentiels › articles › photo
     delete:
       operationId: referentiels_articles_photo_destroy
       description: |-
@@ -2327,6 +2414,7 @@ paths:
       responses:
         '204':
           description: No response body
+      summary: Supprimer · referentiels › articles › photo
   /api/referentiels/categories:
     get:
       operationId: referentiels_categories_list
@@ -2344,6 +2432,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Categorie'
           description: ''
+      summary: Lire · referentiels › categories
   /api/referentiels/chantiers:
     get:
       operationId: referentiels_chantiers_list
@@ -2361,6 +2450,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Chantier'
           description: ''
+      summary: Lire · referentiels › chantiers
   /api/referentiels/chantiers/{id_chantier}:
     put:
       operationId: referentiels_chantiers_update
@@ -2391,6 +2481,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Chantier'
           description: ''
+      summary: Remplacer · referentiels › chantiers (un élément)
   /api/referentiels/chantiers/{id_chantier}/arborescence:
     get:
       operationId: referentiels_chantiers_arborescence_retrieve
@@ -2413,6 +2504,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Arborescence'
           description: ''
+      summary: Lire · referentiels › chantiers › arborescence
   /api/referentiels/logements:
     post:
       operationId: referentiels_logements_create
@@ -2434,6 +2526,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Logement'
           description: ''
+      summary: Créer · referentiels › logements
   /api/referentiels/logements/{id_logement}:
     put:
       operationId: referentiels_logements_update
@@ -2462,6 +2555,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Logement'
           description: ''
+      summary: Remplacer · referentiels › logements (un élément)
   /api/referentiels/magasins:
     get:
       operationId: referentiels_magasins_list
@@ -2479,6 +2573,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/MagasinReferentiel'
           description: ''
+      summary: Lire · referentiels › magasins
     post:
       operationId: referentiels_magasins_create
       description: GET et POST /api/referentiels/magasins (forme de l'écran Référentiels).
@@ -2499,6 +2594,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/MagasinReferentiel'
           description: ''
+      summary: Créer · referentiels › magasins
   /api/referentiels/magasins/{id_magasin}:
     put:
       operationId: referentiels_magasins_update
@@ -2527,6 +2623,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/MagasinReferentiel'
           description: ''
+      summary: Remplacer · referentiels › magasins (un élément)
   /api/referentiels/types-logement:
     get:
       operationId: referentiels_types_logement_list
@@ -2544,6 +2641,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/TypeLogement'
           description: ''
+      summary: Lire · referentiels › types-logement
   /api/referentiels/unites:
     get:
       operationId: referentiels_unites_list
@@ -2561,6 +2659,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Unite'
           description: ''
+      summary: Lire · referentiels › unites
   /api/referentiels/zones:
     post:
       operationId: referentiels_zones_create
@@ -2582,6 +2681,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Zone'
           description: ''
+      summary: Créer · referentiels › zones
   /api/referentiels/zones/{id_zone}:
     put:
       operationId: referentiels_zones_update
@@ -2610,6 +2710,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Zone'
           description: ''
+      summary: Remplacer · referentiels › zones (un élément)
   /api/stock/alertes:
     get:
       operationId: stock_alertes_list
@@ -2627,6 +2728,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Alerte'
           description: ''
+      summary: Lire · stock › alertes
   /api/stock/arborescence:
     get:
       operationId: stock_arborescence_list
@@ -2644,6 +2746,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/NoeudStock'
           description: ''
+      summary: Lire · stock › arborescence
   /api/synchronisation/anomalies:
     get:
       operationId: synchronisation_anomalies_list
@@ -2690,6 +2793,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Anomalie'
           description: ''
+      summary: Lire · synchronisation › anomalies
   /api/synchronisation/anomalies/{id_anomalie}/traitement:
     post:
       operationId: synchronisation_anomalies_traitement_create
@@ -2714,6 +2818,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Anomalie'
           description: ''
+      summary: Action « traitement » · synchronisation › anomalies
   /api/synchronisation/lots:
     post:
       operationId: synchronisation_lots_create
@@ -2745,6 +2850,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Lot'
           description: ''
+      summary: Créer · synchronisation › lots
   /api/synchronisation/references:
     get:
       operationId: synchronisation_references_retrieve
@@ -2801,6 +2907,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/References'
           description: ''
+      summary: Lire · synchronisation › references
   /api/types-mouvement:
     get:
       operationId: types_mouvement_list
@@ -2818,6 +2925,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/TypeMouvement'
           description: ''
+      summary: Lire · types-mouvement
 components:
   schemas:
     Affectation:

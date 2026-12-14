@@ -101,6 +101,16 @@ def test_documentation_ouverte_avec_le_droit(client_authentifie: Any) -> None:
     assert reponse.status_code == 200
 
 
+def test_documentation_sans_cdn(client_authentifie: Any) -> None:
+    """ReDoc et Swagger sont servis par le serveur : rien n'est chargé d'un
+    CDN, la documentation marche donc sur un réseau d'entreprise fermé."""
+    client = client_authentifie(role="ADMINISTRATEUR")
+    for adresse in ("/api/docs/redoc/", "/api/docs/swagger/"):
+        page = client.get(adresse).content.decode()
+        assert "cdn.jsdelivr.net" not in page
+        assert "/static/drf_spectacular_sidecar/" in page
+
+
 def test_admin_reserve_au_droit_technique(fabrique_utilisateur: Any) -> None:
     administrateur = fabrique_utilisateur(role="ADMINISTRATEUR", identifiant="admin.tech")
     magasinier = fabrique_utilisateur(role="MAGASINIER", identifiant="mag.tech")
