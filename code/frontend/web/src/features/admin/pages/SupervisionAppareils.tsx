@@ -59,6 +59,8 @@ export function SupervisionAppareils({ peutModifier }: SupervisionAppareilsProps
 
   // Heure de référence figée pour un rendu : tous les calculs de fraîcheur
   // (RG-Y7) et l'affichage partagent le même instant.
+  // Dépendance voulue : l'instant est repris à chaque rechargement des données.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const maintenant = useMemo(() => new Date(), [etat.donnees])
   const appareils = useMemo(() => etat.donnees ?? [], [etat.donnees])
 
