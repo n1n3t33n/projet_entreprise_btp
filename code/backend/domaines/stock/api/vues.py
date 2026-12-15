@@ -233,10 +233,11 @@ class VueDecision(APIView):
 
 class VueAnnulation(APIView):
     """POST /api/mouvements/{uuid}/annulation — contre-mouvement justifié
-    (RG-S8) ; rend le contre-mouvement créé."""
+    (RG-S8) ; rend le contre-mouvement créé. Droit distinct de la validation :
+    EF-STK-11 revient au magasinier et au gestionnaire de stock."""
 
     def get_permissions(self) -> list[Any]:
-        return droit("mouvements", "VALIDER")
+        return droit("annulations", "CREER")
 
     @extend_schema(request=s.AnnulationEntreeSerializer, responses={201: s.MouvementSerializer})
     def post(self, request: Request, uuid_mouvement: str) -> Response:

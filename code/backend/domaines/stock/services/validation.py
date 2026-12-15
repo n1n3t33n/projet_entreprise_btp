@@ -53,10 +53,13 @@ def verrouiller_mouvement(uuid_mouvement: Any) -> None:
         )
 
 
-def mouvement_autorise(utilisateur: Any, uuid_mouvement: Any, action: str) -> MouvementStock:
+def mouvement_autorise(
+    utilisateur: Any, uuid_mouvement: Any, action: str, ressource: str = "mouvements"
+) -> MouvementStock:
     """Le mouvement (annoté pour le statut dérivé) s'il est dans la
-    couverture du droit ; sinon 404."""
-    couverts = acces.magasins_couverts(utilisateur, "mouvements", action)
+    couverture du droit ``ressource.action`` ; sinon 404. L'annulation
+    passe ``annulations`` / CREER (EF-STK-11)."""
+    couverts = acces.magasins_couverts(utilisateur, ressource, action)
     mouvement = selecteurs.mouvements(couverts).filter(uuid=uuid_mouvement).first()
     if mouvement is None:
         raise ErreurApi(statut=404, motif="INTROUVABLE", message="Ce mouvement est introuvable.")
