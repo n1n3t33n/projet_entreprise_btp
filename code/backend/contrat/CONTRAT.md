@@ -124,6 +124,9 @@ colonnes possibles dans `details.contenu`.
 - Un mouvement ne se corrige pas : `POST /api/mouvements/{uuid}/annulation`
   inscrit un contre-mouvement (`ANN_PLUS` ou `ANN_MOINS`) relié à l'original
   par `mouvement_annule_uuid`.
+- Droits : décider d'une sortie exige `mouvements.valider` (gestionnaire de
+  stock, chef de chantier, responsable technique — EF-STK-09) ; annuler exige
+  `annulations.creer` (magasinier, gestionnaire de stock — EF-STK-11).
 - Un magasin hors du périmètre de l'utilisateur répond `404`, comme un magasin
   inexistant.
 - Routes sans écran web à ce jour (forme définie côté serveur, F-12) :

@@ -217,12 +217,16 @@ DROITS_API_SUPPLEMENTAIRES = {
         "api.rapport-hebdomadaire.lire",
     ],
     "COMMERCIAL": ["api.avancement.lire"],
-    # Stock (B3) : saisie et comptage au magasinier, décisions au gestionnaire
-    # (RG-D8 : celui qui saisit ne valide pas), lecture aux rôles de pilotage.
+    # Stock (B3) : saisie, comptage et annulation au magasinier (EF-STK-11) ;
+    # décisions sur les sorties au gestionnaire, au chef de chantier et au
+    # responsable technique (EF-STK-09, profils GST, CCH, RTC) ; écarts
+    # d'inventaire au gestionnaire et au chef de chantier (EF-STK-16). RG-D8 :
+    # celui qui saisit ne valide pas. Lecture aux rôles de pilotage.
     "MAGASINIER": [
         "api.stock.lire",
         "api.mouvements.lire",
         "api.mouvements.creer",
+        "api.annulations.creer",
         "api.inventaires.lire",
         "api.inventaires.creer",
         "api.inventaires.modifier",
@@ -234,6 +238,9 @@ DROITS_API_SUPPLEMENTAIRES = {
     "CHEF_CHANTIER": [
         "api.stock.lire",
         "api.mouvements.lire",
+        "api.mouvements.valider",
+        "api.inventaires.lire",
+        "api.inventaires.valider",
         "api.avancement.lire",
         "api.etapes.modifier",
         "api.etapes.valider",
@@ -254,6 +261,7 @@ DROITS_API_SUPPLEMENTAIRES = {
     "RESPONSABLE_TECHNIQUE": [
         "api.stock.lire",
         "api.mouvements.lire",
+        "api.mouvements.valider",
         "api.avancement.lire",
         "api.etapes.modifier",
         "api.etapes.valider",
@@ -277,6 +285,7 @@ DROITS_API_SUPPLEMENTAIRES = {
         "api.mouvements.lire",
         "api.mouvements.creer",
         "api.mouvements.valider",
+        "api.annulations.creer",
         "api.seuils.modifier",
         "api.inventaires.lire",
         "api.inventaires.creer",

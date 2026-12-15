@@ -22,7 +22,9 @@ from socle.api_outils import conflit
 @transaction.atomic
 def annuler(auteur: Any, uuid_mouvement: Any, motif: str) -> MouvementStock:
     validation.verrouiller_mouvement(uuid_mouvement)
-    origine = validation.mouvement_autorise(auteur, uuid_mouvement, "VALIDER")
+    origine = validation.mouvement_autorise(
+        auteur, uuid_mouvement, "CREER", ressource="annulations"
+    )
     if origine.mouvement_annule_id is not None:
         raise conflit(
             "CONTRE_MOUVEMENT", "Un contre-mouvement ne s'annule pas : ressaisissez l'opération."

@@ -125,8 +125,9 @@ class ChefChantier(ProfilConnecte):
 
     @task(1)
     def mouvements(self) -> None:
-        # Le chef lit les mouvements ; leur validation revient au
-        # gestionnaire de stock (droit mouvements.VALIDER).
+        # Le chef lit les mouvements. Il peut aussi valider les sorties
+        # (mouvements.VALIDER, EF-STK-09), mais ce scénario de charge ne fait
+        # que lire ; l'annulation relève d'annulations.CREER.
         self.lire("mouvements")
 
 
