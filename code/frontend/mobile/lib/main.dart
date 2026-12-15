@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'app.dart';
 import 'core/db/base_locale.dart';
-import 'core/db/ouverture_chiffree.dart';
+import 'core/db/ouverture_base.dart';
 import 'core/outils/identifiants.dart';
 import 'core/preferences/depot_preferences_coffre.dart';
 import 'core/preferences/preferences.dart';
