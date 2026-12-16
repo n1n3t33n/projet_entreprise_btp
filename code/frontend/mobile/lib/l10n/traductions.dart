@@ -2104,6 +2104,12 @@ abstract class Traductions {
   /// **'Pointage rapide'**
   String get pointageRapide;
 
+  /// No description provided for @etapeEnCoursRapide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon étape en cours'**
+  String get etapeEnCoursRapide;
+
   /// No description provided for @prochainesEtapes.
   ///
   /// In fr, this message translates to:

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../components/boutons.dart';
+import '../../../core/config/fonctions_terrain.dart';
 import '../../../components/en_tetes.dart';
 import '../../../components/feuille_pin.dart';
 import '../../../components/saisie.dart';
@@ -97,6 +98,9 @@ class _EcranBlocageState extends ConsumerState<EcranBlocage> {
         (ref.watch(toutesEtapesProvider).valueOrNull ?? const <EtapeTravaux>[])
             .where((e) => e.id == widget.idEtape)
             .firstOrNull;
+    // Gravité et retard estimé : hors MPD, masqués en v1 (A7). Les valeurs
+    // par défaut restent transmises au dépôt local, sans être demandées.
+    final graviteRetard = ref.watch(fonctionsTerrainProvider).graviteRetard;
 
     return Scaffold(
       appBar: BarreEcran(titre: t.blocageTitre, sousTitre: t.saisieSousTitre),
@@ -144,46 +148,48 @@ class _EcranBlocageState extends ConsumerState<EcranBlocage> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          SectionEtape(
-            numero: 2,
-            titre: t.blocageGravite,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final gravite in GraviteBlocage.values)
-                  PuceChoix(
-                    libelle: libelleGravite(t, gravite),
-                    ton: gravite == GraviteBlocage.arretTotal
-                        ? Ton.danger
-                        : Ton.alerte,
-                    selectionnee: _gravite == gravite,
-                    onTap: () => setState(() => _gravite = gravite),
-                  ),
-              ],
+          if (graviteRetard) ...[
+            const SizedBox(height: 12),
+            SectionEtape(
+              numero: 2,
+              titre: t.blocageGravite,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final gravite in GraviteBlocage.values)
+                    PuceChoix(
+                      libelle: libelleGravite(t, gravite),
+                      ton: gravite == GraviteBlocage.arretTotal
+                          ? Ton.danger
+                          : Ton.alerte,
+                      selectionnee: _gravite == gravite,
+                      onTap: () => setState(() => _gravite = gravite),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          SectionEtape(
-            numero: 3,
-            titre: t.blocageRetard,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final retard in RetardEstime.values)
-                  PuceChoix(
-                    libelle: libelleRetard(t, retard),
-                    selectionnee: _retard == retard,
-                    onTap: () => setState(() => _retard = retard),
-                  ),
-              ],
+            const SizedBox(height: 12),
+            SectionEtape(
+              numero: 3,
+              titre: t.blocageRetard,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final retard in RetardEstime.values)
+                    PuceChoix(
+                      libelle: libelleRetard(t, retard),
+                      selectionnee: _retard == retard,
+                      onTap: () => setState(() => _retard = retard),
+                    ),
+                ],
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 12),
           SectionEtape(
-            numero: 4,
+            numero: graviteRetard ? 4 : 2,
             titre: t.observations,
             complement: Pastille(libelle: t.facultatif),
             child: TextField(
@@ -255,6 +261,8 @@ class _EcranControlesState extends ConsumerState<EcranControles> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final t = context.t;
+    // Points de contrôle de la gamme : hors MPD, masqués en v1 (A7).
+    final controlesVisibles = ref.watch(fonctionsTerrainProvider).controles;
     final operateur = ref.watch(operateurProvider);
     final toutes =
         ref.watch(toutesEtapesProvider).valueOrNull ?? const <EtapeTravaux>[];
@@ -344,29 +352,30 @@ class _EcranControlesState extends ConsumerState<EcranControles> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      for (final controle in etape.controles)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Row(
-                            children: [
-                              Icon(
-                                PhosphorIconsFill.checkCircle,
-                                size: 18,
-                                color: p.succes,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  controle,
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    color: p.texte,
+                      if (controlesVisibles)
+                        for (final controle in etape.controles)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  PhosphorIconsFill.checkCircle,
+                                  size: 18,
+                                  color: p.succes,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    controle,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      color: p.texte,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
                       const SizedBox(height: 6),
                       if (!peutValider)
                         const SizedBox.shrink()
@@ -644,12 +653,20 @@ class EcranJournalEtape extends ConsumerWidget {
     final t = context.t;
     final langue = Localizations.localeOf(context).toLanguageTag();
     final visibles = ref.watch(etapesProvider).map((e) => e.id).toSet();
+    // Pointage et pause : hors MPD, masqués en v1 (A7), jusque dans le journal.
+    final pointage = ref.watch(fonctionsTerrainProvider).pointage;
     final evenements =
         (ref.watch(evenementsProvider).valueOrNull ?? const <EvenementEtape>[])
             .where(
               (e) => idEtape == null
                   ? visibles.contains(e.idEtape)
                   : e.idEtape == idEtape,
+            )
+            .where(
+              (e) =>
+                  pointage ||
+                  (e.type != TypeEvenement.pointage &&
+                      e.type != TypeEvenement.pause),
             )
             .toList();
     final etape =
@@ -677,14 +694,16 @@ class EcranJournalEtape extends ConsumerWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(
-                  child: _Chiffre(
-                    icone: PhosphorIconsRegular.clock,
-                    valeur: formaterDuree(etape.dureePointee(DateTime.now())),
-                    libelle: t.dureePointee,
+                if (pointage) ...[
+                  Expanded(
+                    child: _Chiffre(
+                      icone: PhosphorIconsRegular.clock,
+                      valeur: formaterDuree(etape.dureePointee(DateTime.now())),
+                      libelle: t.dureePointee,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(
                   child: _Chiffre(
                     icone: PhosphorIconsRegular.listChecks,

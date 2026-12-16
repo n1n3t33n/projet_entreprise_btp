@@ -334,6 +334,7 @@
   "ouvrirFicheRoute": "Apri la scheda di lavoro",
   "maFicheDuJour": "La mia scheda di oggi",
   "pointageRapide": "Avanzamento rapido",
+  "etapeEnCoursRapide": "La mia fase in corso",
   "prochainesEtapes": "Prossime fasi",
   "aValiderPriorite": "Da validare per primo",
   "nombreActions": "{n, plural, =0{Aggiornato} =1{1 azione} other{{n} azioni}}",

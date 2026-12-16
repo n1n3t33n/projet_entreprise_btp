@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/fonctions_terrain.dart';
 import '../../../components/boutons.dart';
 import '../../../components/surfaces.dart';
 import '../../../core/navigation/onglet_role.dart';
@@ -184,6 +185,7 @@ class AccueilTechnicien extends ConsumerWidget {
         )
         .toList();
     final cible = enCours ?? prochaines.firstOrNull;
+    final pointage = ref.watch(fonctionsTerrainProvider).pointage;
 
     return TableauDeBord(
       profil: profil,
@@ -201,8 +203,12 @@ class AccueilTechnicien extends ConsumerWidget {
           children: [
             Expanded(
               child: TuileAction(
-                icone: PhosphorIconsRegular.timer,
-                libelle: t.pointageRapide,
+                // Sans pointage (masqué en v1, A7), la tuile ouvre
+                // simplement l'étape en cours.
+                icone: pointage
+                    ? PhosphorIconsRegular.timer
+                    : PhosphorIconsRegular.hammer,
+                libelle: pointage ? t.pointageRapide : t.etapeEnCoursRapide,
                 onTap: cible == null
                     ? null
                     : () =>

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/fonctions_terrain.dart';
 import '../../../core/providers.dart';
 import '../../../core/roles/role_terrain.dart';
 import '../data/depot_avancement.dart';
@@ -9,6 +10,7 @@ final depotAvancementProvider = Provider<DepotAvancement>(
   (ref) => DepotAvancement(
     ref.read(magasinDocumentsProvider),
     ref.read(depotFileEnvoiProvider),
+    fonctions: ref.read(fonctionsTerrainProvider),
   ),
 );
 
