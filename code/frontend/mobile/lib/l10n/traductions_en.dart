@@ -1153,6 +1153,9 @@ class TraductionsEn extends Traductions {
   String get pointageRapide => 'Quick progress update';
 
   @override
+  String get etapeEnCoursRapide => 'My current step';
+
+  @override
   String get prochainesEtapes => 'Next steps';
 
   @override

@@ -1163,6 +1163,9 @@ class TraductionsIt extends Traductions {
   String get pointageRapide => 'Avanzamento rapido';
 
   @override
+  String get etapeEnCoursRapide => 'La mia fase in corso';
+
+  @override
   String get prochainesEtapes => 'Prossime fasi';
 
   @override

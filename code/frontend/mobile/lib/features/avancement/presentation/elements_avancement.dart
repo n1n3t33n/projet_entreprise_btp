@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/surfaces.dart';
+import '../../../core/config/fonctions_terrain.dart';
 import '../../../l10n/traductions.dart';
 import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
@@ -156,7 +158,7 @@ class _ChronoState extends State<Chrono> {
 }
 
 /// Carte d'une étape dans une liste : numéro, titre, zone, statut, avancement.
-class CarteEtape extends StatelessWidget {
+class CarteEtape extends ConsumerWidget {
   const CarteEtape(this.etape, {this.onTap, this.pied, super.key});
 
   final EtapeTravaux etape;
@@ -166,9 +168,11 @@ class CarteEtape extends StatelessWidget {
   final Widget? pied;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     final t = context.t;
+    // Métré : hors MPD, masqué en v1 (A7) ; la pastille de statut suffit.
+    final metre = ref.watch(fonctionsTerrainProvider).metre;
     final ton = tonStatutEtape(etape.statut);
     final active = etape.statut == StatutEtape.enCours;
     final bloquee = etape.statut == StatutEtape.bloquee;
@@ -245,7 +249,7 @@ class CarteEtape extends StatelessWidget {
               ],
             ),
           ],
-          if (etape.statut != StatutEtape.aFaire) ...[
+          if (metre && etape.statut != StatutEtape.aFaire) ...[
             const SizedBox(height: 12),
             Row(
               children: [

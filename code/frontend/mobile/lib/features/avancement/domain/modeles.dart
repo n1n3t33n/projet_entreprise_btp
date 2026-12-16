@@ -171,8 +171,16 @@ class EtapeTravaux {
   bool get controlesComplets => controlesFaits.every((fait) => fait);
 
   /// Une étape ne peut être déclarée terminée que métré atteint et contrôles
-  /// de la gamme tous cochés.
-  bool get peutEtreTerminee => metreFait >= metreCible && controlesComplets;
+  /// de la gamme tous cochés, **pour les seules conditions exigées** : le
+  /// métré et les contrôles sont masqués en v1 (absents du MPD, décision A7,
+  /// voir `FonctionsTerrain`), et une condition invisible ne doit pas
+  /// bloquer l'opérateur.
+  bool peutEtreTermineeSi({
+    required bool exigerMetre,
+    required bool exigerControles,
+  }) =>
+      (!exigerMetre || metreFait >= metreCible) &&
+      (!exigerControles || controlesComplets);
 
   Duration dureePointee(DateTime maintenant) {
     final debut = debutPointage;

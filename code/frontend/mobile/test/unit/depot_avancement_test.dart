@@ -1,3 +1,4 @@
+import 'package:chantiersync_mobile/core/config/fonctions_terrain.dart';
 import 'package:chantiersync_mobile/core/stockage/magasin_documents.dart';
 import 'package:chantiersync_mobile/features/auth/domain/profil_utilisateur.dart';
 import 'package:chantiersync_mobile/features/avancement/data/depot_avancement.dart';
@@ -33,15 +34,52 @@ void main() {
   setUp(() {
     maintenant = DateTime(2026, 11, 14, 10);
     file = DepotFileEnvoiMemoire();
+    // Comportement complet (pointage, métré, contrôles) : celui que la v1.1
+    // retrouvera si ces notions sont modélisées côté serveur.
     depot = DepotAvancement(
       MagasinDocumentsMemoire(),
       file,
       horloge: () => maintenant,
+      fonctions: FonctionsTerrain.toutes,
     );
   });
 
   Future<EtapeTravaux> etape(String id) async =>
       (await depot.etapes()).firstWhere((e) => e.id == id);
+
+  group('fonctions hors MPD masquées (v1, A7)', () {
+    test('par défaut, toutes les fonctions hors modèle sont masquées', () {
+      const v1 = FonctionsTerrain.v1;
+      expect([
+        v1.pointage,
+        v1.metre,
+        v1.controles,
+        v1.graviteRetard,
+      ], everyElement(isFalse));
+    });
+
+    test('la liste de compilation réactive les fonctions nommées', () {
+      final f = FonctionsTerrain.depuisListe(' Pointage, metre ,,inconnue');
+      expect(f.pointage, isTrue);
+      expect(f.metre, isTrue);
+      expect(f.controles, isFalse);
+      expect(f.graviteRetard, isFalse);
+    });
+
+    test(
+      'une étape en cours se termine sans métré ni contrôles masqués',
+      () async {
+        final depotV1 = DepotAvancement(
+          MagasinDocumentsMemoire(),
+          file,
+          horloge: () => maintenant,
+        );
+        await depotV1.terminer('104', technicien);
+        final apres = (await depotV1.etapes()).firstWhere((e) => e.id == '104');
+        expect(apres.statut, StatutEtape.termineeDeclaree);
+      },
+    );
+  });
 
   group('cycle de vie des étapes', () {
     test(

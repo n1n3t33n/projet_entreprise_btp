@@ -334,6 +334,7 @@
   "ouvrirFicheRoute": "Open the work sheet",
   "maFicheDuJour": "My work sheet today",
   "pointageRapide": "Quick progress update",
+  "etapeEnCoursRapide": "My current step",
   "prochainesEtapes": "Next steps",
   "aValiderPriorite": "To approve first",
   "nombreActions": "{n, plural, =0{Up to date} =1{1 action} other{{n} actions}}",

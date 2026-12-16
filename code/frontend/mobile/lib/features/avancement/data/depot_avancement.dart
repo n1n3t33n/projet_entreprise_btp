@@ -1,3 +1,4 @@
+import '../../../core/config/fonctions_terrain.dart';
 import '../../../core/outils/identifiants.dart';
 import '../../../core/stockage/magasin_documents.dart';
 import '../../auth/domain/profil_utilisateur.dart';
@@ -16,12 +17,25 @@ class TransitionInterditeException implements Exception {
 /// transitions de statut (ET-1). Chaque action est journalisée et mise en
 /// file d'envoi.
 class DepotAvancement {
-  DepotAvancement(this._documents, this._file, {DateTime Function()? horloge})
-    : _horloge = horloge ?? DateTime.now;
+  DepotAvancement(
+    this._documents,
+    this._file, {
+    DateTime Function()? horloge,
+    this.fonctions = FonctionsTerrain.v1,
+  }) : _horloge = horloge ?? DateTime.now;
 
   final MagasinDocuments _documents;
   final DepotFileEnvoi _file;
   final DateTime Function() _horloge;
+
+  /// Fonctions hors modèle en vigueur : seules les conditions affichées
+  /// (métré, contrôles) sont exigées pour terminer une étape (A7).
+  final FonctionsTerrain fonctions;
+
+  bool _peutTerminer(EtapeTravaux etape) => etape.peutEtreTermineeSi(
+    exigerMetre: fonctions.metre,
+    exigerControles: fonctions.controles,
+  );
 
   static const String _type = 'avancement';
 
@@ -107,7 +121,7 @@ class DepotAvancement {
   /// Déclare l'étape terminée. Elle attend alors la validation d'un tiers.
   Future<void> terminer(String id, ProfilUtilisateur auteur) async {
     final etape = await _etape(id);
-    if (etape.statut != StatutEtape.enCours || !etape.peutEtreTerminee) {
+    if (etape.statut != StatutEtape.enCours || !_peutTerminer(etape)) {
       throw const TransitionInterditeException();
     }
     await _appliquer(

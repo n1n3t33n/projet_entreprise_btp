@@ -6,6 +6,7 @@ import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
 import '../../../components/saisie.dart';
 import '../../../components/surfaces.dart';
+import '../../../core/config/fonctions_terrain.dart';
 import '../../../core/navigation/transitions.dart';
 import '../../../core/providers.dart';
 import '../../../theme/animations.dart';
@@ -278,6 +279,13 @@ class _EcranEtapeState extends ConsumerState<EcranEtape> {
 
     final role = operateur.role;
     final auteur = operateur.profil;
+    // Fonctions hors MPD (pointage, métré, contrôles, gravité) : masquées en
+    // v1 (A7), réactivables sans toucher à cet écran.
+    final fonctions = ref.watch(fonctionsTerrainProvider);
+    final peutTerminer = etape.peutEtreTermineeSi(
+      exigerMetre: fonctions.metre,
+      exigerControles: fonctions.controles,
+    );
     final execute = role.peutExecuterEtapes;
     final enCours = etape.statut == StatutEtape.enCours;
     final metre = _metre ?? etape.metreFait;
@@ -315,16 +323,14 @@ class _EcranEtapeState extends ConsumerState<EcranEtape> {
         libelle: t.terminerEtape,
         icone: PhosphorIconsBold.flagCheckered,
         enChargement: _enCours,
-        onPressed: etape.peutEtreTerminee
+        onPressed: peutTerminer
             ? () => _agir(
                 (d) => d.terminer(etape.id, auteur),
                 message: t.etapeDeclaree,
               )
             : null,
       );
-      mention = etape.peutEtreTerminee
-          ? t.terminerMention
-          : t.terminerConditions;
+      mention = peutTerminer ? t.terminerMention : t.terminerConditions;
     } else if (execute && etape.statut == StatutEtape.bloquee) {
       action = BoutonPrincipal(
         libelle: t.leverBlocage,
@@ -420,7 +426,8 @@ class _EcranEtapeState extends ConsumerState<EcranEtape> {
                     child: Text(
                       [
                         libelleNature(t, etape.blocage!.nature),
-                        libelleGravite(t, etape.blocage!.gravite),
+                        if (fonctions.graviteRetard)
+                          libelleGravite(t, etape.blocage!.gravite),
                         if (etape.blocage!.designationArticle != null)
                           etape.blocage!.designationArticle!,
                         if (etape.blocage!.observations != null)
@@ -437,7 +444,7 @@ class _EcranEtapeState extends ConsumerState<EcranEtape> {
               ),
             ),
           ],
-          if (etape.statut != StatutEtape.aFaire) ...[
+          if (fonctions.pointage && etape.statut != StatutEtape.aFaire) ...[
             const SizedBox(height: 12),
             Apparition(
               rang: 1,
@@ -495,111 +502,117 @@ class _EcranEtapeState extends ConsumerState<EcranEtape> {
               ),
             ),
           ],
-          const SizedBox(height: 12),
-          Apparition(
-            rang: 2,
-            child: Carte(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TitreSection(
-                    t.avancementMetre,
-                    icone: PhosphorIconsRegular.ruler,
-                    complement: Pastille(
-                      libelle: t.cible(
-                        '${etape.metreCible} ${etape.uniteMetre}',
-                      ),
-                      ton: Ton.info,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  BarreProgression(
-                    valeur: etape.metreCible <= 0
-                        ? 0
-                        : metre / etape.metreCible,
-                    ton: tonStatutEtape(etape.statut),
-                  ),
-                  const SizedBox(height: 12),
-                  if (execute && enCours)
-                    SelecteurQuantite(
-                      valeur: metre,
-                      onChange: (v) => setState(() => _metre = v),
-                      unite: etape.uniteMetre,
-                      max: etape.metreCible,
-                      mention: t.surCible('${etape.metreCible}'),
-                      raccourcis: const [1, 2],
-                      libelleMax: t.solde,
-                    )
-                  else
-                    Text(
-                      '${etape.metreFait} / ${etape.metreCible} ${etape.uniteMetre}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                        color: p.texte,
+          if (fonctions.metre) ...[
+            const SizedBox(height: 12),
+            Apparition(
+              rang: 2,
+              child: Carte(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TitreSection(
+                      t.avancementMetre,
+                      icone: PhosphorIconsRegular.ruler,
+                      complement: Pastille(
+                        libelle: t.cible(
+                          '${etape.metreCible} ${etape.uniteMetre}',
+                        ),
+                        ton: Ton.info,
                       ),
                     ),
-                ],
+                    const SizedBox(height: 12),
+                    BarreProgression(
+                      valeur: etape.metreCible <= 0
+                          ? 0
+                          : metre / etape.metreCible,
+                      ton: tonStatutEtape(etape.statut),
+                    ),
+                    const SizedBox(height: 12),
+                    if (execute && enCours)
+                      SelecteurQuantite(
+                        valeur: metre,
+                        onChange: (v) => setState(() => _metre = v),
+                        unite: etape.uniteMetre,
+                        max: etape.metreCible,
+                        mention: t.surCible('${etape.metreCible}'),
+                        raccourcis: const [1, 2],
+                        libelleMax: t.solde,
+                      )
+                    else
+                      Text(
+                        '${etape.metreFait} / ${etape.metreCible} ${etape.uniteMetre}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                          color: p.texte,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Apparition(
-            rang: 3,
-            child: Carte(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TitreSection(
-                    t.gammeSecurite,
-                    icone: PhosphorIconsRegular.shieldCheck,
-                  ),
-                  const SizedBox(height: 10),
-                  for (final (i, controle) in etape.controles.indexed) ...[
-                    Semantics(
-                      checked: controles[i],
-                      child: Appui(
-                        onTap: execute && enCours
-                            ? () => setState(
-                                () => _controles = [
-                                  for (final (j, v) in controles.indexed)
-                                    j == i ? !v : v,
-                                ],
-                              )
-                            : null,
-                        echelle: 0.985,
-                        child: Bloc(
-                          couleur: controles[i] ? p.succesFond : null,
-                          padding: const EdgeInsets.all(12),
-                          child: Row(
-                            children: [
-                              Icon(
-                                controles[i]
-                                    ? PhosphorIconsFill.checkCircle
-                                    : PhosphorIconsRegular.circle,
-                                color: controles[i] ? p.succes : p.texteAttenue,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  controle,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: p.texte,
+          ],
+          if (fonctions.controles && etape.controles.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Apparition(
+              rang: 3,
+              child: Carte(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TitreSection(
+                      t.gammeSecurite,
+                      icone: PhosphorIconsRegular.shieldCheck,
+                    ),
+                    const SizedBox(height: 10),
+                    for (final (i, controle) in etape.controles.indexed) ...[
+                      Semantics(
+                        checked: controles[i],
+                        child: Appui(
+                          onTap: execute && enCours
+                              ? () => setState(
+                                  () => _controles = [
+                                    for (final (j, v) in controles.indexed)
+                                      j == i ? !v : v,
+                                  ],
+                                )
+                              : null,
+                          echelle: 0.985,
+                          child: Bloc(
+                            couleur: controles[i] ? p.succesFond : null,
+                            padding: const EdgeInsets.all(12),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  controles[i]
+                                      ? PhosphorIconsFill.checkCircle
+                                      : PhosphorIconsRegular.circle,
+                                  color: controles[i]
+                                      ? p.succes
+                                      : p.texteAttenue,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    controle,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: p.texte,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
+                      const SizedBox(height: 8),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
+          ],
           if (execute &&
               (etape.statut == StatutEtape.enCours ||
                   etape.statut == StatutEtape.aFaire)) ...[

@@ -627,6 +627,7 @@
   "ouvrirFicheRoute": "Ouvrir la fiche de route",
   "maFicheDuJour": "Ma fiche de route du jour",
   "pointageRapide": "Pointage rapide",
+  "etapeEnCoursRapide": "Mon étape en cours",
   "prochainesEtapes": "Prochaines étapes",
   "aValiderPriorite": "À valider en priorité",
   "nombreActions": "{n, plural, =0{À jour} =1{1 action} other{{n} actions}}",
