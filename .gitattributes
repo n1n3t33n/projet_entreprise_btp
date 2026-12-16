@@ -21,6 +21,12 @@
 *.xml   text eol=lf
 *.drawio text eol=lf
 
+# Fichiers exécutés dans les conteneurs Linux : toujours LF, même extraits
+# sous Windows (sinon « /bin/sh^M » à l'exécution).
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+*.template  text eol=lf
+
 # Fichiers binaires : aucune conversion
 *.png   binary
 *.jpg   binary

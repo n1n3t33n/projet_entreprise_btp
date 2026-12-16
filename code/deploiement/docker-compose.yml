@@ -1,0 +1,96 @@
+# Installation complète de ChantierSync en conteneurs : base PostgreSQL 16,
+# publication (migrations + partitions), API Django (Gunicorn), planificateur
+# des traitements, poste de pilotage web derrière Nginx.
+#
+#   cp .env.example .env      # puis renseigner les secrets
+#   docker compose up -d --build
+#   → http://localhost:8080   (PORT_HTTP)
+#
+# Détail, sauvegardes et limites : README.md de ce dossier.
+
+name: chantiersync
+
+# Réglages communs aux trois usages de l'image du serveur.
+x-serveur: &serveur
+  build: ../backend
+  image: chantiersync/serveur:local
+  env_file: .env
+  environment:
+    DB_HOTE: base
+    DB_PORT: "5432"
+  volumes:
+    - sauvegardes:/sauvegardes
+
+services:
+  base:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_UTILISATEUR:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_MOT_DE_PASSE:?renseigner POSTGRES_MOT_DE_PASSE dans .env}
+      # Lus par initdb/01-roles.sh au premier démarrage seulement.
+      DB_NOM: ${DB_NOM:?renseigner DB_NOM dans .env}
+      DB_MOT_DE_PASSE: ${DB_MOT_DE_PASSE:?renseigner DB_MOT_DE_PASSE dans .env}
+      DB_MIGRATION_MOT_DE_PASSE: ${DB_MIGRATION_MOT_DE_PASSE:?renseigner DB_MIGRATION_MOT_DE_PASSE dans .env}
+    volumes:
+      - donnees:/var/lib/postgresql/data
+      - ../backend/sql:/sql:ro
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Étapes de publication, rejouées à chaque démarrage puis terminées.
+  publication:
+    <<: *serveur
+    command: publier
+    depends_on:
+      base:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *serveur
+    command: serveur
+    depends_on:
+      publication:
+        condition: service_completed_successfully
+    # Aptitude : base joignable ET migrations appliquées (socle/sante.py).
+    # « localhost » doit figurer dans DJANGO_HOTES_AUTORISES.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/sante/aptitude', timeout=4)"
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    restart: unless-stopped
+
+  planificateur:
+    <<: *serveur
+    command: planificateur
+    depends_on:
+      publication:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build: ../frontend/web
+    image: chantiersync/web:local
+    environment:
+      API_AMONT: http://api:8000
+    ports:
+      - "${PORT_HTTP:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  donnees:
+  sauvegardes:

@@ -38,6 +38,10 @@ STORAGES = {
 # HTTPS imposé ; la plateforme termine TLS devant l'application.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = env.booleen("DJANGO_REDIRECTION_HTTPS", True)
+# Routes de santé exemptées de la redirection : la plateforme ou le
+# docker-compose les interroge en HTTP depuis l'intérieur, derrière le
+# mandataire TLS. Elles ne rendent que OK / KO (socle/sante.py).
+SECURE_REDIRECT_EXEMPT = [r"^api/sante/"]
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = env.entier("DJANGO_HSTS_SECONDES", 31536000)
