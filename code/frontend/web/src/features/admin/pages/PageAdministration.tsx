@@ -7,6 +7,7 @@
   - Matrice des droits — quel rôle accède à quel écran (CL-1
     `Role.accorder/retirer(permission)`) ;
   - Appareils — supervision et révocation (EF-ADM-03, EF-AUT-06) ;
+  - Réglages — valeurs communes à toute l'application ;
   - Journal d'audit — actions d'administration, lecture seule (EF-AUT-08) ;
   - Import CSV — données initiales des référentiels (EF-ADM-02).
 
@@ -26,6 +27,7 @@ import { MatriceDroits } from '@/features/admin/pages/MatriceDroits'
 import { SupervisionAppareils } from '@/features/admin/pages/SupervisionAppareils'
 import { JournalAudit } from '@/features/admin/pages/JournalAudit'
 import { ImportReferentiels } from '@/features/admin/pages/ImportReferentiels'
+import { ReglagesApplication } from '@/features/admin/pages/ReglagesApplication'
 import { tr } from '@/i18n/tr'
 import { useSousSection } from '@/lib/hooks/useSousSection'
 
@@ -39,7 +41,9 @@ export function PageAdministration() {
     <div className="flex min-w-0 flex-col gap-6">
       <EnTetePage
         titre={tr('Administration')}
-        description={tr("Comptes, droits, appareils, journal d'audit et import des référentiels")}
+        description={tr(
+          "Comptes, droits, appareils, réglages, journal d'audit et import des référentiels",
+        )}
         niveauTitre={2}
       />
 
@@ -62,6 +66,8 @@ export function PageAdministration() {
         {onglet === 'appareils' && (
           <SupervisionAppareils peutModifier={capacites.peutRevoquerAppareil} />
         )}
+
+        {onglet === 'reglages' && <ReglagesApplication peutModifier={capacites.peutRegler} />}
 
         {onglet === 'audit' && <JournalAudit />}
 

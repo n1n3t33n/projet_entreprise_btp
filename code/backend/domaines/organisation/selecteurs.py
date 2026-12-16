@@ -10,6 +10,7 @@ from domaines.organisation.models import (
     Chantier,
     Logement,
     Magasin,
+    ParametreApplication,
     ParametreChantier,
     TypeLogement,
     Zone,
@@ -72,6 +73,18 @@ def types_logement() -> QuerySet[TypeLogement]:
 def parametres(id_chantier: str | None = None) -> QuerySet[ParametreChantier]:
     resultat = ParametreChantier.objects.select_related("chantier").order_by("cle")
     return resultat.filter(chantier_id=id_chantier) if id_chantier else resultat
+
+
+def reglages_application() -> QuerySet[ParametreApplication]:
+    """Réglages communs à toute l'application, dans un ordre stable."""
+    return ParametreApplication.objects.order_by("famille", "cle")
+
+
+def valeurs_reglages_saisies() -> dict[str, str]:
+    """Réglages changés par l'administrateur : source inscrite au socle
+    (``socle/reglages_application.py``)."""
+    saisis = ParametreApplication.objects.exclude(valeur=None)
+    return {cle: valeur for cle, valeur in saisis.values_list("cle", "valeur") if valeur}
 
 
 def valeur_parametre(id_chantier: str, cle: str) -> ParametreChantier | None:

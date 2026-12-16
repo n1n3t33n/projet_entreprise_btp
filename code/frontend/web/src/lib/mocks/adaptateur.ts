@@ -29,6 +29,7 @@ import { routerGammes } from '@/lib/mocks/adaptateur-gammes'
 import { routerParametrage } from '@/lib/mocks/adaptateur-parametrage'
 import { routerAppareils } from '@/lib/mocks/adaptateur-appareils'
 import { routerAudit } from '@/lib/mocks/adaptateur-audit'
+import { routerReglages } from '@/lib/mocks/adaptateur-reglages'
 import { routerImport } from '@/lib/mocks/adaptateur-import'
 import { routerEquipes } from '@/lib/mocks/adaptateur-equipes'
 import { routerAcquereur } from '@/lib/mocks/adaptateur-acquereur'
@@ -161,8 +162,8 @@ function router(config: InternalAxiosRequestConfig): AxiosResponse<unknown> | un
 export const adaptateurMock: AxiosAdapter = async (config) => {
   await attendre(LATENCE_MS)
   // On essaie successivement les routes du stock, de l'avancement, du
-  // pilotage, des référentiels, des gammes, du paramétrage, des appareils, du
-  // journal d'audit, de l'import CSV, des équipes, de l'espace acquéreur, des
+  // pilotage, des référentiels, des gammes, du paramétrage, des réglages, des
+  // appareils, du journal d'audit, de l'import CSV, des équipes, de l'espace acquéreur, des
   // droits puis de l'authentification : chaque module apporte sa table de
   // routes, le client reste unique.
   const resultat =
@@ -172,6 +173,7 @@ export const adaptateurMock: AxiosAdapter = async (config) => {
     routerReferentiels(config) ??
     routerGammes(config) ??
     routerParametrage(config) ??
+    routerReglages(config) ??
     routerAppareils(config) ??
     routerAudit(config) ??
     routerImport(config) ??

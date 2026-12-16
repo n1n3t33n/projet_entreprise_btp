@@ -46,6 +46,19 @@ TYPES_VALEUR: tuple[str, ...] = (
     TYPE_VALEUR_TEXTE,
 )
 
+# parametre_application.famille — ck_parametre_application_famille : les quatre
+# familles de réglages communs à toute l'application (2026-12-16).
+FAMILLE_RAFRAICHISSEMENT = "RAFRAICHISSEMENT"
+FAMILLE_ALERTES = "ALERTES"
+FAMILLE_SESSIONS = "SESSIONS"
+FAMILLE_CONSERVATION = "CONSERVATION"
+FAMILLES_REGLAGE: tuple[str, ...] = (
+    FAMILLE_RAFRAICHISSEMENT,
+    FAMILLE_ALERTES,
+    FAMILLE_SESSIONS,
+    FAMILLE_CONSERVATION,
+)
+
 # Clé du paramètre de chantier qui fixe le délai de relance des mouvements
 # sans décision (ET-2, EF-REF-07). Décision Q-F (2026-11-18) : ce paramètre
 # l'emporte ; regle_validation.delai_heures ne sert qu'à défaut ; sans aucune

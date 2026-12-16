@@ -9,6 +9,7 @@
 
 import { useMemo, useState } from 'react'
 import { PencilSimple, Plus, UserCircle, UsersThree } from '@phosphor-icons/react'
+import { useReglages } from '@/app/reglages-context'
 import {
   Button,
   Card,
@@ -32,6 +33,7 @@ export type ComptesUtilisateursProps = {
 }
 
 export function ComptesUtilisateurs({ peutModifier }: ComptesUtilisateursProps) {
+  const { lignesParPage } = useReglages()
   const comptesEtat = useRequete(listerComptes, [])
   const perimetresEtat = useRequete(listerPerimetres, [])
   const { session } = useSession()
@@ -187,7 +189,7 @@ export function ComptesUtilisateurs({ peutModifier }: ComptesUtilisateursProps) 
           cleLigne={(compte) => compte.id}
           chargement={comptesEtat.statut === 'chargement' || comptesEtat.statut === 'attente'}
           triInitial={{ cle: 'identifiant', sens: 'asc' }}
-          parPage={12}
+          parPage={lignesParPage}
           messageVide={tr('Aucun compte enregistré.')}
         />
 

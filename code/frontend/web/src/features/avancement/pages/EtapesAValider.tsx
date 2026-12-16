@@ -4,6 +4,7 @@
   ouvre le détail de l'étape, où la validation ou le rejet a lieu.
 */
 
+import { useReglages } from '@/app/reglages-context'
 import { Button, Card, type ColonneTable, StatusPill, Table } from '@/components/ui'
 import { formatDate } from '@/lib/format'
 import type { LigneEtape } from '@/features/avancement/types'
@@ -16,6 +17,7 @@ export type EtapesAValiderProps = {
 }
 
 export function EtapesAValider({ etapes, chargement, onExaminer }: EtapesAValiderProps) {
+  const { lignesParPage } = useReglages()
   const colonnes: ColonneTable<LigneEtape>[] = [
     {
       cle: 'logement',
@@ -86,7 +88,7 @@ export function EtapesAValider({ etapes, chargement, onExaminer }: EtapesAValide
         cleLigne={(etape) => etape.idEtape}
         chargement={chargement}
         triInitial={{ cle: 'declaree', sens: 'asc' }}
-        parPage={10}
+        parPage={lignesParPage}
         messageVide={tr('Aucune étape en attente de validation.')}
       />
     </Card>

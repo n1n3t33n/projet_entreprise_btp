@@ -307,6 +307,13 @@ confort**, et elles devraient remonter dans CL-0 en v0.2.
 **52 tables**, **301 colonnes**, **165 contraintes**, **62 index**, **15 types énumérés**.
 Nommage en `snake_case`.
 
+**Ajout v0.2 (2026-12-16) — `parametre_application`** (MPD-2, non comptée ci-dessus). Réglages
+communs à toute l'application, sur le modèle de `parametre_chantier` (EF-REF-07) mais sans
+chantier : neuf colonnes, quatre contraintes, aucune clé étrangère. `valeur` est `NULL` tant que
+l'administrateur n'a rien changé : la valeur par défaut du serveur s'applique alors. Les clés
+sont posées par migration ; l'administrateur ne modifie que leur valeur, entre `valeur_min` et
+`valeur_max`.
+
 **Types.** `uuid` pour les identifiants techniques ; `varchar(32)` pour les codes
 référentiels et les valeurs énumérées ; `varchar(120)` pour les libellés ; `text` pour les
 champs libres ; `numeric(14,3)` pour les quantités, afin d'éviter toute dérive de virgule
@@ -432,6 +439,8 @@ disponible si la lisibilité de la vue générale ne suffit pas.
 7. Supprimer `UC-3_pilotage_et_referentiels.drawio` et son SVG (§ 4).
 8. Renommer `CL-3b_game_et_avancement.drawio` en `CL-3b_gamme_et_avancement.drawio`.
 9. Réaligner les noms des SVG sur ceux des `.drawio`.
+10. Reporter `parametre_application` (§ 6.5) dans CL-2, MCD-2, MLD-2 et les cartes des
+    domaines ; seul le MPD-2 la porte aujourd'hui.
 
 ### 9.3 Dépendance contre-intuitive, conservée
 

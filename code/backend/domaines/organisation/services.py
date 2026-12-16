@@ -9,13 +9,18 @@ paramètre par chantier, valeur conforme à son type.
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from django.db import transaction
+
+from domaines.identite.constantes import AUDIT_MODIFICATION_REGLAGE, OBJET_REGLAGE
+from domaines.identite.services import audit
 from domaines.organisation import selecteurs
 from domaines.organisation.constantes import (
     TYPE_VALEUR_BOOLEEN,
     TYPE_VALEUR_DECIMAL,
     TYPE_VALEUR_ENTIER,
 )
-from domaines.organisation.models import Chantier, ParametreChantier
+from domaines.organisation.models import Chantier, ParametreApplication, ParametreChantier
+from socle import reglages_application
 from socle.api_outils import donnee_invalide, enregistrer
 
 
@@ -66,3 +71,41 @@ def enregistrer_parametre(
     if doublon.exists():
         raise donnee_invalide("cle", "Ce paramètre existe déjà pour ce chantier.")
     return enregistrer(parametre, {**donnees, "chantier": chantier})
+
+
+def _valeur_normalisee(reglage: ParametreApplication, valeur: str) -> str:
+    """Valeur vérifiée (type puis bornes) et écrite sous une seule forme :
+    « 08 » devient « 8 », « TRUE » devient « true »."""
+    valeur = valeur.strip()
+    _verifier_valeur(reglage.type_valeur, valeur)
+    if reglage.type_valeur == TYPE_VALEUR_BOOLEEN:
+        return valeur.lower()
+    if reglage.type_valeur not in {TYPE_VALEUR_ENTIER, TYPE_VALEUR_DECIMAL}:
+        return valeur
+    entier = reglage.type_valeur == TYPE_VALEUR_ENTIER
+    nombre = Decimal(int(valeur)) if entier else Decimal(valeur.replace(",", "."))
+    if not nombre.is_finite():
+        raise donnee_invalide("valeur", "La valeur ne correspond pas au type choisi.")
+    if reglage.valeur_min is not None and nombre < reglage.valeur_min:
+        raise donnee_invalide(
+            "valeur", f"La valeur minimale est {reglage.valeur_min.normalize():f}."
+        )
+    if reglage.valeur_max is not None and nombre > reglage.valeur_max:
+        raise donnee_invalide(
+            "valeur", f"La valeur maximale est {reglage.valeur_max.normalize():f}."
+        )
+    return f"{nombre:f}"
+
+
+@transaction.atomic
+def regler_application(
+    auteur: Any, reglage: ParametreApplication, valeur: str | None, adresse_ip: str | None
+) -> ParametreApplication:
+    """Change un réglage de l'application, ou revient à la valeur du serveur
+    (``valeur`` vide). L'action est inscrite au journal d'audit (RG-D9) dans
+    la même transaction."""
+    reglage.valeur = None if valeur is None else _valeur_normalisee(reglage, valeur)
+    reglage.save(update_fields=["valeur"])
+    audit.consigner(auteur, AUDIT_MODIFICATION_REGLAGE, OBJET_REGLAGE, adresse_ip, reglage.cle)
+    reglages_application.oublier()
+    return reglage

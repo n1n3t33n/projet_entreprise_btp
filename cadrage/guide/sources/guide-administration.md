@@ -148,6 +148,11 @@ fichier n'est lu.
 Une modification du `.env` n'est prise en compte qu'au **redémarrage** du
 serveur.
 
+Quatre de ces valeurs se changent aussi à l'écran, sans redémarrage :
+`JETON_DUREE_WEB_HEURES`, `JETON_DUREE_MOBILE_JOURS`,
+`LIMITE_CONNEXION_IDENTIFIANT` et `CONSERVATION_NOTIFICATIONS_LUES_JOURS`.
+La valeur saisie à l'écran (§ 6.6) l'emporte sur celle du `.env`.
+
 ## 6. Comptes, rôles et droits
 
 ### 6.1 Comptes de démonstration du serveur
@@ -199,13 +204,14 @@ journaux.
 
 ### 6.4 Verrouillage et tentatives de connexion
 
-Après 10 tentatives par minute sur un même identifiant, ou 20 par minute
+Après 10 tentatives par minute sur un même identifiant (nombre réglable,
+§ 6.6), ou 20 par minute
 depuis une même adresse, le serveur répond **429** (« trop de
 tentatives ») : il suffit d'attendre une minute. Ces compteurs sont
 partagés entre les copies du serveur (cache en base).
 
 La **déconnexion** web est tracée mais n'invalide pas le jeton, qui reste
-valable jusqu'à la fin de ses 8 heures (arbitrage Q2).
+valable jusqu'à la fin de sa durée, 8 heures par défaut (arbitrage Q2).
 
 ### 6.5 Téléphones
 
@@ -213,6 +219,38 @@ valable jusqu'à la fin de ses 8 heures (arbitrage Q2).
 connexion. **Révoquer** un téléphone perdu le bloque aussitôt (API :
 `/api/appareils/{id}/revocation`). Chaque saisie faite depuis un téléphone
 garde la trace de l'appareil et de la version de l'application.
+
+### 6.6 Réglages de l'application
+
+**Administration › Réglages** rassemble les valeurs communes à tout le
+monde. Seul le rôle ADMINISTRATEUR peut les modifier ; chaque changement est
+inscrit au journal d'audit. Sous chaque champ, l'écran rappelle les bornes
+permises et la valeur par défaut. **Rétablir** revient à la valeur du serveur.
+
+| Réglage | Par défaut | Bornes | Effet aujourd'hui |
+| --- | --- | --- | --- |
+| Durée d'affichage des messages brefs | 5 s | 2 à 20 | immédiat sur le web |
+| Lignes par page dans les listes | 12 | 5 à 100 | immédiat sur le web |
+| Durée d'une session web | 8 h | 1 à 24 | immédiat, sessions ouvertes comprises |
+| Durée d'utilisation du mobile sans connexion | 14 j | 2 à 30 | côté serveur ; le téléphone garde 14 jours jusqu'à son branchement |
+| Tentatives de connexion par compte | 10 par minute | 3 à 30 | immédiat |
+| Conservation des notifications lues | 90 j | 7 à 365 | à la prochaine purge de nuit |
+| Actualisation des notifications | 60 s | 15 à 900 | pas encore en service |
+| Synchronisation automatique du mobile | 15 min | 5 à 240 | pas encore en service |
+| Rappel d'une alerte à surveiller | 24 h | 1 à 168 | pas encore en service |
+| Rappel d'une alerte urgente | 6 h | 1 à 72 | pas encore en service |
+| Rappel d'une alerte immédiate | 2 h | 1 à 24 | pas encore en service |
+| Prévenir la direction sans réponse | non | oui / non | pas encore en service |
+| Rappels avant de prévenir la direction | 3 | 1 à 10 | pas encore en service |
+
+Les réglages « pas encore en service » s'enregistrent déjà, mais ne changent
+rien tant que la fonction correspondante n'est pas branchée ; l'écran le
+signale par une étiquette.
+
+**Attention** : raccourcir la durée d'une session déconnecte les personnes
+dont la session est déjà plus ancienne que la nouvelle durée.
+
+Les paramètres propres à **un chantier** restent dans **Paramétrage**.
 
 ## 7. Administration Django et documentation de l'API
 

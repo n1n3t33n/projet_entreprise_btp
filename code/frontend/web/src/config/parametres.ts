@@ -11,10 +11,10 @@ import type { UrgenceAlerte } from '@/lib/seuils'
   qu'un composant reste réutilisable dans un contexte où le paramètre serait
   différent.
 
-  Ces valeurs s'appliquent tant que l'API ne sert pas la configuration de
-  l'entreprise. Elles ont vocation à être remplacées par la réponse de
-  l'endpoint de paramétrage, puis à devenir modifiables depuis l'écran
-  d'administration.
+  Les réglages communs que l'administrateur peut changer — intervalles de rappel,
+  escalade, durée des messages brefs — viennent désormais du serveur
+  (`config/reglages.ts`, écran Administration → Réglages). Restent ici ceux que
+  l'API ne sert pas encore.
 */
 
 export type ParametresStock = {
@@ -32,9 +32,6 @@ export type ParametresStock = {
 /** Valeur indexée par degré d'urgence, hors niveau qui ne déclenche rien. */
 type ParUrgence<T> = Record<Exclude<UrgenceAlerte, 'aucune'>, T>
 
-/** Heures écoulées entre deux rappels, selon l'urgence du niveau atteint. */
-export type IntervallesRappel = ParUrgence<number>
-
 /**
  * Rôles prévenus à chaque degré d'urgence.
  *
@@ -45,39 +42,9 @@ export type IntervallesRappel = ParUrgence<number>
  */
 export type DestinatairesAlertes = ParUrgence<Role[]>
 
-/**
- * Remontée d'une alerte restée sans suite.
- *
- * Un rappel que personne ne traite finit par être ignoré. Passé un certain
- * nombre de relances sans effet, la question n'est plus d'informer mais de
- * faire décider : l'alerte part alors aussi vers les rôles indiqués ici, qui
- * s'ajoutent aux destinataires habituels sans les remplacer.
- *
- * Fonction optionnelle, désactivée par défaut, activée depuis l'écran
- * d'administration.
- */
-export type ParametresEscalade = {
-  /** Interrupteur exposé à l'administrateur. */
-  activee: boolean
-  /**
-   * Nombre de rappels restés sans suite avant la remontée.
-   *
-   * Un rappel est tenu pour sans suite tant que le niveau d'alerte n'a pas été
-   * quitté et qu'aucune demande de réapprovisionnement n'a été créée sur
-   * l'article.
-   */
-  rappelsAvantDeclenchement: number
-  /** Rôles ajoutés aux destinataires lorsque la remontée se déclenche. */
-  roles: Role[]
-}
-
 export type ParametresAlertes = {
-  /** Fréquence des rappels tant que le niveau reste atteint. */
-  intervalleRappelHeures: IntervallesRappel
   /** Rôles prévenus, par degré d'urgence. */
   destinatairesParUrgence: DestinatairesAlertes
-  /** Remontée aux responsables quand les rappels restent sans suite. */
-  escalade: ParametresEscalade
   /**
    * Suspend les rappels d'un article dès qu'une demande de réapprovisionnement
    * est en cours pour cet article.
@@ -92,15 +59,9 @@ export type ParametresAlertes = {
   }
 }
 
-export type ParametresNotifications = {
-  /** Durée d'affichage par défaut d'une notification brève, en millisecondes. */
-  dureeToastMs: number
-}
-
 export type ParametresApplication = {
   stock: ParametresStock
   alertes: ParametresAlertes
-  notifications: ParametresNotifications
 }
 
 export const PARAMETRES_PAR_DEFAUT: ParametresApplication = {
@@ -108,30 +69,16 @@ export const PARAMETRES_PAR_DEFAUT: ParametresApplication = {
     facteurSeuilConfortParDefaut: 2,
   },
   alertes: {
-    intervalleRappelHeures: {
-      surveillance: 24,
-      urgente: 6,
-      immediate: 2,
-    },
     destinatairesParUrgence: {
       surveillance: ['responsable_technique'],
       urgente: ['responsable_technique', 'administrateur'],
       immediate: ['responsable_technique', 'administrateur', 'direction'],
-    },
-    escalade: {
-      // Option proposée à l'administrateur, inactive tant qu'il ne l'active pas.
-      activee: false,
-      rappelsAvantDeclenchement: 3,
-      roles: ['direction'],
     },
     suspendreSiReapprovisionnementEnCours: true,
     canaux: {
       inApp: true,
       email: false,
     },
-  },
-  notifications: {
-    dureeToastMs: 5000,
   },
 }
 
@@ -151,30 +98,4 @@ export function resoudreSeuilConfort(
     return seuilConfortArticle
   }
   return seuilMini * parametres.facteurSeuilConfortParDefaut
-}
-
-/**
- * Rôles à prévenir pour une alerte, escalade comprise.
- *
- * `nombreRappelsEnvoyes` compte les rappels déjà partis sans qu'aucune suite
- * n'ait été donnée. Tant que l'escalade est désactivée, la fonction renvoie
- * simplement les destinataires du degré d'urgence.
- */
-export function destinatairesAlerte(
-  urgence: Exclude<UrgenceAlerte, 'aucune'>,
-  nombreRappelsEnvoyes: number,
-  parametres: ParametresAlertes = PARAMETRES_PAR_DEFAUT.alertes,
-): Role[] {
-  const destinataires = parametres.destinatairesParUrgence[urgence]
-  const { escalade } = parametres
-
-  const remonteeDeclenchee =
-    escalade.activee && nombreRappelsEnvoyes >= escalade.rappelsAvantDeclenchement
-
-  if (!remonteeDeclenchee) {
-    return destinataires
-  }
-
-  const ajouts = escalade.roles.filter((role) => !destinataires.includes(role))
-  return [...destinataires, ...ajouts]
 }

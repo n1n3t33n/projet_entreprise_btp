@@ -9,6 +9,7 @@
 
 import { useMemo } from 'react'
 import { ArrowLineDown, ArrowLineUp, Package, Warning, WarningOctagon } from '@phosphor-icons/react'
+import { useReglages } from '@/app/reglages-context'
 import {
   Button,
   type ColonneTable,
@@ -73,6 +74,7 @@ export function ListeArticlesStock({
   onNouvelleSortie,
   onVoirFiche,
 }: ListeArticlesStockProps) {
+  const { lignesParPage } = useReglages()
   const famillesDisponibles = useMemo(() => {
     const parCode = new Map<string, string>()
     for (const ligne of lignes) {
@@ -304,7 +306,7 @@ export function ListeArticlesStock({
         cleLigne={(ligne) => ligne.idArticle}
         chargement={chargement}
         triInitial={{ cle: 'niveau', sens: 'asc' }}
-        parPage={12}
+        parPage={lignesParPage}
         hauteurMax="40rem"
         messageVide={tr('Aucun article ne correspond aux filtres.')}
       />

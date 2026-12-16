@@ -8,8 +8,10 @@ Mécanisme retenu (rapport B0 § 6.3) :
     le mobile, que l'appareil est actif : une révocation ou une désactivation
     coupe donc l'accès immédiatement (RG-D5, SQ-5 étape 12), sans liste noire ;
   * durée : 14 jours pour le mobile (verrou ET-4), 8 h pour le web, sans
-    appareil ; le mobile reçoit un jeton neuf (en-tête X-Jeton-Renouvele)
-    quand le sien a plus de JETON_RENOUVELLEMENT_HEURES heures.
+    appareil ; l'administrateur peut changer ces durées
+    (``parametre_application``). Le mobile reçoit un jeton neuf (en-tête
+    X-Jeton-Renouvele) quand le sien a plus de JETON_RENOUVELLEMENT_HEURES
+    heures.
 
 Limite acceptée (arbitrage Q2) : la déconnexion web n'invalide pas le jeton
 côté serveur avant ses 8 h ; le navigateur l'oublie, mais une copie volée
@@ -32,7 +34,9 @@ from rest_framework.authentication import BaseAuthentication
 from rest_framework.request import Request
 
 from domaines.identite.constantes import STATUT_APPAREIL_REVOQUE
+from socle import reglages_application
 from socle.journalisation import contexte
+from socle.reglages_application import SESSION_WEB_H, VERROU_MOBILE_J
 
 SEL = "chantiersync.identite.jeton"
 TYPE_MOBILE = "MOBILE"
@@ -66,8 +70,8 @@ def emettre_jeton(utilisateur: Any, appareil: Any = None) -> str:
 
 def duree_validite(type_jeton: str) -> timedelta:
     if type_jeton == TYPE_MOBILE:
-        return timedelta(days=settings.JETON_DUREE_MOBILE_JOURS)
-    return timedelta(hours=settings.JETON_DUREE_WEB_HEURES)
+        return timedelta(days=reglages_application.entier(VERROU_MOBILE_J))
+    return timedelta(hours=reglages_application.entier(SESSION_WEB_H))
 
 
 def _refus(motif: str, message: str) -> exceptions.AuthenticationFailed:
@@ -75,7 +79,8 @@ def _refus(motif: str, message: str) -> exceptions.AuthenticationFailed:
 
 
 def lire_jeton(jeton: str) -> InfoJeton:
-    """Vérifie la signature et l'âge d'un jeton, sans toucher à la base."""
+    """Vérifie la signature et l'âge d'un jeton. La durée permise est un
+    réglage de l'application, gardé en cache."""
     try:
         contenu = signing.loads(jeton, salt=SEL)
         info = InfoJeton(

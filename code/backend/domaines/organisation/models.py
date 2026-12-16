@@ -23,6 +23,7 @@ from django.db import models
 from django.db.models import Q
 
 from domaines.organisation.constantes import (
+    FAMILLES_REGLAGE,
     STATUT_CHANTIER_ACTIF,
     STATUT_LOGEMENT_A_VENIR,
     STATUTS_CHANTIER,
@@ -228,6 +229,49 @@ class ParametreChantier(models.Model):
 
     def __str__(self) -> str:
         return f"{self.cle} = {self.valeur}"
+
+
+class ParametreApplication(models.Model):
+    """Réglage commun à toute l'application (MPD-2 v0.2, table
+    ``parametre_application``), sur le modèle de ``ParametreChantier``.
+
+    Les lignes sont posées par migration : l'administrateur change une valeur,
+    il ne crée ni ne supprime de clé. Les valeurs par défaut et la lecture
+    sont dans ``socle/reglages_application.py``.
+    """
+
+    id_parametre = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    cle = models.CharField(max_length=32)
+    famille = models.CharField(max_length=32)
+    type_valeur = models.CharField(max_length=32)
+    # NULL : l'administrateur n'a rien changé, la valeur du serveur s'applique.
+    valeur = models.CharField(max_length=120, null=True, blank=True)  # noqa: DJ001
+    valeur_min = models.DecimalField(max_digits=14, decimal_places=3, null=True, blank=True)
+    valeur_max = models.DecimalField(max_digits=14, decimal_places=3, null=True, blank=True)
+    unite = models.CharField(max_length=32, null=True, blank=True)  # noqa: DJ001
+    libelle = models.CharField(max_length=120)
+
+    class Meta:
+        db_table = "parametre_application"
+        verbose_name = "réglage de l'application"
+        verbose_name_plural = "réglages de l'application"
+        constraints = [
+            models.UniqueConstraint(fields=["cle"], name="uq_parametre_application_cle"),
+            models.CheckConstraint(
+                condition=Q(famille__in=FAMILLES_REGLAGE), name="ck_parametre_application_famille"
+            ),
+            models.CheckConstraint(
+                condition=Q(type_valeur__in=TYPES_VALEUR),
+                name="ck_parametre_application_type_valeur",
+            ),
+            models.CheckConstraint(
+                condition=Q(valeur_min__lte=models.F("valeur_max")),
+                name="ck_parametre_application_bornes",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.cle
 
 
 class Acquereur(models.Model):

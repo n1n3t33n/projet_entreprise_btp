@@ -35,4 +35,19 @@ urlpatterns = [
         vues.VueParametre.as_view(),
         name="parametre",
     ),
+    path(
+        "parametrage/application",
+        vues.VueReglagesApplication.as_view(),
+        name="reglages-application",
+    ),
+    path(
+        "parametrage/application/valeurs",
+        vues.VueValeursApplication.as_view(),
+        name="valeurs-application",
+    ),
+    path(
+        "parametrage/application/<slug:cle>",
+        vues.VueReglageApplication.as_view(),
+        name="reglage-application",
+    ),
 ]

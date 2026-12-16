@@ -16,6 +16,7 @@ export const LIBELLE_ACTION_AUDIT: Record<string, string> = {
   creation_compte: tr('Création de compte'),
   modification_compte: tr('Modification de compte'),
   modification_droits: tr('Modification des droits'),
+  modification_reglage: tr("Modification d'un réglage"),
   import_csv: tr('Import CSV'),
 }
 
@@ -25,6 +26,7 @@ export const TON_ACTION_AUDIT: Record<string, TonStatut> = {
   creation_compte: 'succes',
   modification_compte: 'information',
   modification_droits: 'information',
+  modification_reglage: 'information',
   import_csv: 'information',
 }
 

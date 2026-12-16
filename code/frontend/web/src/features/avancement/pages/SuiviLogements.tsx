@@ -8,6 +8,7 @@
 */
 
 import { useMemo } from 'react'
+import { useReglages } from '@/app/reglages-context'
 import {
   Button,
   Card,
@@ -56,6 +57,7 @@ export function SuiviLogements({
   onFiltre,
   onVoirLogement,
 }: SuiviLogementsProps) {
+  const { lignesParPage } = useReglages()
   const lignesFiltrees = useMemo(() => {
     const recherche = sansAccents(filtre.recherche.trim())
     return lignes.filter((ligne) => {
@@ -220,7 +222,7 @@ export function SuiviLogements({
         cleLigne={(ligne) => ligne.idLogement}
         chargement={chargement}
         triInitial={{ cle: 'avancement', sens: 'asc' }}
-        parPage={12}
+        parPage={lignesParPage}
         messageVide={tr('Aucun logement ne correspond aux filtres.')}
       />
     </Card>

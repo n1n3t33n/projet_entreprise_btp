@@ -6,6 +6,7 @@ export const COMPTES = {
   direction: 'a.kouassi',
   responsableTechnique: 'k.n-guessan',
   commercial: 's.traore',
+  administrateur: 'y.bamba',
 } as const
 
 /** Se connecte par l'écran de connexion, comme un utilisateur. */
