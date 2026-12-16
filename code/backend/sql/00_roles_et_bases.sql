@@ -11,6 +11,10 @@
 -- Le script est rejouable : il ne recrée pas ce qui existe déjà et remet les
 -- mots de passe aux valeurs fournies.
 --
+-- Variable facultative « nom_base » (défaut : chantiersync_dev), par exemple
+-- « -v nom_base=chantiersync » pour l'installation en conteneurs
+-- (code/deploiement/).
+--
 -- POURQUOI TROIS RÔLES (RG-S8, rapport B0 § 4.4, arbitrage Q4) :
 -- le propriétaire d'une table garde des droits qu'aucun REVOKE ne lui retire
 -- (il peut même désactiver un déclencheur). Pour que les journaux immuables le
@@ -32,6 +36,12 @@
 -- ============================================================================
 
 \set ON_ERROR_STOP on
+
+-- Nom de la base : chantiersync_dev sauf si « -v nom_base=… » est fourni.
+\if :{?nom_base}
+\else
+  \set nom_base chantiersync_dev
+\endif
 
 -- --- Rôles ------------------------------------------------------------------
 SELECT 'CREATE ROLE chantiersync_proprietaire NOLOGIN CREATEDB'
@@ -59,14 +69,17 @@ ALTER ROLE chantiersync_migration NOSUPERUSER NOCREATEROLE;
 GRANT chantiersync_proprietaire TO chantiersync_migration;
 GRANT chantiersync_application TO chantiersync_migration;
 
--- --- Base de développement --------------------------------------------------
-SELECT 'CREATE DATABASE chantiersync_dev OWNER chantiersync_proprietaire ENCODING ''UTF8'' TEMPLATE template0'
-WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'chantiersync_dev')
+-- --- Base de l'application -------------------------------------------------
+SELECT format('CREATE DATABASE %I OWNER chantiersync_proprietaire ENCODING ''UTF8'' TEMPLATE template0', :'nom_base')
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'nom_base')
 \gexec
 
-REVOKE ALL ON DATABASE chantiersync_dev FROM PUBLIC;
-GRANT CONNECT, TEMPORARY ON DATABASE chantiersync_dev TO chantiersync_migration;
-GRANT CONNECT ON DATABASE chantiersync_dev TO chantiersync_application;
+SELECT format('REVOKE ALL ON DATABASE %I FROM PUBLIC', :'nom_base')
+\gexec
+SELECT format('GRANT CONNECT, TEMPORARY ON DATABASE %I TO chantiersync_migration', :'nom_base')
+\gexec
+SELECT format('GRANT CONNECT ON DATABASE %I TO chantiersync_application', :'nom_base')
+\gexec
 
 -- Le reste des droits (schéma public, tables, privilèges par défaut) est posé
 -- par la migration « socle 0001 », pour que la base de test créée par

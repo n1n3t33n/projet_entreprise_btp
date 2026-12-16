@@ -1,0 +1,51 @@
+# Configuration Nginx du poste de pilotage web (image code/frontend/web).
+# ${API_AMONT} est remplacé au démarrage par l'adresse du serveur Django.
+# Les autres variables ($host, $uri…) sont celles de Nginx et restent telles
+# quelles (seules les variables d'environnement définies sont substituées).
+
+# Protocole d'origine : si un mandataire TLS est placé devant (plateforme,
+# répartiteur), on garde son en-tête ; sinon le protocole de cette connexion.
+# Django s'en sert pour la redirection HTTPS (SECURE_PROXY_SSL_HEADER).
+map $http_x_forwarded_proto $protocole_origine {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    listen 80;
+    server_name _;
+    server_tokens off;
+
+    # Photos d'articles : 5 Mo au plus côté serveur ; marge pour l'enveloppe.
+    client_max_body_size 10m;
+
+    root /usr/share/nginx/html;
+
+    # API, administration Django et ses fichiers statiques : relayés. Les
+    # en-têtes de sécurité de ces réponses sont posés par Django lui-même.
+    location ~ ^/(api|admin|static)/ {
+        proxy_pass ${API_AMONT};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $protocole_origine;
+        proxy_read_timeout 90s;
+    }
+
+    # Fichiers de Vite à empreinte : mis en cache longtemps sans risque.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    # Application monopage : toute autre adresse rend index.html, jamais mis
+    # en cache (il pointe vers les fichiers de la version en cours).
+    location / {
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header X-Frame-Options "DENY" always;
+        try_files $uri $uri/ /index.html;
+    }
+}

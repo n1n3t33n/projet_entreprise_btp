@@ -1,0 +1,9 @@
+# Contexte de construction de l'image web : les dépendances sont réinstallées
+# dans l'image (npm ci), jamais copiées depuis le poste.
+node_modules
+dist
+test-results
+playwright-report
+.env
+.env.*
+!.env.example

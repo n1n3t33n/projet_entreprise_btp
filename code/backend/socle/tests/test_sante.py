@@ -1,9 +1,10 @@
 """Exigence 6.2 : vivacité et aptitude, sans authentification ni fuite."""
 
+import importlib
 import uuid
 
 import pytest
-from django.test import Client
+from django.test import Client, override_settings
 
 from socle import sante
 
@@ -49,3 +50,18 @@ def test_un_identifiant_de_correlation_invalide_est_remplace() -> None:
 
 def test_seul_get_est_accepte() -> None:
     assert Client().post("/api/sante/vivacite").status_code == 405
+
+
+def test_les_routes_de_sante_echappent_a_la_redirection_https() -> None:
+    """Derrière le mandataire TLS, la sonde de la plateforme (ou du
+    docker-compose) interroge la santé en HTTP : sans exemption, elle
+    recevrait une redirection au lieu de OK. Les autres routes restent
+    redirigées."""
+    production = importlib.import_module("configuration.reglages.production")
+    with override_settings(
+        SECURE_SSL_REDIRECT=True,
+        SECURE_REDIRECT_EXEMPT=production.SECURE_REDIRECT_EXEMPT,
+    ):
+        client = Client()
+        assert client.get("/api/sante/vivacite").status_code == 200
+        assert client.get("/admin/login/").status_code == 301

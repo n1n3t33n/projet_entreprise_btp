@@ -131,6 +131,11 @@ connexion (~2,6 s) reflète le coût voulu du hachage des mots de passe.
 
 ## Publication (PaaS)
 
+Installation complète en conteneurs (serveur de l'entreprise, VPS ou essai
+sur un poste) : image `Dockerfile` de ce dossier, assemblage et guide dans
+`code/deploiement/` (Docker Compose : base, publication, API, planificateur,
+site web derrière Nginx).
+
 Variables d'environnement : voir `.env.example` (aucun fichier n'est lu en
 production), y compris le serveur SMTP et les destinataires des alertes
 techniques (`ALERTES_DESTINATAIRES`) et les limites de débit
