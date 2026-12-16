@@ -20,8 +20,10 @@ from domaines.identite.permissions import ADroit
 from domaines.organisation import selecteurs, services
 from domaines.organisation.api import serialiseurs as s
 from domaines.organisation.models import Logement, Magasin, ParametreChantier, Zone
+from socle import reglages_application
 from socle.api_outils import obtenir_ou_404
 from socle.erreurs import ErreurApi
+from socle.reseau import adresse_client
 
 
 def droit(ressource: str, action: str) -> list[Any]:
@@ -241,3 +243,50 @@ class VueParametre(APIView):
         id_chantier = donnees.pop("chantier_id", None)
         resultat = services.enregistrer_parametre(parametre, donnees, id_chantier)
         return Response(s.ParametreSerializer(resultat).data)
+
+
+# --- Réglages de l'application ----------------------------------------------
+class VueReglagesApplication(APIView):
+    """GET /api/parametrage/application — écran d'administration."""
+
+    def get_permissions(self) -> list[Any]:
+        return droit("reglages", "LIRE")
+
+    @extend_schema(responses=s.ReglageApplicationSerializer(many=True))
+    def get(self, request: Request) -> Response:
+        reglages = selecteurs.reglages_application()
+        return Response(s.ReglageApplicationSerializer(reglages, many=True).data)
+
+
+class VueReglageApplication(APIView):
+    """PUT /api/parametrage/application/{cle}."""
+
+    def get_permissions(self) -> list[Any]:
+        return droit("reglages", "MODIFIER")
+
+    @extend_schema(request=s.SaisieReglageSerializer, responses=s.ReglageApplicationSerializer)
+    def put(self, request: Request, cle: str) -> Response:
+        reglage = obtenir_ou_404(
+            selecteurs.reglages_application(), "Ce réglage est introuvable.", cle=cle
+        )
+        donnees = _valider(s.SaisieReglageSerializer, request.data)
+        resultat = services.regler_application(
+            request.user, reglage, donnees["valeur"], adresse_client(request)
+        )
+        return Response(s.ReglageApplicationSerializer(resultat).data)
+
+
+class VueValeursApplication(APIView):
+    """GET /api/parametrage/application/valeurs — valeurs dont le web et le
+    mobile ont besoin. Ouvert à tout compte connecté, quel que soit son rôle :
+    chaque application s'en sert dès l'ouverture."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=s.ValeursApplicationSerializer)
+    def get(self, request: Request) -> Response:
+        return Response(
+            s.ValeursApplicationSerializer(
+                reglages_application.valeurs_pour_les_applications()
+            ).data
+        )

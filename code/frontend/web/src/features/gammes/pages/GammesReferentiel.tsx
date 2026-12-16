@@ -8,6 +8,7 @@
 
 import { useMemo, useState } from 'react'
 import { Eye, ListChecks, Stack } from '@phosphor-icons/react'
+import { useReglages } from '@/app/reglages-context'
 import {
   Button,
   Card,
@@ -31,6 +32,7 @@ export type GammesReferentielProps = {
 }
 
 export function GammesReferentiel({ peutEditer }: GammesReferentielProps) {
+  const { lignesParPage } = useReglages()
   const gammesEtat = useRequete(listerGammes, [])
   const corpsEtatEtat = useRequete(listerCorpsEtat, [])
 
@@ -171,7 +173,7 @@ export function GammesReferentiel({ peutEditer }: GammesReferentielProps) {
           cleLigne={(gamme) => gamme.id}
           chargement={chargement}
           triInitial={{ cle: 'type', sens: 'asc' }}
-          parPage={12}
+          parPage={lignesParPage}
           messageVide={tr('Aucune gamme enregistrée.')}
         />
       </PageListe>

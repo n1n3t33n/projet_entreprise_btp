@@ -21,6 +21,7 @@
 
 import { useMemo, useState } from 'react'
 import { DeviceMobile, ShieldSlash, WarningCircle } from '@phosphor-icons/react'
+import { useReglages } from '@/app/reglages-context'
 import {
   Button,
   Card,
@@ -51,6 +52,7 @@ export type SupervisionAppareilsProps = {
 }
 
 export function SupervisionAppareils({ peutModifier }: SupervisionAppareilsProps) {
+  const { lignesParPage } = useReglages()
   const etat = useRequete(listerAppareils, [])
   const { afficherToast } = useToast()
 
@@ -248,7 +250,7 @@ export function SupervisionAppareils({ peutModifier }: SupervisionAppareilsProps
           cleLigne={(appareil) => appareil.id}
           chargement={etat.statut === 'chargement' || etat.statut === 'attente'}
           triInitial={{ cle: 'synchro', sens: 'asc' }}
-          parPage={12}
+          parPage={lignesParPage}
           messageVide={tr('Aucun appareil enrôlé.')}
         />
 

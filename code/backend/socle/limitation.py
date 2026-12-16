@@ -13,6 +13,9 @@ from typing import TYPE_CHECKING
 
 from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle, UserRateThrottle
 
+from socle import reglages_application
+from socle.reglages_application import TENTATIVES_CONNEXION_MIN
+
 if TYPE_CHECKING:
     # Annotations seulement : importer rest_framework.views au chargement
     # créerait une importation circulaire avec les réglages de DRF.
@@ -46,9 +49,13 @@ class LimitationConnexionParIdentifiant(SimpleRateThrottle):
     """Tentatives de connexion par identifiant : freine l'essai de nombreux
     mots de passe sur un même compte. C'est la réponse retenue à EF-AUT-04
     (arbitrage Q11) : un « 429 VERROUILLE » temporaire, sans verrouillage dur
-    du compte."""
+    du compte. L'administrateur peut changer la limite par minute."""
 
     scope = "connexion_identifiant"
+
+    def get_rate(self) -> str | None:
+        saisie = reglages_application.valeur_saisie(TENTATIVES_CONNEXION_MIN)
+        return f"{saisie}/min" if saisie else super().get_rate()
 
     def get_cache_key(self, request: "Request", view: "APIView") -> str | None:
         identifiant = request.data.get("identifiant") if hasattr(request, "data") else None

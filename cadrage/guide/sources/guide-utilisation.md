@@ -206,7 +206,7 @@ technicien, par fiche de route.
 
 ### 3.11 Administration
 
-Réservé à l'administrateur, en cinq onglets.
+Réservé à l'administrateur, en six onglets.
 
 **Comptes utilisateurs** — créer un compte (**Nouveau compte**), le
 modifier ou le désactiver. Chaque compte a un rôle et un périmètre (tout le
@@ -224,6 +224,14 @@ synchronisation et leur statut. **Révoquer** bloque immédiatement un
 téléphone perdu ou volé : il ne peut plus rien envoyer ni recevoir.
 
 <figure><img src="images/web/12-appareils.png"><figcaption>Supervision des appareils.</figcaption></figure>
+
+**Réglages** — les valeurs communes à toute l'application : durée des
+messages, nombre de lignes par page, durée d'une session… Chaque réglage
+s'enregistre seul, dans les bornes affichées sous le champ. **Rétablir**
+revient à la valeur d'origine. L'étiquette « Pas encore en service » signale
+un réglage qui n'a pas encore d'effet.
+
+<figure><img src="images/web/16-reglages.png"><figcaption>Réglages de l'application.</figcaption></figure>
 
 **Journal d'audit** — trace des actions d'administration (création de
 compte, changement de droits, révocation…), filtrable par auteur, date et

@@ -418,6 +418,17 @@ Les registres existants :
 | `socle/synchronisation.py` | `declarer_reference(JeuReference(...))` | `GET /api/synchronisation/references` |
 | `socle/evenements.py` | `evenement_publie.connect(recepteur)` | `publier(...)` des domaines |
 | `socle/indicateurs.py` | `declarer_rubrique(Rubrique(...))` | rapport hebdomadaire, indicateurs d'usage |
+| `socle/reglages_application.py` | `declarer_source(fonction)` | `entier(cle)`, `valeur(cle)` : réglages de l'administrateur |
+
+**Les réglages de l'application** se lisent toujours par
+`socle/reglages_application.py`, jamais directement dans la configuration.
+La valeur saisie par l'administrateur (table `parametre_application`, domaine
+organisation) l'emporte ; sans saisie, c'est celle du `.env`. C'est comme un
+thermostat : le `.env` est le réglage d'usine, l'écran est la molette. Les
+valeurs sont gardées 60 secondes en cache et relues dès une modification.
+Pour ajouter un réglage : une clé et sa valeur par défaut dans ce module, une
+ligne (famille, bornes, unité, libellé) dans une migration du domaine
+organisation, puis `entier(cle)` à l'endroit qui s'en sert.
 
 Le domaine stock s'y inscrit quatre fois : chargeur de démonstration (rang
 30, après l'identité qui fournit les auteurs), cible d'import « stock »,

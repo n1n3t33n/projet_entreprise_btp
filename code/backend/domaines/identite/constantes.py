@@ -76,6 +76,7 @@ AUDIT_CREATION_COMPTE = "CREATION_COMPTE"
 AUDIT_MODIFICATION_COMPTE = "MODIFICATION_COMPTE"
 AUDIT_DESACTIVATION_COMPTE = "DESACTIVATION_COMPTE"
 AUDIT_MODIFICATION_DROITS = "MODIFICATION_DROITS"
+AUDIT_MODIFICATION_REGLAGE = "MODIFICATION_REGLAGE"
 
 LIBELLES_AUDIT: dict[str, str] = {
     AUDIT_CONNEXION: "Connexion",
@@ -87,9 +88,11 @@ LIBELLES_AUDIT: dict[str, str] = {
     AUDIT_MODIFICATION_COMPTE: "Modification d'un compte",
     AUDIT_DESACTIVATION_COMPTE: "Désactivation d'un compte",
     AUDIT_MODIFICATION_DROITS: "Modification de la matrice des droits",
+    AUDIT_MODIFICATION_REGLAGE: "Modification d'un réglage de l'application",
 }
 
 # Types d'objet audités (colonne journal_audit.type_objet).
 OBJET_UTILISATEUR = "utilisateur"
 OBJET_APPAREIL = "appareil"
 OBJET_DROITS = "droit_accorde"
+OBJET_REGLAGE = "parametre_application"

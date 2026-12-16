@@ -9,6 +9,7 @@
 
 import { useMemo, useState } from 'react'
 import { Cube, Package, PencilSimple, Plus, Stack } from '@phosphor-icons/react'
+import { useReglages } from '@/app/reglages-context'
 import {
   Button,
   Card,
@@ -44,6 +45,7 @@ function sansAccents(valeur: string): string {
 }
 
 export function CatalogueArticles({ peutEditer }: CatalogueArticlesProps) {
+  const { lignesParPage } = useReglages()
   const articlesEtat = useRequete(listerArticles, [])
   const categoriesEtat = useRequete(listerCategories, [])
   const unitesEtat = useRequete(listerUnites, [])
@@ -281,7 +283,7 @@ export function CatalogueArticles({ peutEditer }: CatalogueArticlesProps) {
           cleLigne={(article) => article.id}
           chargement={chargement}
           triInitial={{ cle: 'code', sens: 'asc' }}
-          parPage={12}
+          parPage={lignesParPage}
           hauteurMax="40rem"
           messageVide={tr('Aucun article ne correspond aux filtres.')}
         />

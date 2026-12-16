@@ -21,10 +21,69 @@ from domaines.organisation.models import (
     Chantier,
     Logement,
     Magasin,
+    ParametreApplication,
     ParametreChantier,
     TypeLogement,
     Zone,
 )
+from socle import reglages_application
+
+
+class ReglageApplicationSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
+    """Réglage de l'application, pour l'écran d'administration."""
+
+    valeur = serializers.SerializerMethodField(help_text="Valeur en vigueur.")
+    valeur_defaut = serializers.SerializerMethodField(help_text="Valeur du serveur.")
+    personnalise = serializers.SerializerMethodField(
+        help_text="Vrai si l'administrateur a changé la valeur du serveur."
+    )
+    sans_effet = serializers.SerializerMethodField(
+        help_text="Vrai si la fonction réglée n'est pas encore en service."
+    )
+
+    class Meta:
+        model = ParametreApplication
+        fields = [
+            "cle",
+            "famille",
+            "type_valeur",
+            "valeur",
+            "valeur_defaut",
+            "personnalise",
+            "valeur_min",
+            "valeur_max",
+            "unite",
+            "libelle",
+            "sans_effet",
+        ]
+
+    def get_valeur(self, obj: ParametreApplication) -> str:
+        return obj.valeur if obj.valeur is not None else self.get_valeur_defaut(obj)
+
+    def get_valeur_defaut(self, obj: ParametreApplication) -> str:
+        return reglages_application.DEFAUTS[obj.cle]()
+
+    def get_personnalise(self, obj: ParametreApplication) -> bool:
+        return obj.valeur is not None
+
+    def get_sans_effet(self, obj: ParametreApplication) -> bool:
+        return obj.cle in reglages_application.SANS_EFFET
+
+
+class SaisieReglageSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    """Nouvelle valeur d'un réglage ; ``null`` revient à la valeur du serveur."""
+
+    valeur = serializers.CharField(max_length=120, allow_null=True)
+
+
+class ValeursApplicationSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    """Réglages lus par le web et le mobile à l'ouverture."""
+
+    compteur_notifications_s = serializers.CharField()
+    synchro_auto_mobile_min = serializers.CharField()
+    message_bref_s = serializers.CharField()
+    verrou_mobile_j = serializers.CharField()
+    lignes_par_page = serializers.CharField()
 
 
 class ChantierSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]

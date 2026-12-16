@@ -16,6 +16,7 @@
 
 import { useMemo, useState } from 'react'
 import { ArrowRight, FunnelSimple, Repeat } from '@phosphor-icons/react'
+import { useReglages } from '@/app/reglages-context'
 import { Button, Card, FormField, Input, Select, StatusPill, Table } from '@/components/ui'
 import type { ColonneTable } from '@/components/ui'
 import { EnTetePage } from '@/components/templates'
@@ -52,6 +53,7 @@ function libelleDecalage(minutes: number): string {
 }
 
 export function PageJournalExecution() {
+  const { lignesParPage } = useReglages()
   const capacites = useCapacitesPilotage()
   const [filtres, setFiltres] = useState<FiltresJournal>(FILTRES_JOURNAL_VIDES)
 
@@ -349,7 +351,7 @@ export function PageJournalExecution() {
             chargement={journalEtat.statut === 'chargement'}
             messageVide={tr('Aucun événement ne correspond à ces filtres.')}
             lectureSeule
-            parPage={20}
+            parPage={lignesParPage}
           />
         )}
       </Card>

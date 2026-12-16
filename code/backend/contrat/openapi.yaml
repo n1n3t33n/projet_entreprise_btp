@@ -1834,6 +1834,71 @@ paths:
                 $ref: '#/components/schemas/LectureGroupee'
           description: ''
       summary: Créer · notifications › lecture
+  /api/parametrage/application:
+    get:
+      operationId: parametrage_application_list
+      description: GET /api/parametrage/application — écran d'administration.
+      tags:
+      - parametrage
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReglageApplication'
+          description: ''
+      summary: Lire · parametrage › application
+  /api/parametrage/application/{cle}:
+    put:
+      operationId: parametrage_application_update
+      description: PUT /api/parametrage/application/{cle}.
+      parameters:
+      - in: path
+        name: cle
+        schema:
+          type: string
+        required: true
+      tags:
+      - parametrage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaisieReglageRequest'
+        required: true
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReglageApplication'
+          description: ''
+      summary: Remplacer · parametrage › application (un élément)
+  /api/parametrage/application/valeurs:
+    get:
+      operationId: parametrage_application_valeurs_retrieve
+      description: |-
+        GET /api/parametrage/application/valeurs — valeurs dont le web et le
+        mobile ont besoin. Ouvert à tout compte connecté, quel que soit son rôle :
+        chaque application s'en sert dès l'ouverture.
+      tags:
+      - parametrage
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValeursApplication'
+          description: ''
+      summary: Lire · parametrage › application › valeurs
   /api/parametrage/parametres:
     get:
       operationId: parametrage_parametres_list
@@ -5337,6 +5402,61 @@ components:
       required:
       - inchanges
       - jeux
+    ReglageApplication:
+      type: object
+      description: Réglage de l'application, pour l'écran d'administration.
+      properties:
+        cle:
+          type: string
+          maxLength: 32
+        famille:
+          type: string
+          maxLength: 32
+        type_valeur:
+          type: string
+          maxLength: 32
+        valeur:
+          type: string
+          readOnly: true
+          description: Valeur en vigueur.
+        valeur_defaut:
+          type: string
+          readOnly: true
+          description: Valeur du serveur.
+        personnalise:
+          type: boolean
+          readOnly: true
+          description: Vrai si l'administrateur a changé la valeur du serveur.
+        valeur_min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          nullable: true
+        valeur_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          nullable: true
+        unite:
+          type: string
+          nullable: true
+          maxLength: 32
+        libelle:
+          type: string
+          maxLength: 120
+        sans_effet:
+          type: boolean
+          readOnly: true
+          description: Vrai si la fonction réglée n'est pas encore en service.
+      required:
+      - cle
+      - famille
+      - libelle
+      - personnalise
+      - sans_effet
+      - type_valeur
+      - valeur
+      - valeur_defaut
     Regle:
       type: object
       description: |-
@@ -5472,6 +5592,18 @@ components:
       - code_role
       - libelle
       - systeme
+    SaisieReglageRequest:
+      type: object
+      description: Nouvelle valeur d'un réglage ; ``null`` revient à la valeur du
+        serveur.
+      properties:
+        valeur:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 120
+      required:
+      - valeur
     Session:
       type: object
       description: |-
@@ -5771,6 +5903,26 @@ components:
       - prenom
       - role_code_role
       - statut
+    ValeursApplication:
+      type: object
+      description: Réglages lus par le web et le mobile à l'ouverture.
+      properties:
+        compteur_notifications_s:
+          type: string
+        synchro_auto_mobile_min:
+          type: string
+        message_bref_s:
+          type: string
+        verrou_mobile_j:
+          type: string
+        lignes_par_page:
+          type: string
+      required:
+      - compteur_notifications_s
+      - lignes_par_page
+      - message_bref_s
+      - synchro_auto_mobile_min
+      - verrou_mobile_j
     Zone:
       type: object
       properties:

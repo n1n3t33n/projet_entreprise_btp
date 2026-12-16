@@ -156,6 +156,7 @@ l'action, comparez au résultat attendu, déconnectez-vous.
 | W17 | tout compte | relancer `npm run dev` avec `VITE_MOCK_LATENCE_MS=3000`, puis `7000` (fichier `.env`) | rien avant 2 s, une roue de 2 à 5 s, une phrase d'attente au-delà ; jamais d'attente quand la réponse est immédiate |
 | W18 | `y.bamba` | Référentiels › Catalogue › un article › photo (JPEG ou PNG) | « Photo enregistrée » ; la photo remplace l'illustration de la famille ; « Photo retirée » au retrait |
 | W19 | tout compte | réduire la fenêtre à 360 px de large | aucun texte coupé ni débordement horizontal |
+| W20 | `y.bamba` | Administration › Réglages : mettre 5 à « Lignes par page dans les listes », Enregistrer ; ouvrir Référentiels ; revenir et Rétablir | 5 lignes par page, changement inscrit au journal d'audit, puis retour à 12 ; la valeur 3 est refusée |
 
 ### 2.2 Application mobile
 

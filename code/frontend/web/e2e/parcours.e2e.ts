@@ -61,3 +61,37 @@ test.describe('chiffres clés', () => {
     await expect(page).toHaveURL(/\?/)
   })
 })
+
+test.describe('réglages de l’application', () => {
+  test('l’administrateur change un réglage, il s’applique, puis il le rétablit', async ({
+    page,
+  }) => {
+    await seConnecter(page, COMPTES.administrateur)
+    await page.goto('/administration/reglages')
+    const champ = page.getByLabel('Lignes par page dans les listes')
+    await expect(champ).toHaveValue('12')
+
+    // Hors bornes : refusé sur place, rien n'est enregistré.
+    await champ.fill('3')
+    await page.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByText('La valeur minimale est 5.')).toBeVisible()
+
+    await champ.fill('5')
+    await page.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByText('Réglage enregistré')).toBeVisible()
+
+    // La modification est tracée au journal d'audit.
+    await page.getByRole('tab', { name: "Journal d'audit" }).click()
+    await expect(page.getByText("Modification d'un réglage", { exact: true }).first()).toBeVisible()
+
+    // Les listes suivent aussitôt. On passe par le menu : recharger la page
+    // remettrait les données de démonstration à zéro.
+    await page.getByRole('navigation').getByRole('link', { name: 'Référentiels' }).click()
+    await expect(page.locator('main table tbody tr')).toHaveCount(5)
+
+    await page.getByRole('navigation').getByRole('link', { name: 'Administration' }).click()
+    await page.getByRole('tab', { name: 'Réglages' }).click()
+    await page.getByRole('button', { name: 'Rétablir' }).click()
+    await expect(page.getByLabel('Lignes par page dans les listes')).toHaveValue('12')
+  })
+})

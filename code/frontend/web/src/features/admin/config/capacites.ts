@@ -26,6 +26,8 @@ export type CapacitesAdmin = {
    * l'écran d'administration.
    */
   peutRevoquerAppareil: boolean
+  /** Changer les réglages de l'application. Réservé au rôle système : ils valent pour tous. */
+  peutRegler: boolean
   /** Importer des référentiels en CSV (EF-ADM-02). Réservé au rôle système : un import écrit en masse. */
   peutImporter: boolean
 }
@@ -35,6 +37,7 @@ export function capacitesAdminPourRole(role: Role): CapacitesAdmin {
   return {
     peutModifierDroits: estSysteme,
     peutRevoquerAppareil: estSysteme,
+    peutRegler: estSysteme,
     peutImporter: estSysteme,
   }
 }

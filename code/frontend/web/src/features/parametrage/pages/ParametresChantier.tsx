@@ -4,6 +4,7 @@
 
 import { useMemo, useState } from 'react'
 import { PencilSimple, Plus, SlidersHorizontal } from '@phosphor-icons/react'
+import { useReglages } from '@/app/reglages-context'
 import {
   Button,
   Card,
@@ -34,6 +35,7 @@ function valeurAffichee(parametre: ParametreChantier): string {
 }
 
 export function ParametresChantier({ peutEditer }: ParametresChantierProps) {
+  const { lignesParPage } = useReglages()
   const parametresEtat = useRequete(listerParametres, [])
   const [ouvert, setOuvert] = useState(false)
   const [edite, setEdite] = useState<ParametreChantier | null>(null)
@@ -148,7 +150,7 @@ export function ParametresChantier({ peutEditer }: ParametresChantierProps) {
           cleLigne={(parametre) => parametre.id}
           chargement={chargement}
           triInitial={{ cle: 'cle', sens: 'asc' }}
-          parPage={12}
+          parPage={lignesParPage}
           messageVide={tr('Aucun paramètre défini.')}
         />
       </PageListe>

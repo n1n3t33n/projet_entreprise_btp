@@ -17,6 +17,7 @@
 */
 
 import { useMemo, useState } from 'react'
+import { useReglages } from '@/app/reglages-context'
 import {
   Card,
   EtatErreur,
@@ -37,6 +38,7 @@ import { tr } from '@/i18n/tr'
 import { useSousSection } from '@/lib/hooks/useSousSection'
 
 function MembresEquipe() {
+  const { lignesParPage } = useReglages()
   const equipesEtat = useRequete(listerEquipes, [])
   const equipes = useMemo(() => equipesEtat.donnees ?? [], [equipesEtat.donnees])
   const [idEquipe, setIdEquipe] = useState<string | null>(null)
@@ -124,7 +126,7 @@ function MembresEquipe() {
         cleLigne={(membre) => membre.idUtilisateur}
         chargement={membresEtat.statut === 'chargement' || membresEtat.statut === 'attente'}
         triInitial={{ cle: 'role', sens: 'asc' }}
-        parPage={10}
+        parPage={lignesParPage}
         messageVide={tr('Aucun membre dans cette équipe.')}
         lectureSeule
       />

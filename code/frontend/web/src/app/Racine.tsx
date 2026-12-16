@@ -9,17 +9,28 @@
 
 import { Outlet } from 'react-router-dom'
 import { PreferencesProvider } from '@/app/PreferencesProvider'
+import { useReglages } from '@/app/reglages-context'
+import { ReglagesProvider } from '@/app/ReglagesProvider'
 import { SessionProvider } from '@/app/SessionProvider'
 import { ToastProvider } from '@/components/ui'
-import { PARAMETRES_PAR_DEFAUT } from '@/config/parametres'
+
+/** Écrans et messages brefs, dont la durée suit le réglage de l'administrateur. */
+function EcransAvecMessages() {
+  const { dureeToastMs } = useReglages()
+  return (
+    <ToastProvider dureeParDefautMs={dureeToastMs}>
+      <Outlet />
+    </ToastProvider>
+  )
+}
 
 export function Racine() {
   return (
     <PreferencesProvider>
       <SessionProvider>
-        <ToastProvider dureeParDefautMs={PARAMETRES_PAR_DEFAUT.notifications.dureeToastMs}>
-          <Outlet />
-        </ToastProvider>
+        <ReglagesProvider>
+          <EcransAvecMessages />
+        </ReglagesProvider>
       </SessionProvider>
     </PreferencesProvider>
   )

@@ -15,7 +15,7 @@ export type ToastProviderProps = {
    * Durée d'affichage appliquée aux notifications qui n'en précisent pas.
    *
    * Obligatoire et fournie par l'appelant : la valeur est un réglage
-   * d'exploitation, déclaré dans `config/parametres.ts`, et n'a pas à être
+   * d'exploitation, servi par l'API (`config/reglages.ts`), et n'a pas à être
    * écrite dans ce composant.
    */
   dureeParDefautMs: number

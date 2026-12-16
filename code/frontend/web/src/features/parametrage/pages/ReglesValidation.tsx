@@ -7,6 +7,7 @@
 
 import { useMemo, useState } from 'react'
 import { PencilSimple, Plus, ShieldCheck } from '@phosphor-icons/react'
+import { useReglages } from '@/app/reglages-context'
 import {
   Button,
   Card,
@@ -41,6 +42,7 @@ function conditionLisible(regle: RegleValidation): string {
 }
 
 export function ReglesValidation({ peutEditer }: ReglesValidationProps) {
+  const { lignesParPage } = useReglages()
   const reglesEtat = useRequete(listerRegles, [])
   const [ouvert, setOuvert] = useState(false)
   const [editee, setEditee] = useState<RegleValidation | null>(null)
@@ -135,7 +137,7 @@ export function ReglesValidation({ peutEditer }: ReglesValidationProps) {
           lignes={regles}
           cleLigne={(regle) => regle.id}
           chargement={chargement}
-          parPage={12}
+          parPage={lignesParPage}
           messageVide={tr('Aucune règle de validation définie.')}
         />
       </PageListe>

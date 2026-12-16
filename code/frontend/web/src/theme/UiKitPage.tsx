@@ -39,7 +39,8 @@ import {
   type NoeudArbre,
   type TonStatut,
 } from '@/components/ui'
-import { PARAMETRES_PAR_DEFAUT, resoudreSeuilConfort } from '@/config/parametres'
+import { resoudreSeuilConfort } from '@/config/parametres'
+import { REGLAGES_PAR_DEFAUT } from '@/config/reglages'
 import { calculerNiveauSeuil, declencheAlerte, type NiveauSeuil } from '@/lib/seuils'
 
 /*
@@ -876,7 +877,7 @@ function ContenuUiKit() {
 
 export function UiKitPage() {
   return (
-    <ToastProvider dureeParDefautMs={PARAMETRES_PAR_DEFAUT.notifications.dureeToastMs}>
+    <ToastProvider dureeParDefautMs={REGLAGES_PAR_DEFAUT.dureeToastMs}>
       <ContenuUiKit />
     </ToastProvider>
   )

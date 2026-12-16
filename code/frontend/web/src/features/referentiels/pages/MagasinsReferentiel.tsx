@@ -8,6 +8,7 @@
 
 import { useMemo, useState } from 'react'
 import { Buildings, PencilSimple, Plus, Warehouse } from '@phosphor-icons/react'
+import { useReglages } from '@/app/reglages-context'
 import {
   Button,
   Card,
@@ -30,6 +31,7 @@ export type MagasinsReferentielProps = {
 }
 
 export function MagasinsReferentiel({ peutEditer }: MagasinsReferentielProps) {
+  const { lignesParPage } = useReglages()
   const magasinsEtat = useRequete(listerMagasins, [])
   const chantiersEtat = useRequete(listerChantiers, [])
 
@@ -159,7 +161,7 @@ export function MagasinsReferentiel({ peutEditer }: MagasinsReferentielProps) {
           cleLigne={(magasin) => magasin.id}
           chargement={chargement}
           triInitial={{ cle: 'code', sens: 'asc' }}
-          parPage={12}
+          parPage={lignesParPage}
           messageVide={tr('Aucun magasin enregistré.')}
         />
       </PageListe>

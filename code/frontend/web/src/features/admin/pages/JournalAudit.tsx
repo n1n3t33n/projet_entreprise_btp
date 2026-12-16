@@ -14,6 +14,7 @@
 */
 
 import { useMemo, useState } from 'react'
+import { useReglages } from '@/app/reglages-context'
 import { Card, EtatErreur, FilterPill, StatusPill, Table, type ColonneTable } from '@/components/ui'
 import { chargerAudit } from '@/features/admin/api/audit'
 import {
@@ -28,6 +29,7 @@ import { FILTRES_AUDIT_VIDES } from '@/features/admin/types/audit'
 import { tr } from '@/i18n/tr'
 
 export function JournalAudit() {
+  const { lignesParPage } = useReglages()
   const [filtres, setFiltres] = useState<FiltresAudit>(FILTRES_AUDIT_VIDES)
 
   const etat = useRequete(() => chargerAudit(filtres), [filtres.action, filtres.idAuteur])
@@ -166,7 +168,7 @@ export function JournalAudit() {
         cleLigne={(entree) => entree.id}
         chargement={etat.statut === 'chargement' || etat.statut === 'attente'}
         triInitial={{ cle: 'horodatage', sens: 'desc' }}
-        parPage={15}
+        parPage={lignesParPage}
         messageVide={tr('Aucune action enregistrée pour ce filtre.')}
         lectureSeule
       />

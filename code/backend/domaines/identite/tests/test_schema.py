@@ -32,6 +32,7 @@ TABLES_MPD = {
     "type_logement",
     "logement",
     "parametre_chantier",
+    "parametre_application",  # v0.2
     "acquereur",
     # MPD-3
     "categorie_article",
@@ -132,6 +133,10 @@ CONTRAINTES_MPD = {
     "uq_magasin_code",
     # MPD-2
     "ck_parametre_chantier_type_valeur",
+    "uq_parametre_application_cle",
+    "ck_parametre_application_famille",
+    "ck_parametre_application_type_valeur",
+    "ck_parametre_application_bornes",
     "ck_zone_type_zone",
     "uq_zone_code",
     "ck_logement_statut",
