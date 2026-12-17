@@ -12,28 +12,34 @@ import { DroitsProvider } from '@/app/DroitsProvider'
 import { PanneauMenu, Sidebar } from '@/app/Sidebar'
 import { TopBar } from '@/app/TopBar'
 import { useSession } from '@/app/session-context'
+import { TutorielProvider } from '@/features/tutoriel'
 
 export function App() {
-  const { connecte } = useSession()
+  const { session } = useSession()
   const [menuOuvert, setMenuOuvert] = useState(false)
   const fermerMenu = useCallback(() => setMenuOuvert(false), [])
 
-  if (!connecte) {
+  if (!session) {
     return <Navigate to="/connexion" replace />
   }
 
   return (
     <DroitsProvider>
-      <div className="flex h-dvh overflow-hidden bg-fond">
-        <Sidebar />
-        <PanneauMenu ouvert={menuOuvert} onFermer={fermerMenu} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <TopBar menuOuvert={menuOuvert} onOuvrirMenu={() => setMenuOuvert(true)} />
-          <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
-            <Outlet />
-          </main>
+      <TutorielProvider key={session.utilisateur.id} idUtilisateur={session.utilisateur.id}>
+        <div className="flex h-dvh overflow-hidden bg-fond">
+          <Sidebar />
+          <PanneauMenu ouvert={menuOuvert} onFermer={fermerMenu} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <TopBar menuOuvert={menuOuvert} onOuvrirMenu={() => setMenuOuvert(true)} />
+            <main
+              data-visite="contenu"
+              className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6"
+            >
+              <Outlet />
+            </main>
+          </div>
         </div>
-      </div>
+      </TutorielProvider>
     </DroitsProvider>
   )
 }

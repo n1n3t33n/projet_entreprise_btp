@@ -1,7 +1,10 @@
 // Traductions italiennes des écrans métier, indexées par le texte français.
 // Un texte absent s'affiche en français (voir tr.ts).
 
+import { TUTORIEL_IT } from '@/i18n/tutoriel.it'
+
 export const TEXTES_IT: Record<string, string> = {
+  ...TUTORIEL_IT,
   ' (délégation)': ' (delega)',
   ' · capacité {0}': ' · capacità {0}',
   'Accès non autorisé': 'Accesso non autorizzato',

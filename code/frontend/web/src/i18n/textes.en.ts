@@ -1,7 +1,10 @@
 // Traductions anglaises des écrans métier, indexées par le texte français.
 // Un texte absent s'affiche en français (voir tr.ts).
 
+import { TUTORIEL_EN } from '@/i18n/tutoriel.en'
+
 export const TEXTES_EN: Record<string, string> = {
+  ...TUTORIEL_EN,
   ' (délégation)': ' (delegated)',
   ' · capacité {0}': ' · capacity {0}',
   'Accès non autorisé': 'Access denied',

@@ -223,6 +223,7 @@ export function PageJournalExecution() {
       />
 
       <Card
+        repere="filtres-journal"
         titre={tr('Filtres')}
         icone={FunnelSimple}
         actions={
