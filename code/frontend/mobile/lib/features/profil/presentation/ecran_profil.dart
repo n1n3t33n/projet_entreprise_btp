@@ -16,6 +16,8 @@ import '../../../theme/palette.dart';
 import '../../auth/domain/profil_utilisateur.dart';
 import '../../shell/presentation/barre_navigation.dart';
 import '../../shell/presentation/racines.dart';
+import '../../tutoriel/domain/modeles.dart';
+import '../../tutoriel/presentation/reperes.dart';
 import '../../../theme/icones.dart';
 
 /// Profil de l'opérateur : identité, préférences d'affichage (langue, thème),
@@ -91,47 +93,50 @@ class EcranProfil extends ConsumerWidget {
             ),
             children: [
               Apparition(
-                child: Carte(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TitreSection(
-                        t.profilLangue,
-                        icone: PhosphorIconsRegular.translate,
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final langue in languesDisponibles)
-                            PuceChoix(
-                              libelle: _nomLangue(langue),
-                              selectionnee: preferences.langue == langue,
-                              onTap: () => controleur.definirLangue(langue),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: Jetons.espace4),
-                      TitreSection(
-                        t.profilTheme,
-                        icone: PhosphorIconsRegular.circleHalf,
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final mode in ThemeMode.values)
-                            PuceChoix(
-                              libelle: _nomTheme(t, mode),
-                              icone: _iconeTheme(mode),
-                              selectionnee: preferences.theme == mode,
-                              onTap: () => controleur.definirTheme(mode),
-                            ),
-                        ],
-                      ),
-                    ],
+                child: Repere(
+                  Reperes.langue,
+                  child: Carte(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TitreSection(
+                          t.profilLangue,
+                          icone: PhosphorIconsRegular.translate,
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final langue in languesDisponibles)
+                              PuceChoix(
+                                libelle: _nomLangue(langue),
+                                selectionnee: preferences.langue == langue,
+                                onTap: () => controleur.definirLangue(langue),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: Jetons.espace4),
+                        TitreSection(
+                          t.profilTheme,
+                          icone: PhosphorIconsRegular.circleHalf,
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final mode in ThemeMode.values)
+                              PuceChoix(
+                                libelle: _nomTheme(t, mode),
+                                icone: _iconeTheme(mode),
+                                selectionnee: preferences.theme == mode,
+                                onTap: () => controleur.definirTheme(mode),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -142,6 +147,17 @@ class EcranProfil extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Column(
                     children: [
+                      Repere(
+                        Reperes.aide,
+                        child: _Ligne(
+                          icone: PhosphorIconsRegular.question,
+                          titre: t.aideTitre,
+                          detail: t.aideProfil,
+                          onTap: () =>
+                              VisiteGuidee.maybeOf(context)?.ouvrirAide(),
+                        ),
+                      ),
+                      Divider(color: p.bordure, indent: 68),
                       _Ligne(
                         icone: PhosphorIconsRegular.arrowsClockwise,
                         titre: t.synchroTitre,

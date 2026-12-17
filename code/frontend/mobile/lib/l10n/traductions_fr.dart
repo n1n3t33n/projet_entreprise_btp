@@ -1352,4 +1352,268 @@ class TraductionsFr extends Traductions {
   @override
   String get chargementLong =>
       'C’est plus long que d’habitude : la lecture continue…';
+
+  @override
+  String visiteProgression(int n, int total) {
+    return 'Étape $n sur $total';
+  }
+
+  @override
+  String get visiteCommencer => 'Commencer';
+
+  @override
+  String get visitePasser => 'Passer la visite';
+
+  @override
+  String get visiteQuitter => 'Quitter la visite';
+
+  @override
+  String get visitePrecedent => 'Précédent';
+
+  @override
+  String get visiteSuivant => 'Suivant';
+
+  @override
+  String get visiteVoirMissions => 'Voir mes missions';
+
+  @override
+  String get aideTitre => 'Aide et prise en main';
+
+  @override
+  String get aideProfil => 'Revoir la visite et vos premières missions';
+
+  @override
+  String get aideRevoirVisite => 'Revoir la visite guidée';
+
+  @override
+  String get aideMissions => 'Vos premières missions';
+
+  @override
+  String aideMissionsFaites(int faites, int total) {
+    return '$faites sur $total';
+  }
+
+  @override
+  String get aideMissionsAide =>
+      'Cochez chaque mission une fois réalisée. Aucune ne modifie les données.';
+
+  @override
+  String get aideMissionsTerminees =>
+      'Tout est fait : vous connaissez l’essentiel.';
+
+  @override
+  String get aideYAller => 'Y aller';
+
+  @override
+  String aideYAllerMission(String mission) {
+    return 'Y aller : $mission';
+  }
+
+  @override
+  String get visiteBienvenueTitre => 'Bienvenue sur ChantierSync';
+
+  @override
+  String get visiteBienvenueMagasinier =>
+      'En une minute, voyons où lire le stock et enregistrer une sortie ou une réception.';
+
+  @override
+  String get visiteBienvenueGestionnaire =>
+      'En une minute, voyons où surveiller le magasin et examiner les sorties à valider.';
+
+  @override
+  String get visiteBienvenueTechnicien =>
+      'En une minute, voyons où trouver votre travail du jour et signaler un problème.';
+
+  @override
+  String get visiteBienvenueChef =>
+      'En une minute, voyons ce qui attend votre décision et où suivre les étapes.';
+
+  @override
+  String get visiteBienvenueResponsable =>
+      'En une minute, voyons où contrôler les étapes et lire l’avancement.';
+
+  @override
+  String get visiteOngletsTitre => 'Vos onglets';
+
+  @override
+  String get visiteOngletsTexte =>
+      'Touchez un onglet pour changer d’écran. Vous n’y trouvez que ce qui concerne votre rôle.';
+
+  @override
+  String get visiteSynchroTitre => 'Avec ou sans réseau';
+
+  @override
+  String get visiteSynchroTexte =>
+      'Travaillez normalement, même sans connexion. Ce bandeau dit si des saisies attendent encore d’être envoyées.';
+
+  @override
+  String get visiteMagasinTitre => 'L’état du magasin';
+
+  @override
+  String get visiteMagasinTexte =>
+      'Touchez un chiffre pour ouvrir la liste des articles, ou seulement ceux qui passent sous leur seuil.';
+
+  @override
+  String get visiteGestesStockTitre => 'Sortir, recevoir, compter';
+
+  @override
+  String get visiteGestesStockTexte =>
+      'Un raccourci par geste. Relisez avant de valider : un mouvement enregistré ne s’efface pas.';
+
+  @override
+  String get visiteSortiesTitre => 'Les sorties à valider';
+
+  @override
+  String get visiteSortiesTexte =>
+      'Les sorties qui demandent un accord attendent ici. Ouvrez-les pour les approuver ou les refuser.';
+
+  @override
+  String get visiteHistoriqueTitre => 'Tout ce qui a bougé';
+
+  @override
+  String get visiteHistoriqueTexte =>
+      'Cet onglet garde chaque entrée et chaque sortie, avec son auteur et son heure.';
+
+  @override
+  String get visiteFicheTitre => 'Votre travail du jour';
+
+  @override
+  String get visiteFicheTexte =>
+      'Les étapes qui vous sont confiées, et où vous en êtes. Le bouton ouvre la fiche de route complète.';
+
+  @override
+  String get visiteSignalerTitre => 'Avancer ou signaler';
+
+  @override
+  String get visiteSignalerTexte =>
+      'À gauche, votre étape en cours. À droite, déclarez un blocage : matériel manquant, panne, intempéries…';
+
+  @override
+  String get visiteActiviteTitre => 'Ce qui a été fait';
+
+  @override
+  String get visiteActiviteTexte =>
+      'Cet onglet garde les changements de chaque étape, avec leur heure.';
+
+  @override
+  String get visiteDecisionsTitre => 'Ce qui attend votre décision';
+
+  @override
+  String get visiteDecisionsTexte =>
+      'Les sorties de matériel à valider et les étapes à contrôler. Touchez une ligne pour ouvrir la liste.';
+
+  @override
+  String get visiteParcoursTitre => 'Le parcours des étapes';
+
+  @override
+  String get visiteParcoursTexte =>
+      'De la réalisation à la validation. Touchez un état pour voir les étapes concernées.';
+
+  @override
+  String get visiteStockChefTitre => 'Le stock en un geste';
+
+  @override
+  String get visiteStockChefTexte =>
+      'Cet onglet montre ce qu’il reste au magasin. Regardez-le avant de lancer une étape.';
+
+  @override
+  String get visiteControlesTitre => 'Les étapes à contrôler';
+
+  @override
+  String get visiteControlesTexte =>
+      'Les travaux déclarés terminés attendent ici votre contrôle.';
+
+  @override
+  String get visiteSyntheseTitre => 'L’avancement par métier';
+
+  @override
+  String get visiteSyntheseTexte =>
+      'Pour chaque corps d’état, la part des étapes déjà validées.';
+
+  @override
+  String get visiteLangueTitre => 'Langue et apparence';
+
+  @override
+  String get visiteLangueTexte =>
+      'Choisissez le français, l’anglais ou l’italien, et un affichage clair ou sombre.';
+
+  @override
+  String get visiteAideTitre => 'L’aide reste ici';
+
+  @override
+  String get visiteAideTexte =>
+      'Cette ligne rouvre la visite quand vous voulez et garde la liste de vos premières missions.';
+
+  @override
+  String get missionSeuilTitre => 'Repérer les articles sous leur seuil';
+
+  @override
+  String get missionSeuilAide =>
+      'Dans l’onglet Stock, touchez le chiffre « sous seuil ».';
+
+  @override
+  String get missionArticleTitre => 'Lire la fiche d’un article';
+
+  @override
+  String get missionArticleAide =>
+      'Dans l’onglet Stock, ouvrez la liste des articles et touchez-en un.';
+
+  @override
+  String get missionMouvementTitre => 'Retrouver un mouvement';
+
+  @override
+  String get missionMouvementAide =>
+      'Dans l’historique, cherchez un bon, un article ou une personne.';
+
+  @override
+  String get missionEnvoiTitre => 'Vérifier que tout est envoyé';
+
+  @override
+  String get missionEnvoiAide =>
+      'L’onglet Synchro liste ce qui attend encore le réseau.';
+
+  @override
+  String get missionSortieTitre => 'Lire une sortie à valider';
+
+  @override
+  String get missionSortieAide =>
+      'Dans l’onglet À valider, ouvrez les sorties et lisez-en une avant de décider.';
+
+  @override
+  String get missionFicheTitre => 'Parcourir la fiche de route';
+
+  @override
+  String get missionFicheAide =>
+      'Dans l’onglet Fiches, voyez toutes les étapes et leur état.';
+
+  @override
+  String get missionEtapeTitre => 'Lire le détail d’une étape';
+
+  @override
+  String get missionEtapeAide =>
+      'Touchez une étape pour voir le travail à faire et les contrôles prévus.';
+
+  @override
+  String get missionJournalTitre => 'Relire le journal d’étape';
+
+  @override
+  String get missionJournalOngletAide => 'Il s’ouvre avec l’onglet Historique.';
+
+  @override
+  String get missionJournalAccueilAide =>
+      'Dans l’onglet À valider, descendez jusqu’à la synthèse et ouvrez le journal.';
+
+  @override
+  String get missionControleTitre => 'Examiner une étape à contrôler';
+
+  @override
+  String get missionControleAide =>
+      'Dans l’onglet À valider, ouvrez les étapes à contrôler et lisez-en une.';
+
+  @override
+  String get missionBlocageTitre => 'Repérer les étapes bloquées';
+
+  @override
+  String get missionBlocageAide =>
+      'Dans l’onglet À valider, descendez jusqu’aux blocages en cours.';
 }

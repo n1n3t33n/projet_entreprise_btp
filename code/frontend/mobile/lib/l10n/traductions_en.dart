@@ -1344,4 +1344,267 @@ class TraductionsEn extends Traductions {
   @override
   String get chargementLong =>
       'This is taking longer than usual: still reading…';
+
+  @override
+  String visiteProgression(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get visiteCommencer => 'Start';
+
+  @override
+  String get visitePasser => 'Skip the tour';
+
+  @override
+  String get visiteQuitter => 'Leave the tour';
+
+  @override
+  String get visitePrecedent => 'Back';
+
+  @override
+  String get visiteSuivant => 'Next';
+
+  @override
+  String get visiteVoirMissions => 'See my missions';
+
+  @override
+  String get aideTitre => 'Help and getting started';
+
+  @override
+  String get aideProfil => 'Replay the tour and see your first missions';
+
+  @override
+  String get aideRevoirVisite => 'Replay the guided tour';
+
+  @override
+  String get aideMissions => 'Your first missions';
+
+  @override
+  String aideMissionsFaites(int faites, int total) {
+    return '$faites of $total';
+  }
+
+  @override
+  String get aideMissionsAide =>
+      'Tick each mission once done. None of them changes any data.';
+
+  @override
+  String get aideMissionsTerminees => 'All done: you know the essentials.';
+
+  @override
+  String get aideYAller => 'Go there';
+
+  @override
+  String aideYAllerMission(String mission) {
+    return 'Go there: $mission';
+  }
+
+  @override
+  String get visiteBienvenueTitre => 'Welcome to ChantierSync';
+
+  @override
+  String get visiteBienvenueMagasinier =>
+      'In one minute, let’s see where to read the stock and record goods out or a delivery.';
+
+  @override
+  String get visiteBienvenueGestionnaire =>
+      'In one minute, let’s see where to watch the store and examine the goods out to approve.';
+
+  @override
+  String get visiteBienvenueTechnicien =>
+      'In one minute, let’s see where to find today’s work and report a problem.';
+
+  @override
+  String get visiteBienvenueChef =>
+      'In one minute, let’s see what is waiting for your decision and where to follow the steps.';
+
+  @override
+  String get visiteBienvenueResponsable =>
+      'In one minute, let’s see where to check the steps and read the progress.';
+
+  @override
+  String get visiteOngletsTitre => 'Your tabs';
+
+  @override
+  String get visiteOngletsTexte =>
+      'Tap a tab to change screen. You only find what concerns your role.';
+
+  @override
+  String get visiteSynchroTitre => 'With or without network';
+
+  @override
+  String get visiteSynchroTexte =>
+      'Work as usual, even without a connection. This banner says whether entries are still waiting to be sent.';
+
+  @override
+  String get visiteMagasinTitre => 'The state of the store';
+
+  @override
+  String get visiteMagasinTexte =>
+      'Tap a figure to open the list of items, or only those below their threshold.';
+
+  @override
+  String get visiteGestesStockTitre => 'Issue, receive, count';
+
+  @override
+  String get visiteGestesStockTexte =>
+      'One shortcut per task. Check before you confirm: a recorded movement cannot be erased.';
+
+  @override
+  String get visiteSortiesTitre => 'Goods out to approve';
+
+  @override
+  String get visiteSortiesTexte =>
+      'Goods out that need an approval wait here. Open them to approve or refuse.';
+
+  @override
+  String get visiteHistoriqueTitre => 'Everything that moved';
+
+  @override
+  String get visiteHistoriqueTexte =>
+      'This tab keeps every movement in and out, with its author and time.';
+
+  @override
+  String get visiteFicheTitre => 'Your work today';
+
+  @override
+  String get visiteFicheTexte =>
+      'The steps assigned to you, and how far along you are. The button opens the full work sheet.';
+
+  @override
+  String get visiteSignalerTitre => 'Move on or report';
+
+  @override
+  String get visiteSignalerTexte =>
+      'On the left, your current step. On the right, report a blockage: missing material, breakdown, bad weather…';
+
+  @override
+  String get visiteActiviteTitre => 'What has been done';
+
+  @override
+  String get visiteActiviteTexte =>
+      'This tab keeps the changes made to each step, with their time.';
+
+  @override
+  String get visiteDecisionsTitre => 'Waiting for your decision';
+
+  @override
+  String get visiteDecisionsTexte =>
+      'Goods out to approve and steps to check. Tap a line to open the list.';
+
+  @override
+  String get visiteParcoursTitre => 'The path of the steps';
+
+  @override
+  String get visiteParcoursTexte =>
+      'From work to approval. Tap a status to see the steps concerned.';
+
+  @override
+  String get visiteStockChefTitre => 'The stock in one tap';
+
+  @override
+  String get visiteStockChefTexte =>
+      'This tab shows what is left in the store. Look at it before starting a step.';
+
+  @override
+  String get visiteControlesTitre => 'Steps to check';
+
+  @override
+  String get visiteControlesTexte =>
+      'Work reported as finished waits here for your check.';
+
+  @override
+  String get visiteSyntheseTitre => 'Progress by trade';
+
+  @override
+  String get visiteSyntheseTexte =>
+      'For each trade, the share of steps already approved.';
+
+  @override
+  String get visiteLangueTitre => 'Language and appearance';
+
+  @override
+  String get visiteLangueTexte =>
+      'Choose French, English or Italian, and a light or dark display.';
+
+  @override
+  String get visiteAideTitre => 'Help stays here';
+
+  @override
+  String get visiteAideTexte =>
+      'This line reopens the tour whenever you like and keeps the list of your first missions.';
+
+  @override
+  String get missionSeuilTitre => 'Spot the items below their threshold';
+
+  @override
+  String get missionSeuilAide =>
+      'In the Stock tab, tap the figure for items below threshold.';
+
+  @override
+  String get missionArticleTitre => 'Read an item’s details';
+
+  @override
+  String get missionArticleAide =>
+      'In the Stock tab, open the list of items and tap one.';
+
+  @override
+  String get missionMouvementTitre => 'Find a movement';
+
+  @override
+  String get missionMouvementAide =>
+      'In the history, search for a slip, an item or a person.';
+
+  @override
+  String get missionEnvoiTitre => 'Check that everything is sent';
+
+  @override
+  String get missionEnvoiAide =>
+      'The Sync tab lists what is still waiting for the network.';
+
+  @override
+  String get missionSortieTitre => 'Read goods out to approve';
+
+  @override
+  String get missionSortieAide =>
+      'In the approval tab, open the goods out and read one before deciding.';
+
+  @override
+  String get missionFicheTitre => 'Browse the work sheet';
+
+  @override
+  String get missionFicheAide =>
+      'In the Tasks tab, see all the steps and their status.';
+
+  @override
+  String get missionEtapeTitre => 'Read a step’s details';
+
+  @override
+  String get missionEtapeAide =>
+      'Tap a step to see the work to do and the planned checks.';
+
+  @override
+  String get missionJournalTitre => 'Read the step log';
+
+  @override
+  String get missionJournalOngletAide => 'It opens with the History tab.';
+
+  @override
+  String get missionJournalAccueilAide =>
+      'In the approval tab, scroll down to the summary and open the log.';
+
+  @override
+  String get missionControleTitre => 'Examine a step to check';
+
+  @override
+  String get missionControleAide =>
+      'In the approval tab, open the steps to check and read one.';
+
+  @override
+  String get missionBlocageTitre => 'Spot the blocked steps';
+
+  @override
+  String get missionBlocageAide =>
+      'In the approval tab, scroll down to the current blockages.';
 }

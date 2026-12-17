@@ -715,5 +715,107 @@
   "reessayer": "Réessayer",
   "erreurDonneesAide": "Les données de l'appareil n'ont pas pu être lues. Réessayez ; si le problème continue, prévenez l'administrateur.",
   "chargementDonnees": "Lecture des données de l'appareil",
-  "chargementLong": "C’est plus long que d’habitude : la lecture continue…"
+  "chargementLong": "C’est plus long que d’habitude : la lecture continue…",
+  "visiteProgression": "Étape {n} sur {total}",
+  "@visiteProgression": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "visiteCommencer": "Commencer",
+  "visitePasser": "Passer la visite",
+  "visiteQuitter": "Quitter la visite",
+  "visitePrecedent": "Précédent",
+  "visiteSuivant": "Suivant",
+  "visiteVoirMissions": "Voir mes missions",
+  "aideTitre": "Aide et prise en main",
+  "aideProfil": "Revoir la visite et vos premières missions",
+  "aideRevoirVisite": "Revoir la visite guidée",
+  "aideMissions": "Vos premières missions",
+  "aideMissionsFaites": "{faites} sur {total}",
+  "@aideMissionsFaites": {
+    "placeholders": {
+      "faites": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aideMissionsAide": "Cochez chaque mission une fois réalisée. Aucune ne modifie les données.",
+  "aideMissionsTerminees": "Tout est fait : vous connaissez l’essentiel.",
+  "aideYAller": "Y aller",
+  "aideYAllerMission": "Y aller : {mission}",
+  "@aideYAllerMission": {
+    "placeholders": {
+      "mission": {
+        "type": "String"
+      }
+    }
+  },
+  "visiteBienvenueTitre": "Bienvenue sur ChantierSync",
+  "visiteBienvenueMagasinier": "En une minute, voyons où lire le stock et enregistrer une sortie ou une réception.",
+  "visiteBienvenueGestionnaire": "En une minute, voyons où surveiller le magasin et examiner les sorties à valider.",
+  "visiteBienvenueTechnicien": "En une minute, voyons où trouver votre travail du jour et signaler un problème.",
+  "visiteBienvenueChef": "En une minute, voyons ce qui attend votre décision et où suivre les étapes.",
+  "visiteBienvenueResponsable": "En une minute, voyons où contrôler les étapes et lire l’avancement.",
+  "visiteOngletsTitre": "Vos onglets",
+  "visiteOngletsTexte": "Touchez un onglet pour changer d’écran. Vous n’y trouvez que ce qui concerne votre rôle.",
+  "visiteSynchroTitre": "Avec ou sans réseau",
+  "visiteSynchroTexte": "Travaillez normalement, même sans connexion. Ce bandeau dit si des saisies attendent encore d’être envoyées.",
+  "visiteMagasinTitre": "L’état du magasin",
+  "visiteMagasinTexte": "Touchez un chiffre pour ouvrir la liste des articles, ou seulement ceux qui passent sous leur seuil.",
+  "visiteGestesStockTitre": "Sortir, recevoir, compter",
+  "visiteGestesStockTexte": "Un raccourci par geste. Relisez avant de valider : un mouvement enregistré ne s’efface pas.",
+  "visiteSortiesTitre": "Les sorties à valider",
+  "visiteSortiesTexte": "Les sorties qui demandent un accord attendent ici. Ouvrez-les pour les approuver ou les refuser.",
+  "visiteHistoriqueTitre": "Tout ce qui a bougé",
+  "visiteHistoriqueTexte": "Cet onglet garde chaque entrée et chaque sortie, avec son auteur et son heure.",
+  "visiteFicheTitre": "Votre travail du jour",
+  "visiteFicheTexte": "Les étapes qui vous sont confiées, et où vous en êtes. Le bouton ouvre la fiche de route complète.",
+  "visiteSignalerTitre": "Avancer ou signaler",
+  "visiteSignalerTexte": "À gauche, votre étape en cours. À droite, déclarez un blocage : matériel manquant, panne, intempéries…",
+  "visiteActiviteTitre": "Ce qui a été fait",
+  "visiteActiviteTexte": "Cet onglet garde les changements de chaque étape, avec leur heure.",
+  "visiteDecisionsTitre": "Ce qui attend votre décision",
+  "visiteDecisionsTexte": "Les sorties de matériel à valider et les étapes à contrôler. Touchez une ligne pour ouvrir la liste.",
+  "visiteParcoursTitre": "Le parcours des étapes",
+  "visiteParcoursTexte": "De la réalisation à la validation. Touchez un état pour voir les étapes concernées.",
+  "visiteStockChefTitre": "Le stock en un geste",
+  "visiteStockChefTexte": "Cet onglet montre ce qu’il reste au magasin. Regardez-le avant de lancer une étape.",
+  "visiteControlesTitre": "Les étapes à contrôler",
+  "visiteControlesTexte": "Les travaux déclarés terminés attendent ici votre contrôle.",
+  "visiteSyntheseTitre": "L’avancement par métier",
+  "visiteSyntheseTexte": "Pour chaque corps d’état, la part des étapes déjà validées.",
+  "visiteLangueTitre": "Langue et apparence",
+  "visiteLangueTexte": "Choisissez le français, l’anglais ou l’italien, et un affichage clair ou sombre.",
+  "visiteAideTitre": "L’aide reste ici",
+  "visiteAideTexte": "Cette ligne rouvre la visite quand vous voulez et garde la liste de vos premières missions.",
+  "missionSeuilTitre": "Repérer les articles sous leur seuil",
+  "missionSeuilAide": "Dans l’onglet Stock, touchez le chiffre « sous seuil ».",
+  "missionArticleTitre": "Lire la fiche d’un article",
+  "missionArticleAide": "Dans l’onglet Stock, ouvrez la liste des articles et touchez-en un.",
+  "missionMouvementTitre": "Retrouver un mouvement",
+  "missionMouvementAide": "Dans l’historique, cherchez un bon, un article ou une personne.",
+  "missionEnvoiTitre": "Vérifier que tout est envoyé",
+  "missionEnvoiAide": "L’onglet Synchro liste ce qui attend encore le réseau.",
+  "missionSortieTitre": "Lire une sortie à valider",
+  "missionSortieAide": "Dans l’onglet À valider, ouvrez les sorties et lisez-en une avant de décider.",
+  "missionFicheTitre": "Parcourir la fiche de route",
+  "missionFicheAide": "Dans l’onglet Fiches, voyez toutes les étapes et leur état.",
+  "missionEtapeTitre": "Lire le détail d’une étape",
+  "missionEtapeAide": "Touchez une étape pour voir le travail à faire et les contrôles prévus.",
+  "missionJournalTitre": "Relire le journal d’étape",
+  "missionJournalOngletAide": "Il s’ouvre avec l’onglet Historique.",
+  "missionJournalAccueilAide": "Dans l’onglet À valider, descendez jusqu’à la synthèse et ouvrez le journal.",
+  "missionControleTitre": "Examiner une étape à contrôler",
+  "missionControleAide": "Dans l’onglet À valider, ouvrez les étapes à contrôler et lisez-en une.",
+  "missionBlocageTitre": "Repérer les étapes bloquées",
+  "missionBlocageAide": "Dans l’onglet À valider, descendez jusqu’aux blocages en cours."
 }

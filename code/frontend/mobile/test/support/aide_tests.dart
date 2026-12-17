@@ -11,6 +11,9 @@ import 'package:chantiersync_mobile/features/auth/domain/etat_auth.dart';
 import 'package:chantiersync_mobile/features/auth/domain/profil_utilisateur.dart';
 import 'package:chantiersync_mobile/features/auth/application/controleur_auth.dart';
 import 'package:chantiersync_mobile/features/sync/data/depot_file_envoi.dart';
+import 'package:chantiersync_mobile/features/tutoriel/application/etat_tutoriel.dart';
+import 'package:chantiersync_mobile/features/tutoriel/data/depot_progression.dart';
+import 'package:chantiersync_mobile/features/tutoriel/domain/progression.dart';
 import 'package:chantiersync_mobile/l10n/traductions.dart';
 import 'package:chantiersync_mobile/theme/theme_app.dart';
 import 'package:flutter/material.dart';
@@ -65,6 +68,7 @@ List<Override> doublures({
   DepotSession? session,
   EtatAuth? etat,
   Preferences preferences = const Preferences(),
+  DepotProgression? tutoriel,
 }) {
   return [
     magasinDocumentsProvider.overrideWithValue(
@@ -74,6 +78,11 @@ List<Override> doublures({
     depotSessionProvider.overrideWithValue(session ?? DepotSessionMemoire()),
     idAppareilProvider.overrideWithValue('T-841'),
     preferencesInitialesProvider.overrideWithValue(preferences),
+    // Visite déjà vue par défaut : elle couvrirait l'écran testé.
+    depotProgressionProvider.overrideWithValue(
+      tutoriel ??
+          DepotProgressionMemoire(const ProgressionTutoriel(visiteVue: true)),
+    ),
     if (etat != null)
       controleurAuthProvider.overrideWith(() => ControleurAuthFige(etat)),
   ];

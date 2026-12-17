@@ -2409,6 +2409,456 @@ abstract class Traductions {
   /// In fr, this message translates to:
   /// **'C’est plus long que d’habitude : la lecture continue…'**
   String get chargementLong;
+
+  /// No description provided for @visiteProgression.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {n} sur {total}'**
+  String visiteProgression(int n, int total);
+
+  /// No description provided for @visiteCommencer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer'**
+  String get visiteCommencer;
+
+  /// No description provided for @visitePasser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer la visite'**
+  String get visitePasser;
+
+  /// No description provided for @visiteQuitter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter la visite'**
+  String get visiteQuitter;
+
+  /// No description provided for @visitePrecedent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précédent'**
+  String get visitePrecedent;
+
+  /// No description provided for @visiteSuivant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get visiteSuivant;
+
+  /// No description provided for @visiteVoirMissions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes missions'**
+  String get visiteVoirMissions;
+
+  /// No description provided for @aideTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide et prise en main'**
+  String get aideTitre;
+
+  /// No description provided for @aideProfil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revoir la visite et vos premières missions'**
+  String get aideProfil;
+
+  /// No description provided for @aideRevoirVisite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revoir la visite guidée'**
+  String get aideRevoirVisite;
+
+  /// No description provided for @aideMissions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos premières missions'**
+  String get aideMissions;
+
+  /// No description provided for @aideMissionsFaites.
+  ///
+  /// In fr, this message translates to:
+  /// **'{faites} sur {total}'**
+  String aideMissionsFaites(int faites, int total);
+
+  /// No description provided for @aideMissionsAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez chaque mission une fois réalisée. Aucune ne modifie les données.'**
+  String get aideMissionsAide;
+
+  /// No description provided for @aideMissionsTerminees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est fait : vous connaissez l’essentiel.'**
+  String get aideMissionsTerminees;
+
+  /// No description provided for @aideYAller.
+  ///
+  /// In fr, this message translates to:
+  /// **'Y aller'**
+  String get aideYAller;
+
+  /// No description provided for @aideYAllerMission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Y aller : {mission}'**
+  String aideYAllerMission(String mission);
+
+  /// No description provided for @visiteBienvenueTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue sur ChantierSync'**
+  String get visiteBienvenueTitre;
+
+  /// No description provided for @visiteBienvenueMagasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'En une minute, voyons où lire le stock et enregistrer une sortie ou une réception.'**
+  String get visiteBienvenueMagasinier;
+
+  /// No description provided for @visiteBienvenueGestionnaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'En une minute, voyons où surveiller le magasin et examiner les sorties à valider.'**
+  String get visiteBienvenueGestionnaire;
+
+  /// No description provided for @visiteBienvenueTechnicien.
+  ///
+  /// In fr, this message translates to:
+  /// **'En une minute, voyons où trouver votre travail du jour et signaler un problème.'**
+  String get visiteBienvenueTechnicien;
+
+  /// No description provided for @visiteBienvenueChef.
+  ///
+  /// In fr, this message translates to:
+  /// **'En une minute, voyons ce qui attend votre décision et où suivre les étapes.'**
+  String get visiteBienvenueChef;
+
+  /// No description provided for @visiteBienvenueResponsable.
+  ///
+  /// In fr, this message translates to:
+  /// **'En une minute, voyons où contrôler les étapes et lire l’avancement.'**
+  String get visiteBienvenueResponsable;
+
+  /// No description provided for @visiteOngletsTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos onglets'**
+  String get visiteOngletsTitre;
+
+  /// No description provided for @visiteOngletsTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez un onglet pour changer d’écran. Vous n’y trouvez que ce qui concerne votre rôle.'**
+  String get visiteOngletsTexte;
+
+  /// No description provided for @visiteSynchroTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec ou sans réseau'**
+  String get visiteSynchroTitre;
+
+  /// No description provided for @visiteSynchroTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travaillez normalement, même sans connexion. Ce bandeau dit si des saisies attendent encore d’être envoyées.'**
+  String get visiteSynchroTexte;
+
+  /// No description provided for @visiteMagasinTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’état du magasin'**
+  String get visiteMagasinTitre;
+
+  /// No description provided for @visiteMagasinTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez un chiffre pour ouvrir la liste des articles, ou seulement ceux qui passent sous leur seuil.'**
+  String get visiteMagasinTexte;
+
+  /// No description provided for @visiteGestesStockTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortir, recevoir, compter'**
+  String get visiteGestesStockTitre;
+
+  /// No description provided for @visiteGestesStockTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un raccourci par geste. Relisez avant de valider : un mouvement enregistré ne s’efface pas.'**
+  String get visiteGestesStockTexte;
+
+  /// No description provided for @visiteSortiesTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les sorties à valider'**
+  String get visiteSortiesTitre;
+
+  /// No description provided for @visiteSortiesTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les sorties qui demandent un accord attendent ici. Ouvrez-les pour les approuver ou les refuser.'**
+  String get visiteSortiesTexte;
+
+  /// No description provided for @visiteHistoriqueTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout ce qui a bougé'**
+  String get visiteHistoriqueTitre;
+
+  /// No description provided for @visiteHistoriqueTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet onglet garde chaque entrée et chaque sortie, avec son auteur et son heure.'**
+  String get visiteHistoriqueTexte;
+
+  /// No description provided for @visiteFicheTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre travail du jour'**
+  String get visiteFicheTitre;
+
+  /// No description provided for @visiteFicheTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les étapes qui vous sont confiées, et où vous en êtes. Le bouton ouvre la fiche de route complète.'**
+  String get visiteFicheTexte;
+
+  /// No description provided for @visiteSignalerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancer ou signaler'**
+  String get visiteSignalerTitre;
+
+  /// No description provided for @visiteSignalerTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'À gauche, votre étape en cours. À droite, déclarez un blocage : matériel manquant, panne, intempéries…'**
+  String get visiteSignalerTexte;
+
+  /// No description provided for @visiteActiviteTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui a été fait'**
+  String get visiteActiviteTitre;
+
+  /// No description provided for @visiteActiviteTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet onglet garde les changements de chaque étape, avec leur heure.'**
+  String get visiteActiviteTexte;
+
+  /// No description provided for @visiteDecisionsTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui attend votre décision'**
+  String get visiteDecisionsTitre;
+
+  /// No description provided for @visiteDecisionsTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les sorties de matériel à valider et les étapes à contrôler. Touchez une ligne pour ouvrir la liste.'**
+  String get visiteDecisionsTexte;
+
+  /// No description provided for @visiteParcoursTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le parcours des étapes'**
+  String get visiteParcoursTitre;
+
+  /// No description provided for @visiteParcoursTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'De la réalisation à la validation. Touchez un état pour voir les étapes concernées.'**
+  String get visiteParcoursTexte;
+
+  /// No description provided for @visiteStockChefTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le stock en un geste'**
+  String get visiteStockChefTitre;
+
+  /// No description provided for @visiteStockChefTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet onglet montre ce qu’il reste au magasin. Regardez-le avant de lancer une étape.'**
+  String get visiteStockChefTexte;
+
+  /// No description provided for @visiteControlesTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les étapes à contrôler'**
+  String get visiteControlesTitre;
+
+  /// No description provided for @visiteControlesTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les travaux déclarés terminés attendent ici votre contrôle.'**
+  String get visiteControlesTexte;
+
+  /// No description provided for @visiteSyntheseTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’avancement par métier'**
+  String get visiteSyntheseTitre;
+
+  /// No description provided for @visiteSyntheseTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour chaque corps d’état, la part des étapes déjà validées.'**
+  String get visiteSyntheseTexte;
+
+  /// No description provided for @visiteLangueTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue et apparence'**
+  String get visiteLangueTitre;
+
+  /// No description provided for @visiteLangueTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le français, l’anglais ou l’italien, et un affichage clair ou sombre.'**
+  String get visiteLangueTexte;
+
+  /// No description provided for @visiteAideTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’aide reste ici'**
+  String get visiteAideTitre;
+
+  /// No description provided for @visiteAideTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette ligne rouvre la visite quand vous voulez et garde la liste de vos premières missions.'**
+  String get visiteAideTexte;
+
+  /// No description provided for @missionSeuilTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Repérer les articles sous leur seuil'**
+  String get missionSeuilTitre;
+
+  /// No description provided for @missionSeuilAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’onglet Stock, touchez le chiffre « sous seuil ».'**
+  String get missionSeuilAide;
+
+  /// No description provided for @missionArticleTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire la fiche d’un article'**
+  String get missionArticleTitre;
+
+  /// No description provided for @missionArticleAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’onglet Stock, ouvrez la liste des articles et touchez-en un.'**
+  String get missionArticleAide;
+
+  /// No description provided for @missionMouvementTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retrouver un mouvement'**
+  String get missionMouvementTitre;
+
+  /// No description provided for @missionMouvementAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’historique, cherchez un bon, un article ou une personne.'**
+  String get missionMouvementAide;
+
+  /// No description provided for @missionEnvoiTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier que tout est envoyé'**
+  String get missionEnvoiTitre;
+
+  /// No description provided for @missionEnvoiAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’onglet Synchro liste ce qui attend encore le réseau.'**
+  String get missionEnvoiAide;
+
+  /// No description provided for @missionSortieTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire une sortie à valider'**
+  String get missionSortieTitre;
+
+  /// No description provided for @missionSortieAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’onglet À valider, ouvrez les sorties et lisez-en une avant de décider.'**
+  String get missionSortieAide;
+
+  /// No description provided for @missionFicheTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parcourir la fiche de route'**
+  String get missionFicheTitre;
+
+  /// No description provided for @missionFicheAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’onglet Fiches, voyez toutes les étapes et leur état.'**
+  String get missionFicheAide;
+
+  /// No description provided for @missionEtapeTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire le détail d’une étape'**
+  String get missionEtapeTitre;
+
+  /// No description provided for @missionEtapeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez une étape pour voir le travail à faire et les contrôles prévus.'**
+  String get missionEtapeAide;
+
+  /// No description provided for @missionJournalTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relire le journal d’étape'**
+  String get missionJournalTitre;
+
+  /// No description provided for @missionJournalOngletAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il s’ouvre avec l’onglet Historique.'**
+  String get missionJournalOngletAide;
+
+  /// No description provided for @missionJournalAccueilAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’onglet À valider, descendez jusqu’à la synthèse et ouvrez le journal.'**
+  String get missionJournalAccueilAide;
+
+  /// No description provided for @missionControleTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Examiner une étape à contrôler'**
+  String get missionControleTitre;
+
+  /// No description provided for @missionControleAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’onglet À valider, ouvrez les étapes à contrôler et lisez-en une.'**
+  String get missionControleAide;
+
+  /// No description provided for @missionBlocageTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Repérer les étapes bloquées'**
+  String get missionBlocageTitre;
+
+  /// No description provided for @missionBlocageAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’onglet À valider, descendez jusqu’aux blocages en cours.'**
+  String get missionBlocageAide;
 }
 
 class _TraductionsDelegate extends LocalizationsDelegate<Traductions> {

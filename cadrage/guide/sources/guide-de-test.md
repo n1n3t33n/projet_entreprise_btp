@@ -135,6 +135,9 @@ Lancez `npm run dev` dans `code\frontend\web`, ouvrez
 `http://localhost:5173`, puis pour chaque ligne : connectez-vous, faites
 l'action, comparez au résultat attendu, déconnectez-vous.
 
+À la première connexion de chaque compte, la visite guidée s'ouvre : cliquez
+sur **Passer la visite**, sauf pour W21 et W22 qui la vérifient.
+
 | # | Compte | Action | Résultat attendu |
 | --- | --- | --- | --- |
 | W1 | `y.bamba` + mauvais mot de passe | se connecter | message d'erreur, pas de connexion |
@@ -157,12 +160,15 @@ l'action, comparez au résultat attendu, déconnectez-vous.
 | W18 | `y.bamba` | Référentiels › Catalogue › un article › photo (JPEG ou PNG) | « Photo enregistrée » ; la photo remplace l'illustration de la famille ; « Photo retirée » au retrait |
 | W19 | tout compte | réduire la fenêtre à 360 px de large | aucun texte coupé ni débordement horizontal |
 | W20 | `y.bamba` | Administration › Réglages : mettre 5 à « Lignes par page dans les listes », Enregistrer ; ouvrir Référentiels ; revenir et Rétablir | 5 lignes par page, changement inscrit au journal d'audit, puis retour à 12 ; la valeur 3 est refusée |
+| W21 | chacun des cinq comptes, dans une fenêtre de navigation privée | se connecter, « Commencer », puis « Suivant » jusqu'au bout | 5 à 8 étapes ; chacune éclaire l'écran dont elle parle ; la dernière ouvre « Vos premières missions » ; après rechargement, la visite ne revient pas |
+| W22 | `a.kouassi` | Aide (en haut à droite) : cocher une mission, « Y aller », recharger la page, rouvrir l'aide, « Revoir la visite guidée » | la mission reste cochée, le bon écran s'ouvre, la visite recommence ; Échap la ferme |
+| W23 | tout compte | fenêtre à 360 px de large : ouvrir le menu (en haut à gauche), choisir un écran | le menu passe par-dessus la page, puis se ferme |
 
 ### 2.2 Application mobile
 
 Lancez `flutter run` (téléphone ou émulateur). Pour chaque compte, le mot
 de passe est `ChantierSync2026!` ; à la première connexion, définissez un
-PIN à 6 chiffres.
+PIN à 6 chiffres, puis touchez **Passer la visite** (sauf pour M17).
 
 | # | Compte | Action | Résultat attendu |
 | --- | --- | --- | --- |
@@ -182,6 +188,9 @@ PIN à 6 chiffres.
 | M14 | tout compte | changer d'onglet après avoir fait défiler une liste, puis revenir | la liste est restée à la même position |
 | M15 | tout compte | réglages du téléphone : texte au plus grand, langue italienne | aucun texte coupé au milieu d'un mot, aucun débordement (bandes jaunes et noires) |
 | M16 | `magasinier` | Stock › Registre | chaque article a l'illustration de sa famille (ciment, acier, plomberie…) |
+| M17 | chacun des cinq comptes | première ouverture : « Commencer », puis « Suivant » jusqu'au bout | 8 étapes ; chacune éclaire la zone dont elle parle ; la dernière ouvre « Vos premières missions » |
+| M18 | `magasinier` | Profil › Aide et prise en main : cocher une mission, « Y aller », verrouiller puis rouvrir l'application | la mission reste cochée, la visite ne se rouvre pas seule |
+| M19 | tout compte | relancer la visite, puis bouton retour du téléphone | la visite se ferme, l'application reste ouverte |
 
 > M11 et la révocation d'un téléphone ne prennent tout leur sens qu'avec le
 > serveur réel : à refaire après le branchement.

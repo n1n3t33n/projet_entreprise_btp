@@ -259,6 +259,11 @@ abstract final class PhosphorIconsRegular {
     fontFamily: _familleRegular,
     matchTextDirection: true,
   );
+  static const IconData question = IconData(
+    0xe3e8,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
   static const IconData receipt = IconData(
     0xe3ec,
     fontFamily: _familleRegular,
@@ -417,6 +422,11 @@ abstract final class PhosphorIconsRegular {
   );
   static const IconData wall = IconData(
     0xe688,
+    fontFamily: _familleRegular,
+    matchTextDirection: true,
+  );
+  static const IconData x = IconData(
+    0xe4f6,
     fontFamily: _familleRegular,
     matchTextDirection: true,
   );
