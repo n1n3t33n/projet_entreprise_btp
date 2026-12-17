@@ -1354,4 +1354,267 @@ class TraductionsIt extends Traductions {
 
   @override
   String get chargementLong => 'Ci vuole più del solito: la lettura continua…';
+
+  @override
+  String visiteProgression(int n, int total) {
+    return 'Passo $n di $total';
+  }
+
+  @override
+  String get visiteCommencer => 'Inizia';
+
+  @override
+  String get visitePasser => 'Salta la visita';
+
+  @override
+  String get visiteQuitter => 'Esci dalla visita';
+
+  @override
+  String get visitePrecedent => 'Indietro';
+
+  @override
+  String get visiteSuivant => 'Avanti';
+
+  @override
+  String get visiteVoirMissions => 'Vedi le missioni';
+
+  @override
+  String get aideTitre => 'Aiuto e primi passi';
+
+  @override
+  String get aideProfil => 'Rivedi la visita e le tue prime missioni';
+
+  @override
+  String get aideRevoirVisite => 'Rivedi la visita guidata';
+
+  @override
+  String get aideMissions => 'Le tue prime missioni';
+
+  @override
+  String aideMissionsFaites(int faites, int total) {
+    return '$faites di $total';
+  }
+
+  @override
+  String get aideMissionsAide =>
+      'Spunta ogni missione una volta completata. Nessuna modifica i dati.';
+
+  @override
+  String get aideMissionsTerminees => 'Tutto fatto: conosci l’essenziale.';
+
+  @override
+  String get aideYAller => 'Vai';
+
+  @override
+  String aideYAllerMission(String mission) {
+    return 'Vai: $mission';
+  }
+
+  @override
+  String get visiteBienvenueTitre => 'Benvenuto su ChantierSync';
+
+  @override
+  String get visiteBienvenueMagasinier =>
+      'In un minuto vediamo dove leggere le scorte e registrare un’uscita o un ricevimento.';
+
+  @override
+  String get visiteBienvenueGestionnaire =>
+      'In un minuto vediamo dove controllare il magazzino ed esaminare le uscite da approvare.';
+
+  @override
+  String get visiteBienvenueTechnicien =>
+      'In un minuto vediamo dove trovare il lavoro di oggi e segnalare un problema.';
+
+  @override
+  String get visiteBienvenueChef =>
+      'In un minuto vediamo che cosa attende la tua decisione e dove seguire le fasi.';
+
+  @override
+  String get visiteBienvenueResponsable =>
+      'In un minuto vediamo dove controllare le fasi e leggere l’avanzamento.';
+
+  @override
+  String get visiteOngletsTitre => 'Le tue schede';
+
+  @override
+  String get visiteOngletsTexte =>
+      'Tocca una scheda per cambiare schermata. Trovi solo ciò che riguarda il tuo ruolo.';
+
+  @override
+  String get visiteSynchroTitre => 'Con o senza rete';
+
+  @override
+  String get visiteSynchroTexte =>
+      'Lavora normalmente, anche senza connessione. Questa fascia dice se ci sono dati ancora da inviare.';
+
+  @override
+  String get visiteMagasinTitre => 'Lo stato del magazzino';
+
+  @override
+  String get visiteMagasinTexte =>
+      'Tocca una cifra per aprire l’elenco degli articoli, o solo quelli sotto soglia.';
+
+  @override
+  String get visiteGestesStockTitre => 'Prelevare, ricevere, contare';
+
+  @override
+  String get visiteGestesStockTexte =>
+      'Una scorciatoia per ogni operazione. Rileggi prima di confermare: un movimento registrato non si cancella.';
+
+  @override
+  String get visiteSortiesTitre => 'Le uscite da approvare';
+
+  @override
+  String get visiteSortiesTexte =>
+      'Le uscite che richiedono un’approvazione attendono qui. Aprile per approvarle o rifiutarle.';
+
+  @override
+  String get visiteHistoriqueTitre => 'Tutto ciò che si è mosso';
+
+  @override
+  String get visiteHistoriqueTexte =>
+      'Questa scheda conserva ogni entrata e ogni uscita, con autore e ora.';
+
+  @override
+  String get visiteFicheTitre => 'Il tuo lavoro di oggi';
+
+  @override
+  String get visiteFicheTexte =>
+      'Le fasi che ti sono affidate e a che punto sei. Il pulsante apre la scheda di lavoro completa.';
+
+  @override
+  String get visiteSignalerTitre => 'Avanzare o segnalare';
+
+  @override
+  String get visiteSignalerTexte =>
+      'A sinistra, la fase in corso. A destra, segnala un blocco: materiale mancante, guasto, maltempo…';
+
+  @override
+  String get visiteActiviteTitre => 'Che cosa è stato fatto';
+
+  @override
+  String get visiteActiviteTexte =>
+      'Questa scheda conserva le modifiche di ogni fase, con l’ora.';
+
+  @override
+  String get visiteDecisionsTitre => 'In attesa della tua decisione';
+
+  @override
+  String get visiteDecisionsTexte =>
+      'Le uscite di materiale da approvare e le fasi da controllare. Tocca una riga per aprire l’elenco.';
+
+  @override
+  String get visiteParcoursTitre => 'Il percorso delle fasi';
+
+  @override
+  String get visiteParcoursTexte =>
+      'Dall’esecuzione all’approvazione. Tocca uno stato per vedere le fasi interessate.';
+
+  @override
+  String get visiteStockChefTitre => 'Le scorte con un tocco';
+
+  @override
+  String get visiteStockChefTexte =>
+      'Questa scheda mostra che cosa resta in magazzino. Guardala prima di avviare una fase.';
+
+  @override
+  String get visiteControlesTitre => 'Le fasi da controllare';
+
+  @override
+  String get visiteControlesTexte =>
+      'I lavori dichiarati terminati attendono qui il tuo controllo.';
+
+  @override
+  String get visiteSyntheseTitre => 'L’avanzamento per mestiere';
+
+  @override
+  String get visiteSyntheseTexte =>
+      'Per ogni categoria di lavori, la quota di fasi già approvate.';
+
+  @override
+  String get visiteLangueTitre => 'Lingua e aspetto';
+
+  @override
+  String get visiteLangueTexte =>
+      'Scegli francese, inglese o italiano, e un aspetto chiaro o scuro.';
+
+  @override
+  String get visiteAideTitre => 'L’aiuto resta qui';
+
+  @override
+  String get visiteAideTexte =>
+      'Questa riga riapre la visita quando vuoi e conserva l’elenco delle tue prime missioni.';
+
+  @override
+  String get missionSeuilTitre => 'Individuare gli articoli sotto soglia';
+
+  @override
+  String get missionSeuilAide =>
+      'Nella scheda delle scorte, tocca la cifra degli articoli sotto soglia.';
+
+  @override
+  String get missionArticleTitre => 'Leggere la scheda di un articolo';
+
+  @override
+  String get missionArticleAide =>
+      'Nella scheda delle scorte, apri l’elenco degli articoli e toccane uno.';
+
+  @override
+  String get missionMouvementTitre => 'Ritrovare un movimento';
+
+  @override
+  String get missionMouvementAide =>
+      'Nello storico, cerca un buono, un articolo o una persona.';
+
+  @override
+  String get missionEnvoiTitre => 'Verificare che tutto sia inviato';
+
+  @override
+  String get missionEnvoiAide =>
+      'La scheda di sincronizzazione elenca ciò che attende ancora la rete.';
+
+  @override
+  String get missionSortieTitre => 'Leggere un’uscita da approvare';
+
+  @override
+  String get missionSortieAide =>
+      'Nella scheda delle approvazioni, apri le uscite e leggine una prima di decidere.';
+
+  @override
+  String get missionFicheTitre => 'Scorrere la scheda di lavoro';
+
+  @override
+  String get missionFicheAide =>
+      'Nella scheda delle attività, guarda tutte le fasi e il loro stato.';
+
+  @override
+  String get missionEtapeTitre => 'Leggere il dettaglio di una fase';
+
+  @override
+  String get missionEtapeAide =>
+      'Tocca una fase per vedere il lavoro da fare e i controlli previsti.';
+
+  @override
+  String get missionJournalTitre => 'Rileggere il registro delle fasi';
+
+  @override
+  String get missionJournalOngletAide => 'Si apre con la scheda dello storico.';
+
+  @override
+  String get missionJournalAccueilAide =>
+      'Nella scheda delle approvazioni, scendi fino alla sintesi e apri il registro.';
+
+  @override
+  String get missionControleTitre => 'Esaminare una fase da controllare';
+
+  @override
+  String get missionControleAide =>
+      'Nella scheda delle approvazioni, apri le fasi da controllare e leggine una.';
+
+  @override
+  String get missionBlocageTitre => 'Individuare le fasi bloccate';
+
+  @override
+  String get missionBlocageAide =>
+      'Nella scheda delle approvazioni, scendi fino ai blocchi in corso.';
 }

@@ -21,6 +21,8 @@ import '../domain/modeles.dart';
 import 'ecrans_etapes.dart';
 import 'ecrans_suivi.dart';
 import 'elements_avancement.dart';
+import '../../tutoriel/domain/modeles.dart';
+import '../../tutoriel/presentation/reperes.dart';
 import '../../../theme/icones.dart';
 
 /// Carte d'avancement d'un ensemble d'étapes : pourcentage et répartition.
@@ -193,43 +195,51 @@ class AccueilTechnicien extends ConsumerWidget {
       sousTitre: lotDemo,
       sources: [toutesEtapesProvider],
       blocs: [
-        _CarteProgression(
-          titre: t.maFicheDuJour,
-          etapes: etapes,
-          onOuvrir: () => ouvrirEcran<void>(context, const EcranFicheRoute()),
+        Repere(
+          Reperes.principal,
+          child: _CarteProgression(
+            titre: t.maFicheDuJour,
+            etapes: etapes,
+            onOuvrir: () => ouvrirEcran<void>(context, const EcranFicheRoute()),
+          ),
         ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: TuileAction(
-                // Sans pointage (masqué en v1, A7), la tuile ouvre
-                // simplement l'étape en cours.
-                icone: pointage
-                    ? PhosphorIconsRegular.timer
-                    : PhosphorIconsRegular.hammer,
-                libelle: pointage ? t.pointageRapide : t.etapeEnCoursRapide,
-                onTap: cible == null
-                    ? null
-                    : () =>
-                          ouvrirEcran<void>(context, EcranEtape(id: cible.id)),
+        Repere(
+          Reperes.raccourcis,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TuileAction(
+                  // Sans pointage (masqué en v1, A7), la tuile ouvre
+                  // simplement l'étape en cours.
+                  icone: pointage
+                      ? PhosphorIconsRegular.timer
+                      : PhosphorIconsRegular.hammer,
+                  libelle: pointage ? t.pointageRapide : t.etapeEnCoursRapide,
+                  onTap: cible == null
+                      ? null
+                      : () => ouvrirEcran<void>(
+                          context,
+                          EcranEtape(id: cible.id),
+                        ),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: TuileAction(
-                icone: PhosphorIconsRegular.warningOctagon,
-                libelle: t.declarerBlocage,
-                ton: Ton.danger,
-                onTap: cible == null
-                    ? null
-                    : () => ouvrirEcran<void>(
-                        context,
-                        EcranBlocage(idEtape: cible.id),
-                      ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TuileAction(
+                  icone: PhosphorIconsRegular.warningOctagon,
+                  libelle: t.declarerBlocage,
+                  ton: Ton.danger,
+                  onTap: cible == null
+                      ? null
+                      : () => ouvrirEcran<void>(
+                          context,
+                          EcranBlocage(idEtape: cible.id),
+                        ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         _ListeEtapes(
           titre: t.prochainesEtapes,
@@ -266,41 +276,45 @@ class AccueilChef extends ConsumerWidget {
       sousTitre: lotDemo,
       sources: [toutesEtapesProvider, articlesProvider, mouvementsProvider],
       blocs: [
-        Carte(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TitreSection(
-                t.aValiderPriorite,
-                icone: PhosphorIconsRegular.sealCheck,
-                complement: Pastille(
-                  libelle: t.nombreActions(sorties.length + etapes.length),
-                  ton: sorties.length + etapes.length == 0
-                      ? Ton.succes
-                      : Ton.alerte,
+        Repere(
+          Reperes.principal,
+          child: Carte(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TitreSection(
+                  t.aValiderPriorite,
+                  icone: PhosphorIconsRegular.sealCheck,
+                  complement: Pastille(
+                    libelle: t.nombreActions(sorties.length + etapes.length),
+                    ton: sorties.length + etapes.length == 0
+                        ? Ton.succes
+                        : Ton.alerte,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              _LigneDecision(
-                icone: PhosphorIconsRegular.signOut,
-                titre: t.sortiesAValider,
-                detail: t.sortiesAValiderDetail,
-                nombre: sorties.length,
-                onTap: () =>
-                    ouvrirEcran<void>(context, const EcranValidationStock()),
-              ),
-              const SizedBox(height: 8),
-              _LigneDecision(
-                icone: PhosphorIconsRegular.checkSquare,
-                titre: t.etapesAControler,
-                detail: t.etapesAControlerDetail,
-                nombre: etapes.length,
-                onTap: () => ouvrirEcran<void>(context, const EcranControles()),
-              ),
-            ],
+                const SizedBox(height: 12),
+                _LigneDecision(
+                  icone: PhosphorIconsRegular.signOut,
+                  titre: t.sortiesAValider,
+                  detail: t.sortiesAValiderDetail,
+                  nombre: sorties.length,
+                  onTap: () =>
+                      ouvrirEcran<void>(context, const EcranValidationStock()),
+                ),
+                const SizedBox(height: 8),
+                _LigneDecision(
+                  icone: PhosphorIconsRegular.checkSquare,
+                  titre: t.etapesAControler,
+                  detail: t.etapesAControlerDetail,
+                  nombre: etapes.length,
+                  onTap: () =>
+                      ouvrirEcran<void>(context, const EcranControles()),
+                ),
+              ],
+            ),
           ),
         ),
-        parcoursSupervision(context, toutes),
+        Repere(Reperes.parcours, child: parcoursSupervision(context, toutes)),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -450,138 +464,144 @@ class AccueilResponsable extends ConsumerWidget {
       sousTitre: t.supervisionTravaux,
       sources: [toutesEtapesProvider],
       blocs: [
-        Carte(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TitreSection(
-                t.visasTechniques,
-                icone: PhosphorIconsRegular.sealCheck,
-                complement: Pastille(
-                  libelle: t.nombreEtapes(aValider.length),
-                  ton: aValider.isEmpty ? Ton.succes : Ton.alerte,
+        Repere(
+          Reperes.principal,
+          child: Carte(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TitreSection(
+                  t.visasTechniques,
+                  icone: PhosphorIconsRegular.sealCheck,
+                  complement: Pastille(
+                    libelle: t.nombreEtapes(aValider.length),
+                    ton: aValider.isEmpty ? Ton.succes : Ton.alerte,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              if (aValider.isEmpty)
-                Text(
-                  t.aucunControleAide,
-                  style: TextStyle(color: p.texteSecondaire),
-                ),
-              for (final etape in aValider.take(3)) ...[
-                Bloc(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      Pastille(libelle: '#${etape.id}', ton: Ton.info),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              etape.libelle,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13.5,
-                                color: p.texte,
+                const SizedBox(height: 12),
+                if (aValider.isEmpty)
+                  Text(
+                    t.aucunControleAide,
+                    style: TextStyle(color: p.texteSecondaire),
+                  ),
+                for (final etape in aValider.take(3)) ...[
+                  Bloc(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Pastille(libelle: '#${etape.id}', ton: Ton.info),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                etape.libelle,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13.5,
+                                  color: p.texte,
+                                ),
                               ),
-                            ),
-                            Text(
-                              etape.zone,
+                              Text(
+                                etape.zone,
+                                style: TextStyle(
+                                  color: p.texteSecondaire,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (aValider.isNotEmpty)
+                  BoutonPrincipal(
+                    libelle: t.examinerEtapes,
+                    icone: PhosphorIconsRegular.checkSquare,
+                    iconeFin: PhosphorIconsBold.arrowRight,
+                    onPressed: () =>
+                        ouvrirEcran<void>(context, const EcranControles()),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Repere(Reperes.parcours, child: parcoursSupervision(context, toutes)),
+        Repere(
+          Reperes.synthese,
+          child: Carte(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TitreSection(
+                  t.syntheseChantier,
+                  icone: PhosphorIconsRegular.chartBar,
+                ),
+                const SizedBox(height: 12),
+                for (final nom in corps) ...[
+                  Builder(
+                    builder: (_) {
+                      final lot = toutes
+                          .where((e) => e.corpsEtat == nom)
+                          .toList();
+                      final faites = lot
+                          .where((e) => e.statut == StatutEtape.validee)
+                          .length;
+                      final part = lot.isEmpty ? 0.0 : faites / lot.length;
+                      return Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  nom,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: p.texte,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${(part * 100).round()} %',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: p.accent,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          BarreProgression(valeur: part),
+                          const SizedBox(height: 4),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              t.etapesValideesSur(faites, lot.length),
                               style: TextStyle(
                                 color: p.texteSecondaire,
                                 fontSize: 12.5,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-              if (aValider.isNotEmpty)
-                BoutonPrincipal(
-                  libelle: t.examinerEtapes,
-                  icone: PhosphorIconsRegular.checkSquare,
-                  iconeFin: PhosphorIconsBold.arrowRight,
-                  onPressed: () =>
-                      ouvrirEcran<void>(context, const EcranControles()),
-                ),
-            ],
-          ),
-        ),
-        parcoursSupervision(context, toutes),
-        Carte(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TitreSection(
-                t.syntheseChantier,
-                icone: PhosphorIconsRegular.chartBar,
-              ),
-              const SizedBox(height: 12),
-              for (final nom in corps) ...[
-                Builder(
-                  builder: (_) {
-                    final lot = toutes
-                        .where((e) => e.corpsEtat == nom)
-                        .toList();
-                    final faites = lot
-                        .where((e) => e.statut == StatutEtape.validee)
-                        .length;
-                    final part = lot.isEmpty ? 0.0 : faites / lot.length;
-                    return Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                nom,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: p.texte,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              '${(part * 100).round()} %',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: p.accent,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        BarreProgression(valeur: part),
-                        const SizedBox(height: 4),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            t.etapesValideesSur(faites, lot.length),
-                            style: TextStyle(
-                              color: p.texteSecondaire,
-                              fontSize: 12.5,
-                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                    );
-                  },
+                          const SizedBox(height: 12),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+                BoutonSecondaire(
+                  libelle: t.journalEtapeTitre,
+                  icone: PhosphorIconsRegular.clockCounterClockwise,
+                  compact: true,
+                  onPressed: () =>
+                      ouvrirEcran<void>(context, const EcranJournalEtape()),
                 ),
               ],
-              BoutonSecondaire(
-                libelle: t.journalEtapeTitre,
-                icone: PhosphorIconsRegular.clockCounterClockwise,
-                compact: true,
-                onPressed: () =>
-                    ouvrirEcran<void>(context, const EcranJournalEtape()),
-              ),
-            ],
+            ),
           ),
         ),
         Bloc(

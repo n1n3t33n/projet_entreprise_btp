@@ -6,6 +6,8 @@ import '../../../core/navigation/onglet_role.dart';
 import '../../../theme/animations.dart';
 import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
+import '../../tutoriel/domain/modeles.dart';
+import '../../tutoriel/presentation/reperes.dart';
 
 /// Espace à réserver en bas des listes pour que le dernier élément ne reste
 /// pas caché sous la barre de navigation flottante.
@@ -38,37 +40,43 @@ class BarreNavigation extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: p.ombreLevee,
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(30),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Container(
-                height: 72,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                decoration: BoxDecoration(
-                  color: p.surfaceHaute.withValues(
-                    alpha: p.sombre ? 0.82 : 0.86,
+        child: Repere(
+          Reperes.onglets,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: p.ombreLevee,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(30),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: Container(
+                  height: 72,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: p.surfaceHaute.withValues(
+                      alpha: p.sombre ? 0.82 : 0.86,
+                    ),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: p.bordure),
                   ),
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: p.bordure),
-                ),
-                child: Row(
-                  children: [
-                    for (final onglet in onglets)
-                      Expanded(
-                        child: _Onglet(
-                          onglet: onglet,
-                          actif: onglet == courant,
-                          pastille: pastilles[onglet] ?? 0,
-                          onTap: () => onSelection(onglet),
+                  child: Row(
+                    children: [
+                      for (final onglet in onglets)
+                        Expanded(
+                          child: Repere(
+                            Reperes.onglet(onglet),
+                            child: _Onglet(
+                              onglet: onglet,
+                              actif: onglet == courant,
+                              pastille: pastilles[onglet] ?? 0,
+                              onTap: () => onSelection(onglet),
+                            ),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

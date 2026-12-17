@@ -25,6 +25,8 @@ import 'ecran_mouvement.dart';
 import 'ecran_registre.dart';
 import 'ecran_validation_stock.dart';
 import 'elements_stock.dart';
+import '../../tutoriel/domain/modeles.dart';
+import '../../tutoriel/presentation/reperes.dart';
 import '../../../theme/icones.dart';
 
 /// Structure commune des tableaux de bord : en-tête du rôle, bandeau de
@@ -76,8 +78,11 @@ class TableauDeBord extends StatelessWidget {
               espaceBarreBasse,
             ),
             children: [
-              BandeauSynchro(
-                onSynchroniser: () => ouvrirSynchronisation(context),
+              Repere(
+                Reperes.synchro,
+                child: BandeauSynchro(
+                  onSynchroniser: () => ouvrirSynchronisation(context),
+                ),
               ),
               ContenuDonnees(
                 sources: sources,
@@ -289,116 +294,122 @@ class AccueilMagasinier extends ConsumerWidget {
       role: RoleTerrain.magasinier,
       sources: [articlesProvider, mouvementsProvider, inventaireProvider],
       blocs: [
-        Carte(
+        Repere(
+          Reperes.principal,
+          child: Carte(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const TuileIcone(
+                      icone: PhosphorIconsRegular.package,
+                      taille: 48,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            t.stockMagasin,
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                              color: p.sombre ? p.texte : Jetons.marine,
+                            ),
+                          ),
+                          Text(
+                            magasinPilote,
+                            style: TextStyle(
+                              color: p.texteSecondaire,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ChiffreCle(
+                        valeur: articles.length,
+                        libelle: t.references,
+                        onTap: () =>
+                            ouvrirEcran<void>(context, const EcranRegistre()),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ChiffreCle(
+                        valeur: alertes.length,
+                        libelle: t.sousSeuil,
+                        ton: Ton.alerte,
+                        surligne: alertes.isNotEmpty,
+                        onTap: () => ouvrirEcran<void>(
+                          context,
+                          const EcranRegistre(filtreAlertes: true),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                BoutonSecondaire(
+                  libelle: t.consulterStock,
+                  icone: PhosphorIconsRegular.arrowRight,
+                  compact: true,
+                  onPressed: () =>
+                      ouvrirEcran<void>(context, const EcranRegistre()),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const CarteAlertesStock(),
+        Repere(
+          Reperes.raccourcis,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              TitreSection(t.raccourcis),
+              const SizedBox(height: 10),
               Row(
-                children: [
-                  const TuileIcone(
-                    icone: PhosphorIconsRegular.package,
-                    taille: 48,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          t.stockMagasin,
-                          style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                            color: p.sombre ? p.texte : Jetons.marine,
-                          ),
-                        ),
-                        Text(
-                          magasinPilote,
-                          style: TextStyle(
-                            color: p.texteSecondaire,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: ChiffreCle(
-                      valeur: articles.length,
-                      libelle: t.references,
-                      onTap: () =>
-                          ouvrirEcran<void>(context, const EcranRegistre()),
+                    child: TuileAction(
+                      icone: PhosphorIconsRegular.signOut,
+                      libelle: t.sortieTitre,
+                      ton: Ton.marine,
+                      onTap: () => saisir(ModeSaisie.sortie),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: ChiffreCle(
-                      valeur: alertes.length,
-                      libelle: t.sousSeuil,
+                    child: TuileAction(
+                      icone: PhosphorIconsRegular.truck,
+                      libelle: t.receptionTitre,
+                      onTap: () => saisir(ModeSaisie.reception),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TuileAction(
+                      icone: PhosphorIconsRegular.listChecks,
+                      libelle: t.inventaireTitre,
                       ton: Ton.alerte,
-                      surligne: alertes.isNotEmpty,
-                      onTap: () => ouvrirEcran<void>(
-                        context,
-                        const EcranRegistre(filtreAlertes: true),
-                      ),
+                      onTap: () =>
+                          ouvrirEcran<void>(context, const EcranInventaire()),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              BoutonSecondaire(
-                libelle: t.consulterStock,
-                icone: PhosphorIconsRegular.arrowRight,
-                compact: true,
-                onPressed: () =>
-                    ouvrirEcran<void>(context, const EcranRegistre()),
-              ),
             ],
           ),
-        ),
-        const CarteAlertesStock(),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TitreSection(t.raccourcis),
-            const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: TuileAction(
-                    icone: PhosphorIconsRegular.signOut,
-                    libelle: t.sortieTitre,
-                    ton: Ton.marine,
-                    onTap: () => saisir(ModeSaisie.sortie),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TuileAction(
-                    icone: PhosphorIconsRegular.truck,
-                    libelle: t.receptionTitre,
-                    onTap: () => saisir(ModeSaisie.reception),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TuileAction(
-                    icone: PhosphorIconsRegular.listChecks,
-                    libelle: t.inventaireTitre,
-                    ton: Ton.alerte,
-                    onTap: () =>
-                        ouvrirEcran<void>(context, const EcranInventaire()),
-                  ),
-                ),
-              ],
-            ),
-          ],
         ),
         if (inventaire != null && inventaire.statut == StatutInventaire.enCours)
           _CarteInventaire(
@@ -439,139 +450,148 @@ class AccueilGestionnaire extends ConsumerWidget {
       role: RoleTerrain.gestionnaireStock,
       sources: [articlesProvider, mouvementsProvider, inventaireProvider],
       blocs: [
-        Carte(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                t.stockMagasin,
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  color: p.sombre ? p.texte : Jetons.marine,
+        Repere(
+          Reperes.principal,
+          child: Carte(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  t.stockMagasin,
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: p.sombre ? p.texte : Jetons.marine,
+                  ),
                 ),
-              ),
-              Text(
-                magasinPilote,
-                style: TextStyle(color: p.texteSecondaire, fontSize: 13),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: ChiffreCle(
-                      valeur: articles.length,
-                      libelle: t.references,
-                      onTap: () =>
-                          ouvrirEcran<void>(context, const EcranRegistre()),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ChiffreCle(
-                      valeur: mouvements
-                          .where((m) => m.date.isAfter(hier))
-                          .length,
-                      libelle: t.mouvements24h,
-                      ton: Ton.info,
-                      onTap: () =>
-                          ouvrirEcran<void>(context, const EcranJournal()),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ChiffreCle(
-                      valeur: alertes.length,
-                      libelle: t.sousSeuil,
-                      ton: Ton.alerte,
-                      surligne: alertes.isNotEmpty,
-                      onTap: () => ouvrirEcran<void>(
-                        context,
-                        const EcranRegistre(filtreAlertes: true),
+                Text(
+                  magasinPilote,
+                  style: TextStyle(color: p.texteSecondaire, fontSize: 13),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ChiffreCle(
+                        valeur: articles.length,
+                        libelle: t.references,
+                        onTap: () =>
+                            ouvrirEcran<void>(context, const EcranRegistre()),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              BoutonPrincipal(
-                libelle: t.consulterRegistre,
-                icone: PhosphorIconsRegular.magnifyingGlass,
-                iconeFin: PhosphorIconsBold.arrowRight,
-                onPressed: () =>
-                    ouvrirEcran<void>(context, const EcranRegistre()),
-              ),
-            ],
-          ),
-        ),
-        Carte(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TitreSection(
-                t.sortiesAValider,
-                icone: PhosphorIconsRegular.sealCheck,
-                complement: Pastille(
-                  libelle: t.nombreDemandes(demandes.length),
-                  ton: demandes.isEmpty ? Ton.succes : Ton.alerte,
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (demandes.isEmpty)
-                Text(
-                  t.aucuneDemandeAide,
-                  style: TextStyle(color: p.texteSecondaire),
-                ),
-              for (final demande in demandes.take(2)) ...[
-                Bloc(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      AvatarInitiales(demande.nomAuteur, taille: 38),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${formaterQuantite(demande.quantite, demande.unite)} · ${demande.designation}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13.5,
-                                color: p.texte,
-                              ),
-                            ),
-                            Text(
-                              '${demande.nomAuteur} · ${tempsRelatif(context, demande.date)}',
-                              style: TextStyle(
-                                color: p.texteSecondaire,
-                                fontSize: 12.5,
-                              ),
-                            ),
-                          ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ChiffreCle(
+                        valeur: mouvements
+                            .where((m) => m.date.isAfter(hier))
+                            .length,
+                        libelle: t.mouvements24h,
+                        ton: Ton.info,
+                        onTap: () =>
+                            ouvrirEcran<void>(context, const EcranJournal()),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ChiffreCle(
+                        valeur: alertes.length,
+                        libelle: t.sousSeuil,
+                        ton: Ton.alerte,
+                        surligne: alertes.isNotEmpty,
+                        onTap: () => ouvrirEcran<void>(
+                          context,
+                          const EcranRegistre(filtreAlertes: true),
                         ),
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                BoutonPrincipal(
+                  libelle: t.consulterRegistre,
+                  icone: PhosphorIconsRegular.magnifyingGlass,
+                  iconeFin: PhosphorIconsBold.arrowRight,
+                  onPressed: () =>
+                      ouvrirEcran<void>(context, const EcranRegistre()),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Repere(
+          Reperes.sorties,
+          child: Carte(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TitreSection(
+                  t.sortiesAValider,
+                  icone: PhosphorIconsRegular.sealCheck,
+                  complement: Pastille(
+                    libelle: t.nombreDemandes(demandes.length),
+                    ton: demandes.isEmpty ? Ton.succes : Ton.alerte,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
+                if (demandes.isEmpty)
+                  Text(
+                    t.aucuneDemandeAide,
+                    style: TextStyle(color: p.texteSecondaire),
+                  ),
+                for (final demande in demandes.take(2)) ...[
+                  Bloc(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        AvatarInitiales(demande.nomAuteur, taille: 38),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${formaterQuantite(demande.quantite, demande.unite)} · ${demande.designation}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13.5,
+                                  color: p.texte,
+                                ),
+                              ),
+                              Text(
+                                '${demande.nomAuteur} · ${tempsRelatif(context, demande.date)}',
+                                style: TextStyle(
+                                  color: p.texteSecondaire,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (demandes.isNotEmpty)
+                  BoutonSecondaire(
+                    libelle: t.examinerSorties(demandes.length),
+                    icone: PhosphorIconsRegular.sealCheck,
+                    ton: Ton.alerte,
+                    compact: true,
+                    onPressed: () {
+                      final ouvert = NavigationOnglets.of(
+                        context,
+                      ).allerVers(OngletRole.aValider);
+                      if (!ouvert) {
+                        ouvrirEcran<void>(
+                          context,
+                          const EcranValidationStock(),
+                        );
+                      }
+                    },
+                  ),
               ],
-              if (demandes.isNotEmpty)
-                BoutonSecondaire(
-                  libelle: t.examinerSorties(demandes.length),
-                  icone: PhosphorIconsRegular.sealCheck,
-                  ton: Ton.alerte,
-                  compact: true,
-                  onPressed: () {
-                    final ouvert = NavigationOnglets.of(
-                      context,
-                    ).allerVers(OngletRole.aValider);
-                    if (!ouvert) {
-                      ouvrirEcran<void>(context, const EcranValidationStock());
-                    }
-                  },
-                ),
-            ],
+            ),
           ),
         ),
         if (inventaire != null)

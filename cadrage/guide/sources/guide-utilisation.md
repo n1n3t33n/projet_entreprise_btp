@@ -1,7 +1,7 @@
 # Guide d'utilisation — ChantierSync
 
 <p class="garde">Italia Construction · Schiavone Group — chantier de Grand-Bassam<br>
-Poste de pilotage web et application mobile de chantier · version du 2 décembre 2026</p>
+Poste de pilotage web et application mobile de chantier · version du 17 décembre 2026</p>
 
 Ce guide s'adresse aux personnes qui utilisent ChantierSync au quotidien :
 direction, administrateur, responsable technique, commercial, acquéreur sur
@@ -103,6 +103,18 @@ Saisissez votre identifiant et votre mot de passe, puis **Se connecter**.
 - Les tableaux se trient en cliquant sur le titre d'une colonne, et se
   filtrent avec le champ de recherche et les boutons de filtre placés
   au-dessus.
+- **Sur un petit écran**, le menu s'ouvre avec le bouton en haut à gauche ;
+  la langue et le thème s'y trouvent aussi.
+
+**Visite guidée.** À votre première connexion, une courte visite éclaire les
+écrans de votre rôle, un par un. Vous pouvez la passer ou la quitter à tout
+moment. Elle se termine par vos **premières missions** : de petits exercices
+à cocher, qui ne modifient aucune donnée.
+
+Le bouton **Aide** (point d'interrogation, en haut à droite) rouvre la visite
+et la liste des missions quand vous voulez. Votre progression est gardée dans
+le navigateur utilisé : sur un autre ordinateur, la visite est proposée à
+nouveau.
 
 ### 3.3 Tableau de bord
 
@@ -388,6 +400,11 @@ fait sur le poste de pilotage web.
 L'onglet **Profil** affiche votre compte et votre téléphone, et permet de
 changer la **langue** (français, anglais, italien) et le **thème** (clair ou
 sombre), ainsi que de se déconnecter ou de retirer le compte du téléphone.
+
+La ligne **Aide et prise en main** rouvre la **visite guidée**, proposée à
+votre première utilisation, et vos **premières missions** à cocher. Aucune
+mission ne modifie les données. Chaque compte garde sa propre progression
+sur le téléphone.
 
 <figure class="paire"><img src="images/mobile/profil.png"><img src="images/mobile/profil_it_sombre.png"><figcaption>Profil, en français (thème clair) et en italien (thème sombre).</figcaption></figure>
 
