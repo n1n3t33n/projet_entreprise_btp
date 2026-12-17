@@ -21,6 +21,8 @@ export type CardProps = {
   survolable?: boolean
   /** Niveau du titre, à choisir selon la hiérarchie de l'écran. */
   niveauTitre?: 2 | 3 | 4
+  /** Repère de la visite guidée (attribut `data-visite`). */
+  repere?: string
   className?: string
 }
 
@@ -34,6 +36,7 @@ export function Card({
   sansRemplissage = false,
   survolable = false,
   niveauTitre = 3,
+  repere,
   className,
 }: CardProps) {
   const Icone = icone
@@ -42,6 +45,7 @@ export function Card({
 
   return (
     <section
+      data-visite={repere}
       className={cn(
         'flex flex-col rounded-carte border border-bordure bg-surface shadow-douce',
         'transition-shadow duration-[var(--duree-survol)] ease-out',

@@ -38,7 +38,11 @@ export function EnTetePage({
         {description && <p className="max-w-2xl text-sm text-texte-secondaire">{description}</p>}
       </div>
 
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <div data-visite="actions-page" className="flex flex-wrap items-center gap-2">
+          {actions}
+        </div>
+      )}
     </header>
   )
 }

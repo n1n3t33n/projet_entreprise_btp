@@ -80,7 +80,11 @@ function ContenuMenu() {
         <Logo variant="sur-marine" />
       </div>
 
-      <nav aria-label={t.navigation.principale} className="flex-1 overflow-y-auto px-3 py-2">
+      <nav
+        data-visite="menu"
+        aria-label={t.navigation.principale}
+        className="flex-1 overflow-y-auto px-3 py-2"
+      >
         <ul className="space-y-1">
           {entrees.map((entree) => {
             const Icone = entree.icone

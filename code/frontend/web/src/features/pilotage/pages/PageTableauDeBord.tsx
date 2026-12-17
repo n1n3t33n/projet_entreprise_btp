@@ -164,6 +164,7 @@ export function PageTableauDeBord() {
       />
 
       <Card
+        repere="avancement-global"
         titre={tr('Avancement du chantier')}
         description={tr(
           'Pourcentage pondéré par les poids des étapes : part validée au premier plan, part déclarée en arrière-plan.',
@@ -189,7 +190,7 @@ export function PageTableauDeBord() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div data-visite="chiffres-cles" className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <KpiCard
           libelle={tr('Étapes validées')}
           valeur={chantier ? `${chantier.nombreValidees} / ${chantier.nombreEtapes}` : '—'}

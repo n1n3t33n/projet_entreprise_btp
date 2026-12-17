@@ -49,7 +49,8 @@ src/
   components/ui/        Bibliothèque de composants d'interface réutilisables
   components/templates/ Gabarits de page partagés entre les modules
   features/             Modules métier (auth, dashboard, avancement, stock,
-                        referentiels, admin, synchronisation, acquereur)
+                        referentiels, admin, synchronisation, acquereur,
+                        tutoriel)
   lib/                  Règles de gestion et utilitaires transverses
   lib/api/              Client HTTP et couche d'accès aux données
   lib/mocks/            Adaptateur de simulation

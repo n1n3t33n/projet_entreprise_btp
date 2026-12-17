@@ -105,7 +105,7 @@ export function PageAvancement() {
         niveauTitre={1}
       />
 
-      <Card titre={tr('Avancement du chantier')}>
+      <Card repere="avancement-global" titre={tr('Avancement du chantier')}>
         {/* Pas de barre à 0 % pendant le chargement : la valeur n'est pas encore connue. */}
         {synthese ? (
           <BarreAvancement
@@ -178,6 +178,7 @@ export function PageAvancement() {
       </Card>
 
       <Tabs
+        repere="vues-avancement"
         intitule={tr("Vues de l'avancement")}
         actif={sousSection.actif}
         onChanger={sousSection.changer}

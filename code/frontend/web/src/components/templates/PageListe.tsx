@@ -70,6 +70,7 @@ export function PageListe({
 
       {indicateurs && (
         <div
+          data-visite="chiffres-cles"
           className="animate-cascade grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           style={prochainDelai()}
         >

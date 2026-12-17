@@ -38,7 +38,7 @@ const fr = {
     chantierPilote: 'Chantier de Grand-Bassam',
     recherche: 'Recherche globale — bientôt disponible',
     notifications: 'Notifications : bientôt disponible',
-    aide: 'Aide : bientôt disponible',
+    aide: 'Aide et prise en main',
   },
   reglages: {
     titre: 'Affichage',
@@ -100,7 +100,7 @@ const en: Dictionnaire = {
     chantierPilote: 'Grand-Bassam site',
     recherche: 'Global search — coming soon',
     notifications: 'Notifications: coming soon',
-    aide: 'Help: coming soon',
+    aide: 'Help and getting started',
   },
   reglages: {
     titre: 'Display',
@@ -160,7 +160,7 @@ const it: Dictionnaire = {
     chantierPilote: 'Cantiere di Grand-Bassam',
     recherche: 'Ricerca globale — presto disponibile',
     notifications: 'Notifiche: presto disponibili',
-    aide: 'Aiuto: presto disponibile',
+    aide: 'Aiuto e primi passi',
   },
   reglages: {
     titre: 'Visualizzazione',

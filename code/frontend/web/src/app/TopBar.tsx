@@ -5,6 +5,7 @@ import { Reglages } from '@/app/Reglages'
 import { useRole } from '@/app/role-context'
 import { ECRANS } from '@/config/navigation'
 import { decouperChemin, sousSectionActive } from '@/config/sous-sections'
+import { useTutoriel } from '@/features/tutoriel'
 
 type TopBarProps = {
   menuOuvert: boolean
@@ -15,6 +16,7 @@ export function TopBar({ menuOuvert, onOuvrirMenu }: TopBarProps) {
   const { role } = useRole()
   const location = useLocation()
   const t = useT()
+  const { ouvrirAide } = useTutoriel()
   const { base, segment } = decouperChemin(location.pathname)
   const entreeCourante = ECRANS.find((entree) => entree.chemin === base)
   const sousSection = entreeCourante ? sousSectionActive(entreeCourante.id, segment) : null
@@ -73,7 +75,7 @@ export function TopBar({ menuOuvert, onOuvrirMenu }: TopBarProps) {
       </div>
 
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-        <div className="hidden sm:block">
+        <div data-visite="affichage" className="hidden sm:block">
           <Reglages />
         </div>
 
@@ -104,8 +106,10 @@ export function TopBar({ menuOuvert, onOuvrirMenu }: TopBarProps) {
           type="button"
           aria-label={t.coquille.aide}
           title={t.coquille.aide}
-          disabled
-          className="rounded-controle p-2 disabled:cursor-not-allowed disabled:opacity-50 text-texte-secondaire transition-colors duration-150 hover:bg-fond focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sarcelle"
+          data-visite="aide"
+          aria-haspopup="dialog"
+          onClick={ouvrirAide}
+          className="rounded-controle p-2 text-texte-secondaire transition-colors duration-150 hover:bg-fond focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sarcelle"
         >
           <Question size={20} weight="regular" aria-hidden />
         </button>

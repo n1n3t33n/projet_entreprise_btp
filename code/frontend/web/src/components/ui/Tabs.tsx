@@ -26,10 +26,20 @@ export type TabsProps = {
   onChanger: (id: string) => void
   /** Contenu de l'onglet actif. */
   children?: ReactNode
+  /** Repère de la visite guidée (attribut `data-visite`). */
+  repere?: string
   className?: string
 }
 
-export function Tabs({ intitule, onglets, actif, onChanger, children, className }: TabsProps) {
+export function Tabs({
+  intitule,
+  onglets,
+  actif,
+  onChanger,
+  children,
+  repere,
+  className,
+}: TabsProps) {
   const selectionnables = onglets.filter((onglet) => onglet.desactive !== true)
 
   /*
@@ -72,7 +82,7 @@ export function Tabs({ intitule, onglets, actif, onChanger, children, className 
   }
 
   return (
-    <div className={cn('flex min-w-0 flex-col', className)}>
+    <div data-visite={repere} className={cn('flex min-w-0 flex-col', className)}>
       <div
         role="tablist"
         aria-label={intitule}

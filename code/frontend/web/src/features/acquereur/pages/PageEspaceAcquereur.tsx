@@ -109,6 +109,7 @@ export function PageEspaceAcquereur() {
       />
 
       <Card
+        repere="avancement-global"
         titre={tr('Avancement global')}
         description={
           logement?.dateLivraisonPrevue
@@ -136,7 +137,7 @@ export function PageEspaceAcquereur() {
         )}
       </Card>
 
-      <Card titre={tr('Les étapes de votre logement')} sansRemplissage>
+      <Card repere="etapes-logement" titre={tr('Les étapes de votre logement')} sansRemplissage>
         <div className="px-5 py-5">
           <Table
             intitule={tr('Étapes du logement')}
