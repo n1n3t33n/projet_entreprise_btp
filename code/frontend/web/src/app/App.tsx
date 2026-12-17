@@ -6,14 +6,17 @@
   non connecté. Les droits ne sont chargés qu'ensuite, pour le compte connecté.
 */
 
+import { useCallback, useState } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 import { DroitsProvider } from '@/app/DroitsProvider'
-import { Sidebar } from '@/app/Sidebar'
+import { PanneauMenu, Sidebar } from '@/app/Sidebar'
 import { TopBar } from '@/app/TopBar'
 import { useSession } from '@/app/session-context'
 
 export function App() {
   const { connecte } = useSession()
+  const [menuOuvert, setMenuOuvert] = useState(false)
+  const fermerMenu = useCallback(() => setMenuOuvert(false), [])
 
   if (!connecte) {
     return <Navigate to="/connexion" replace />
@@ -23,9 +26,10 @@ export function App() {
     <DroitsProvider>
       <div className="flex h-dvh overflow-hidden bg-fond">
         <Sidebar />
+        <PanneauMenu ouvert={menuOuvert} onFermer={fermerMenu} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <TopBar />
-          <main className="flex-1 overflow-y-auto px-6 py-6">
+          <TopBar menuOuvert={menuOuvert} onOuvrirMenu={() => setMenuOuvert(true)} />
+          <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
             <Outlet />
           </main>
         </div>

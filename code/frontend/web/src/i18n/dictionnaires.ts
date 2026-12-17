@@ -32,6 +32,8 @@ const fr = {
   coquille: {
     utilisateur: 'Utilisateur',
     deconnexion: 'Se déconnecter',
+    ouvrirMenu: 'Ouvrir le menu',
+    fermerMenu: 'Fermer le menu',
     role: 'Rôle',
     chantierPilote: 'Chantier de Grand-Bassam',
     recherche: 'Recherche globale — bientôt disponible',
@@ -92,6 +94,8 @@ const en: Dictionnaire = {
   coquille: {
     utilisateur: 'User',
     deconnexion: 'Sign out',
+    ouvrirMenu: 'Open menu',
+    fermerMenu: 'Close menu',
     role: 'Role',
     chantierPilote: 'Grand-Bassam site',
     recherche: 'Global search — coming soon',
@@ -150,6 +154,8 @@ const it: Dictionnaire = {
   coquille: {
     utilisateur: 'Utente',
     deconnexion: 'Esci',
+    ouvrirMenu: 'Apri il menu',
+    fermerMenu: 'Chiudi il menu',
     role: 'Ruolo',
     chantierPilote: 'Cantiere di Grand-Bassam',
     recherche: 'Ricerca globale — presto disponibile',

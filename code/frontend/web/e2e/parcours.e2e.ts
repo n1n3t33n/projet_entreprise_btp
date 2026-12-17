@@ -95,3 +95,66 @@ test.describe('réglages de l’application', () => {
     await expect(page.getByLabel('Lignes par page dans les listes')).toHaveValue('12')
   })
 })
+
+test.describe('petit écran (360 px)', () => {
+  test.use({ viewport: { width: 360, height: 740 } })
+
+  test('le menu s’ouvre par-dessus la page puis se referme au choix d’un écran', async ({
+    page,
+  }) => {
+    await seConnecter(page, COMPTES.responsableTechnique)
+    const menu = page.getByRole('dialog', { name: 'Navigation principale' })
+    await expect(menu).toBeHidden()
+
+    await page.getByRole('button', { name: 'Ouvrir le menu' }).click()
+    await expect(menu).toBeVisible()
+    await menu.getByRole('link', { name: 'Stock' }).click()
+    await expect(page).toHaveURL(/\/stock$/)
+    await expect(menu).toBeHidden()
+  })
+
+  const ADRESSES_PAR_COMPTE = {
+    [COMPTES.responsableTechnique]: [
+      '/tableau-de-bord',
+      '/avancement',
+      '/avancement/a-valider',
+      '/journal',
+      '/stock',
+      '/stock/arborescence',
+      '/referentiels',
+      '/referentiels/chantiers',
+      '/gammes',
+      '/equipes',
+      '/equipes/affectation',
+      '/parametrage',
+      '/parametrage/regles',
+    ],
+    [COMPTES.administrateur]: [
+      '/administration',
+      '/administration/droits',
+      '/administration/appareils',
+      '/administration/reglages',
+      '/administration/audit',
+      '/administration/import',
+    ],
+  }
+
+  for (const [compte, adresses] of Object.entries(ADRESSES_PAR_COMPTE)) {
+    test(`aucune page ne déborde en largeur (${compte})`, async ({ page }) => {
+      await seConnecter(page, compte)
+      for (const adresse of adresses) {
+        await page.goto(adresse)
+        await expect(page.getByRole('main').getByRole('heading').first()).toBeVisible()
+        await page.waitForLoadState('networkidle')
+        const exces = await page.evaluate(() => {
+          const main = document.querySelector('main')
+          return Math.max(
+            document.documentElement.scrollWidth - window.innerWidth,
+            main ? main.scrollWidth - main.clientWidth : 0,
+          )
+        })
+        expect.soft(exces, adresse).toBeLessThanOrEqual(1)
+      }
+    })
+  }
+})
