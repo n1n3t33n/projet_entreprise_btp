@@ -1,9 +1,14 @@
-import { SignOut, UserCircle } from '@phosphor-icons/react'
+import { SignOut, UserCircle, X } from '@phosphor-icons/react'
+import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useT } from '@/app/preferences-context'
 import { useRole } from '@/app/role-context'
 import { useSession } from '@/app/session-context'
+import { Reglages } from '@/app/Reglages'
 import { Logo } from '@/components/ui/Logo'
+import { DUREE_SORTIE_MS } from '@/components/ui/motion'
+import { useFocusPiege, usePresence, useVerrouScroll } from '@/components/ui/useOverlay'
 import { useDroits } from '@/app/droits-context'
 import type { EntreeNavigation } from '@/config/navigation'
 import {
@@ -12,6 +17,7 @@ import {
   sousSectionActive,
   sousSectionsDe,
 } from '@/config/sous-sections'
+import { cn } from '@/lib/cn'
 
 /*
   Sous-entrées de l'écran ouvert : elles rendent visible la hiérarchie
@@ -59,7 +65,8 @@ function SousEntrees({ entree }: { entree: EntreeNavigation }) {
   )
 }
 
-export function Sidebar() {
+/** Contenu du menu, commun à la colonne fixe et au panneau des petits écrans. */
+function ContenuMenu() {
   const { role } = useRole()
   const { ecransAutorises } = useDroits()
   const { session, fermerSession } = useSession()
@@ -68,7 +75,7 @@ export function Sidebar() {
   const t = useT()
 
   return (
-    <aside className="fond-facade flex h-dvh w-64 shrink-0 flex-col text-white">
+    <>
       <div className="p-5">
         <Logo variant="sur-marine" />
       </div>
@@ -121,6 +128,81 @@ export function Sidebar() {
           {t.coquille.deconnexion}
         </button>
       </div>
+    </>
+  )
+}
+
+/** Colonne fixe, à partir de 1024 px de large. */
+export function Sidebar() {
+  return (
+    <aside className="fond-facade hidden h-dvh w-64 shrink-0 flex-col text-white lg:flex">
+      <ContenuMenu />
     </aside>
+  )
+}
+
+type PanneauMenuProps = {
+  ouvert: boolean
+  onFermer: () => void
+}
+
+/**
+ * Menu des petits écrans : il glisse par-dessus la page au lieu de lui prendre
+ * 256 px. Il se referme seul dès qu'un écran est choisi.
+ */
+export function PanneauMenu({ ouvert, onFermer }: PanneauMenuProps) {
+  const reference = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
+  const t = useT()
+  const { present, phase } = usePresence(ouvert, DUREE_SORTIE_MS)
+  useVerrouScroll(present)
+  useFocusPiege(reference, present && ouvert, onFermer)
+
+  useEffect(() => {
+    onFermer()
+  }, [pathname, onFermer])
+
+  if (!present) {
+    return null
+  }
+
+  const entre = phase === 'entree'
+  return createPortal(
+    <div className="fixed inset-0 z-40 lg:hidden">
+      <div
+        aria-hidden
+        onClick={onFermer}
+        className={cn(
+          'absolute inset-0 bg-encre/40',
+          entre ? 'animate-voile-entree' : 'animate-voile-sortie',
+        )}
+      />
+      <div
+        ref={reference}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.navigation.principale}
+        tabIndex={-1}
+        className={cn(
+          'fond-facade relative flex h-full w-72 max-w-[85vw] flex-col text-white shadow-levee',
+          entre ? 'animate-menu-entree' : 'animate-menu-sortie',
+        )}
+      >
+        <button
+          type="button"
+          aria-label={t.coquille.fermerMenu}
+          onClick={onFermer}
+          className="absolute right-3 top-3 z-10 rounded-full p-2 text-white/85 transition-colors duration-[var(--duree-bouton)] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+        >
+          <X size={20} weight="regular" aria-hidden />
+        </button>
+        <ContenuMenu />
+        {/* Sous 640 px, la barre supérieure n'a pas la place de ces choix. */}
+        <div className="border-t border-white/10 p-4 sm:hidden">
+          <Reglages surMarine />
+        </div>
+      </div>
+    </div>,
+    document.body,
   )
 }

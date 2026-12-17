@@ -1,4 +1,4 @@
-import { Bell, CaretRight, MagnifyingGlass, MapPin, Question } from '@phosphor-icons/react'
+import { Bell, CaretRight, List, MagnifyingGlass, MapPin, Question } from '@phosphor-icons/react'
 import { useLocation } from 'react-router-dom'
 import { useT } from '@/app/preferences-context'
 import { Reglages } from '@/app/Reglages'
@@ -6,7 +6,12 @@ import { useRole } from '@/app/role-context'
 import { ECRANS } from '@/config/navigation'
 import { decouperChemin, sousSectionActive } from '@/config/sous-sections'
 
-export function TopBar() {
+type TopBarProps = {
+  menuOuvert: boolean
+  onOuvrirMenu: () => void
+}
+
+export function TopBar({ menuOuvert, onOuvrirMenu }: TopBarProps) {
   const { role } = useRole()
   const location = useLocation()
   const t = useT()
@@ -15,21 +20,34 @@ export function TopBar() {
   const sousSection = entreeCourante ? sousSectionActive(entreeCourante.id, segment) : null
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-4 border-b border-bordure bg-surface/85 px-6 backdrop-blur">
+    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-bordure bg-surface/85 px-3 backdrop-blur sm:gap-4 sm:px-6">
+      <button
+        type="button"
+        aria-label={t.coquille.ouvrirMenu}
+        aria-haspopup="dialog"
+        aria-expanded={menuOuvert}
+        onClick={onOuvrirMenu}
+        className="shrink-0 rounded-controle p-2 text-marine transition-colors duration-[var(--duree-bouton)] hover:bg-fond focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sarcelle lg:hidden"
+      >
+        <List size={22} weight="regular" aria-hidden />
+      </button>
+
       {/* Fil d'Ariane : écran › sous-section ouverte. */}
-      <h1 className="flex min-w-0 shrink-0 items-center gap-2 text-lg font-semibold text-marine">
-        <span className="shrink-0">{entreeCourante ? t.navigation[entreeCourante.id] : ''}</span>
+      <h1 className="flex min-w-0 items-center gap-2 text-base font-semibold text-marine sm:text-lg lg:shrink-0">
+        <span className="truncate lg:shrink-0">
+          {entreeCourante ? t.navigation[entreeCourante.id] : ''}
+        </span>
         {sousSection && (
           <>
             <CaretRight
               size={14}
               weight="bold"
               aria-hidden
-              className="shrink-0 text-texte-attenue"
+              className="hidden shrink-0 text-texte-attenue sm:block"
             />
             <span
               key={sousSection.id}
-              className="animate-cascade truncate font-medium text-texte-secondaire"
+              className="animate-cascade hidden truncate font-medium text-texte-secondaire sm:inline"
             >
               {sousSection.libelle}
             </span>
@@ -54,8 +72,10 @@ export function TopBar() {
         />
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
-        <Reglages />
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="hidden sm:block">
+          <Reglages />
+        </div>
 
         {/* Rôle et chantier figurent aussi au pied du menu : ici seulement si la place le permet. */}
         <span className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-bordure px-3 py-1.5 2xl:flex">

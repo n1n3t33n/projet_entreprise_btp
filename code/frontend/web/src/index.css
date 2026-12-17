@@ -63,6 +63,8 @@
   --animate-modale-sortie: modale-sortie var(--duree-sortie) var(--courbe-sortie) both;
   --animate-tiroir-entree: tiroir-entree var(--duree-tiroir) var(--courbe-entree) both;
   --animate-tiroir-sortie: tiroir-sortie var(--duree-sortie) var(--courbe-sortie) both;
+  --animate-menu-entree: menu-entree var(--duree-tiroir) var(--courbe-entree) both;
+  --animate-menu-sortie: menu-sortie var(--duree-sortie) var(--courbe-sortie) both;
   --animate-toast-entree: toast-entree var(--duree-cascade) var(--courbe-entree) both;
   --animate-toast-sortie: toast-sortie var(--duree-sortie) var(--courbe-sortie) both;
   /* Arrivée d'un contenu chargé : fondu seul, sans déplacement des données lues. */
@@ -174,6 +176,24 @@
   }
   to {
     transform: translateX(100%);
+  }
+}
+
+@keyframes menu-entree {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes menu-sortie {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
   }
 }
 
