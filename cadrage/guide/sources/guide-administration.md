@@ -237,15 +237,35 @@ permises et la valeur par défaut. **Rétablir** revient à la valeur du serveur
 | Conservation des notifications lues | 90 j | 7 à 365 | à la prochaine purge de nuit |
 | Actualisation des notifications | 60 s | 15 à 900 | pas encore en service |
 | Synchronisation automatique du mobile | 15 min | 5 à 240 | pas encore en service |
-| Rappel d'une alerte à surveiller | 24 h | 1 à 168 | pas encore en service |
-| Rappel d'une alerte urgente | 6 h | 1 à 72 | pas encore en service |
-| Rappel d'une alerte immédiate | 2 h | 1 à 24 | pas encore en service |
-| Prévenir la direction sans réponse | non | oui / non | pas encore en service |
-| Rappels avant de prévenir la direction | 3 | 1 à 10 | pas encore en service |
+| Rappel d'une alerte à surveiller | 24 h | 1 à 168 | au prochain passage horaire |
+| Rappel d'une alerte urgente | 6 h | 1 à 72 | au prochain passage horaire |
+| Rappel d'une alerte immédiate | 2 h | 1 à 24 | au prochain passage horaire |
+| Prévenir la direction sans réponse | non | oui / non | au prochain passage horaire |
+| Rappels avant de prévenir la direction | 3 | 1 à 10 | au prochain passage horaire |
 
 Les réglages « pas encore en service » s'enregistrent déjà, mais ne changent
 rien tant que la fonction correspondante n'est pas branchée ; l'écran le
 signale par une étiquette.
+
+**Rappels et escalade des alertes de stock.** Tant qu'une alerte de stock
+reste ouverte (stock sous le seuil minimal, sous le seuil critique ou
+négatif), ses destinataires habituels reçoivent un rappel à l'intervalle de
+son urgence. L'urgence suit le niveau **actuel** du stock :
+
+| Niveau du stock | Urgence | Intervalle utilisé |
+| --- | --- | --- |
+| sous le seuil minimal | à surveiller | Rappel d'une alerte à surveiller |
+| sous le seuil critique | urgente | Rappel d'une alerte urgente |
+| vide ou négatif | immédiate | Rappel d'une alerte immédiate |
+
+Le compte se fait depuis l'ouverture de l'alerte : avec 6 h, un rappel part
+vers 6 h, 12 h, 18 h… Les rappels s'arrêtent dès que l'alerte se ferme, donc
+dès que le stock remonte au-dessus de ses seuils ; lire la notification ne
+suffit pas. Si **Prévenir la direction sans réponse** est sur « oui », la
+direction reçoit un avis unique, « Alerte de stock sans réponse », une fois
+le nombre de rappels réglé dépassé. Les destinataires de chaque type d'avis
+se changent dans l'administration Django (abonnements aux notifications).
+Le retard de validation d'une sortie garde sa propre relance horaire.
 
 **Attention** : raccourcir la durée d'une session déconnecte les personnes
 dont la session est déjà plus ancienne que la nouvelle durée.
@@ -290,6 +310,7 @@ passage est tracé dans la table `execution_traitement` et visible dans
 | `purger_synchronisation` | chaque nuit | supprime les lots et anomalies traitées anciens |
 | `purger_notifications` | chaque nuit | supprime les notifications anciennes |
 | `relancer_validations` | chaque heure | relance les validations en attente |
+| `rappeler_alertes` | chaque heure | rappelle les alertes de stock ouvertes ; prévient la direction si l'escalade est activée |
 | `preparer_rapport_hebdomadaire` | chaque lundi | prépare le rapport des associés |
 | sauvegarde (`python manage.py sauvegarder`) | au moins chaque jour | voir § 9 |
 
@@ -345,7 +366,7 @@ par l'application (whitenoise).
 | **PostgreSQL 16 géré avec le droit de créer des rôles** (éliminatoire) | les trois rôles portent l'immuabilité des journaux |
 | Sauvegarde continue | perte maximale d'une heure |
 | Localisation des données | contrainte à préciser avec Italia |
-| Tâches planifiées | neuf traitements |
+| Tâches planifiées | dix traitements |
 | Étape de publication avant démarrage | `collectstatic`, `migrate`, `creer_partitions` |
 | HTTPS géré, en-tête `X-Forwarded-Proto` | redirection HTTPS |
 | Stockage hors site | copie des sauvegardes |

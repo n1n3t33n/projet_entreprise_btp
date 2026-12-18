@@ -10,6 +10,7 @@ Tâches planifiées (chaque passage est tracé dans execution_traitement, 6.5) :
   * chaque jour : python manage.py lancer_traitement cycler_fiches_route
   * chaque nuit : python manage.py lancer_traitement consolider_avancement
   * chaque heure : python manage.py lancer_traitement relancer_validations
+  * chaque heure : python manage.py lancer_traitement rappeler_alertes
   * chaque jour : python manage.py lancer_traitement signaler_retards
   * chaque nuit : python manage.py lancer_traitement purger_synchronisation
   * chaque nuit : python manage.py lancer_traitement purger_notifications

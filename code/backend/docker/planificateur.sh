@@ -10,7 +10,7 @@
 # Heures (heure du conteneur, UTC par défaut = heure d'Abidjan) : la
 # modélisation ne fixe que la fréquence ; ces heures sont un choix
 # d'exploitation, à ajuster ici si l'entreprise le demande.
-#   chaque heure : relancer_validations
+#   chaque heure : relancer_validations, rappeler_alertes
 #   00 h         : creer_partitions, cycler_fiches_route (le jour a changé)
 #   02 h         : purger_synchronisation, purger_notifications,
 #                  consolider_avancement
@@ -34,6 +34,7 @@ while true; do
   jour=$(date +%u)
 
   lancer relancer_validations
+  lancer rappeler_alertes
   case "$heure" in
     00)
       lancer creer_partitions

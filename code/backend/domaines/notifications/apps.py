@@ -29,3 +29,7 @@ class ConfigurationNotifications(AppConfig):
         from socle.traitements import declarer_traitement
 
         declarer_traitement("purger_notifications", conservation.purger)
+        # Rappels horaires des alertes de stock ouvertes, et escalade.
+        from domaines.notifications.services import rappels
+
+        declarer_traitement("rappeler_alertes", rappels.rappeler)

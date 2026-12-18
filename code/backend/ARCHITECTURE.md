@@ -586,8 +586,9 @@ d'elle-même dans le rapport et son export CSV.
 un bilan en une phrase, inscrite avec `declarer_traitement` dans le `ready()`
 du domaine. La plateforme la lance avec `manage.py lancer_traitement <nom>` ;
 chaque passage est tracé dans `execution_traitement` et un échec envoie une
-alerte. Il en existe neuf : `creer_partitions` (quotidien),
+alerte. Il en existe dix : `creer_partitions` (quotidien),
 `relancer_validations` (horaire, `stock/services/relance.py`),
+`rappeler_alertes` (horaire, `notifications/services/rappels.py`),
 `cycler_fiches_route` (quotidien, `avancement/services/fiches.py`),
 `consolider_avancement` (nocturne, `avancement/services/agregats.py`),
 `signaler_retards` (quotidien, `avancement/services/retards.py`),
