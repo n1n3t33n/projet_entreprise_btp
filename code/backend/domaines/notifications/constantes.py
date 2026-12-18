@@ -28,6 +28,8 @@ ETAPE_EN_RETARD = "ETAPE_EN_RETARD"
 ANOMALIE_SYNCHRONISATION = "ANOMALIE_SYNCHRONISATION"
 RAPPORT_HEBDOMADAIRE = "RAPPORT_HEBDOMADAIRE"
 ETAPE_FRANCHIE = "ETAPE_FRANCHIE"  # B7, EF-ACQ-02
+# Alerte de stock restée ouverte malgré les rappels (services/rappels.py).
+ALERTE_ESCALADEE = "ALERTE_ESCALADEE"
 
 # Le catalogue (libellés, modèles de message) et les abonnements par défaut
 # sont des DONNÉES, posées par la migration notifications 0002 et réglables

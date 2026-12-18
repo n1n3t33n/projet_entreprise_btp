@@ -152,7 +152,7 @@ python manage.py creer_partitions
 Tâches planifiées, toutes par `python manage.py lancer_traitement <nom>` :
 `creer_partitions`, `cycler_fiches_route` et `signaler_retards` chaque jour,
 `consolider_avancement`, `purger_synchronisation` et `purger_notifications`
-chaque nuit, `relancer_validations` chaque heure,
+chaque nuit, `relancer_validations` et `rappeler_alertes` chaque heure,
 `preparer_rapport_hebdomadaire` chaque lundi, `sauvegarder_base` au moins
 chaque jour (chaque heure sans sauvegarde continue de l'hébergeur). Chaque
 passage est tracé dans la table
@@ -197,7 +197,7 @@ documentation officielle :
 | **PostgreSQL 16 géré avec le droit de créer des rôles** (éliminatoire) | Les trois rôles portent l'immuabilité des journaux (RG-S8) ; sans eux, seuls les déclencheurs protègent |
 | Sauvegarde continue (restauration à un instant donné) | Perte maximale d'une heure du cahier des charges ; `sauvegarder` n'en est que le complément |
 | Localisation des données | Contrainte de localisation à préciser avec Italia |
-| Tâches planifiées (cron) | Neuf traitements à lancer par `lancer_traitement` |
+| Tâches planifiées (cron) | Dix traitements à lancer par `lancer_traitement` |
 | Étape de publication avant démarrage | `collectstatic`, `migrate --database migration`, `creer_partitions` |
 | HTTPS géré, en-tête `X-Forwarded-Proto` | `SECURE_PROXY_SSL_HEADER`, redirection HTTPS |
 | Stockage hors site pour les sauvegardes | Copie hors site exigée (EF-ADM-01) |

@@ -1194,7 +1194,8 @@ l'étape qui la teste.
 - **Le renouvellement du jeton mobile** au-delà de 24 h et l'expiration
   (`JETON_EXPIRE`) : il faudrait attendre ; couverts par les tests
   automatisés.
-- **Les traitements planifiés** (purges, sauvegarde, relances) : ce ne
+- **Les traitements planifiés** (purges, sauvegarde, relances, rappels
+  d'alerte) : ce ne
   sont pas des routes ; ils se lancent par
   `python manage.py lancer_traitement <nom>` (voir `README.md` du backend).
 

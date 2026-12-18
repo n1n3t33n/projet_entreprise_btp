@@ -69,11 +69,6 @@ SANS_EFFET: frozenset[str] = frozenset(
     {
         COMPTEUR_NOTIFICATIONS_S,
         SYNCHRO_AUTO_MOBILE_MIN,
-        RAPPEL_SURVEILLANCE_H,
-        RAPPEL_URGENTE_H,
-        RAPPEL_IMMEDIATE_H,
-        ESCALADE_ACTIVE,
-        ESCALADE_APRES_RAPPELS,
     }
 )
 
@@ -124,6 +119,11 @@ def valeur(cle: str) -> str:
 def entier(cle: str) -> int:
     """Valeur en vigueur d'un réglage entier."""
     return int(valeur(cle))
+
+
+def booleen(cle: str) -> bool:
+    """Valeur en vigueur d'un réglage oui/non (enregistré « true » ou « false »)."""
+    return valeur(cle).lower() == "true"
 
 
 def valeurs_pour_les_applications() -> dict[str, str]:

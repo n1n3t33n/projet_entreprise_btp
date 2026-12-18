@@ -10,7 +10,7 @@ chaque envoi (`.github/workflows/controles.yml`, tâche « Images Docker »).
 | `base` | PostgreSQL 16, données dans le volume `donnees` | `postgres:16-alpine` |
 | `publication` | Migrations (rôle de migration) puis partitions, à chaque démarrage, puis s'arrête | serveur |
 | `api` | API Django servie par Gunicorn | serveur (`code/backend/Dockerfile`) |
-| `planificateur` | Les neuf traitements planifiés | serveur |
+| `planificateur` | Les dix traitements planifiés | serveur |
 | `web` | Poste de pilotage (site construit) + relais de `/api`, `/admin`, `/static` | web (`code/frontend/web/Dockerfile`) |
 
 Le navigateur ne parle qu'à Nginx (`web`) : le site et l'API partagent la
@@ -61,7 +61,7 @@ soit l'heure d'Abidjan :
 
 | Quand | Traitements |
 | --- | --- |
-| Chaque heure | `relancer_validations` |
+| Chaque heure | `relancer_validations`, `rappeler_alertes` |
 | 00 h | `creer_partitions`, `cycler_fiches_route` |
 | 02 h | `purger_synchronisation`, `purger_notifications`, `consolider_avancement` |
 | 03 h | `sauvegarder_base` (seulement si `SAUVEGARDE_CLE` est renseignée) |
