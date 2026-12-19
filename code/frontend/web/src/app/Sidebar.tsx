@@ -1,4 +1,4 @@
-import { SignOut, UserCircle, X } from '@phosphor-icons/react'
+import { CaretDown, SignOut, UserCircle, X } from '@phosphor-icons/react'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -10,6 +10,7 @@ import { Logo } from '@/components/ui/Logo'
 import { DUREE_SORTIE_MS } from '@/components/ui/motion'
 import { useFocusPiege, usePresence, useVerrouScroll } from '@/components/ui/useOverlay'
 import { useDroits } from '@/app/droits-context'
+import { useMenuDeplie } from '@/app/useMenuDeplie'
 import type { EntreeNavigation } from '@/config/navigation'
 import {
   cheminSousSection,
@@ -20,22 +21,27 @@ import {
 import { cn } from '@/lib/cn'
 
 /*
-  Sous-entrées de l'écran ouvert : elles rendent visible la hiérarchie
-  écran → sous-section. Un filet vertical les rattache à leur écran ; seule
-  la sous-section ouverte est mise en avant. Les autres écrans restent
-  repliés pour garder un menu court.
+  Sous-entrées d'un écran : elles rendent visible la hiérarchie écran →
+  sous-section. Un filet vertical les rattache à leur écran ; seule la
+  sous-section ouverte est mise en avant. Par défaut, seul l'écran ouvert est
+  déplié ; le chevron de chaque écran déplie ou replie ses sous-sections
+  (choix conservé, voir config/menu-deplie.ts).
 */
-function SousEntrees({ entree }: { entree: EntreeNavigation }) {
+type SousEntreesProps = {
+  entree: EntreeNavigation
+  /** Identifiant de la liste, relié au bouton qui la déplie (aria-controls). */
+  id: string
+}
+
+function SousEntrees({ entree, id }: SousEntreesProps) {
   const { pathname } = useLocation()
   const { base, segment } = decouperChemin(pathname)
   const sousSections = sousSectionsDe(entree.id)
-  if (base !== entree.chemin || sousSections.length === 0) {
-    return null
-  }
-  const active = sousSectionActive(entree.id, segment)
+  // Sur un autre écran, aucune sous-section n'est « la page courante ».
+  const active = base === entree.chemin ? sousSectionActive(entree.id, segment) : null
 
   return (
-    <ul className="animate-cascade ml-6 mt-1 space-y-0.5 border-l border-white/20 pl-3">
+    <ul id={id} className="animate-cascade ml-6 mt-1 space-y-0.5 border-l border-white/20 pl-3">
       {sousSections.map((sousSection) => {
         const estActive = sousSection.id === active?.id
         return (
@@ -70,6 +76,9 @@ function ContenuMenu() {
   const { role } = useRole()
   const { ecransAutorises } = useDroits()
   const { session, fermerSession } = useSession()
+  const { pathname } = useLocation()
+  const { base } = decouperChemin(pathname)
+  const menu = useMenuDeplie()
   const entrees = ecransAutorises()
   const utilisateur = session?.utilisateur
   const t = useT()
@@ -88,22 +97,48 @@ function ContenuMenu() {
         <ul className="space-y-1">
           {entrees.map((entree) => {
             const Icone = entree.icone
+            const ouvert = base === entree.chemin
+            const pliable = sousSectionsDe(entree.id).length > 0
+            const deplie = pliable && menu.deplie(entree.id, ouvert)
+            const idListe = `sous-sections-${entree.id}`
             return (
               <li key={entree.id}>
-                <NavLink
-                  to={entree.chemin}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition-colors duration-[var(--duree-bouton)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
-                      isActive
-                        ? 'bg-white font-semibold text-encre shadow-douce'
-                        : 'font-medium text-white/85 hover:bg-white/10'
-                    }`
-                  }
-                >
-                  <Icone size={20} weight="regular" aria-hidden />
-                  <span>{t.navigation[entree.id]}</span>
-                </NavLink>
-                <SousEntrees entree={entree} />
+                <div className="flex items-center gap-1">
+                  <NavLink
+                    to={entree.chemin}
+                    className={({ isActive }) =>
+                      `flex min-w-0 flex-1 items-center gap-3 rounded-full px-4 py-2.5 text-sm transition-colors duration-[var(--duree-bouton)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+                        isActive
+                          ? 'bg-white font-semibold text-encre shadow-douce'
+                          : 'font-medium text-white/85 hover:bg-white/10'
+                      }`
+                    }
+                  >
+                    <Icone size={20} weight="regular" aria-hidden />
+                    <span className="truncate">{t.navigation[entree.id]}</span>
+                  </NavLink>
+                  {pliable && (
+                    <button
+                      type="button"
+                      aria-expanded={deplie}
+                      aria-controls={deplie ? idListe : undefined}
+                      aria-label={`${deplie ? t.coquille.replier : t.coquille.deplier} : ${t.navigation[entree.id]}`}
+                      onClick={() => menu.basculerEcran(entree.id, ouvert)}
+                      className="shrink-0 rounded-full p-2 text-white/70 transition-colors duration-[var(--duree-bouton)] hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    >
+                      <CaretDown
+                        size={14}
+                        weight="bold"
+                        aria-hidden
+                        className={cn(
+                          'transition-transform duration-[var(--duree-bouton)] ease-[var(--courbe-entree)]',
+                          deplie ? 'rotate-0' : '-rotate-90',
+                        )}
+                      />
+                    </button>
+                  )}
+                </div>
+                {deplie && <SousEntrees entree={entree} id={idListe} />}
               </li>
             )
           })}

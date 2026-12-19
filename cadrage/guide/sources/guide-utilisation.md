@@ -98,6 +98,10 @@ Saisissez votre identifiant et votre mot de passe, puis **Se connecter**.
 
 - **À gauche**, le menu ne montre que les écrans ouverts à votre rôle ; en
   bas, votre nom, votre rôle, votre périmètre et **Se déconnecter**.
+  Un écran découpé en sous-sections (Stock, Référentiels, Administration…)
+  les montre sous son nom quand il est ouvert ; la petite flèche à droite de
+  chaque écran déplie ou replie ses sous-sections, et le menu s'en souvient
+  à la visite suivante.
 - **En haut**, la langue (**FR**, **EN**, **IT**), le thème (clair,
   automatique, sombre), votre rôle et le chantier.
 - Les tableaux se trient en cliquant sur le titre d'une colonne, et se

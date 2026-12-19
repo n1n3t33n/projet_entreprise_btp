@@ -75,6 +75,28 @@ test.describe('sous-sections', () => {
       'true',
     )
   })
+
+  test('le menu déplie et replie les sous-sections, et retient le choix', async ({ page }) => {
+    await seConnecter(page, COMPTES.responsableTechnique)
+    await page.goto('/stock')
+    const menu = page.getByRole('navigation', { name: 'Navigation principale' })
+    const lienCatalogue = menu.getByRole('link', { name: 'Catalogue' })
+
+    // Écran fermé : replié par défaut, le chevron le déplie sans changer de page.
+    await expect(lienCatalogue).toHaveCount(0)
+    await menu.getByRole('button', { name: 'Déplier les sous-sections : Référentiels' }).click()
+    await expect(lienCatalogue).toBeVisible()
+    await expect(page).toHaveURL(/\/stock$/)
+
+    // Écran ouvert : déplié par défaut, il se replie à la demande.
+    await menu.getByRole('button', { name: 'Replier les sous-sections : Stock' }).click()
+    await expect(menu.getByRole('link', { name: 'Magasins & familles' })).toHaveCount(0)
+
+    // Le choix survit au rechargement de la page.
+    await page.reload()
+    await expect(lienCatalogue).toBeVisible()
+    await expect(menu.getByRole('link', { name: 'Magasins & familles' })).toHaveCount(0)
+  })
 })
 
 test.describe('chiffres clés', () => {
