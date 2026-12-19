@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ROLES } from '@/app/role-context'
+import { ROLES, roleVersApi } from '@/app/role-context'
 import { EST_ID_ECRAN } from '@/config/navigation'
 import { sousSectionsDe } from '@/config/sous-sections'
 import { parcoursAccessible, parcoursPourRole } from '@/features/tutoriel/config/parcours'
@@ -36,7 +36,7 @@ describe.each(ROLES.map(({ value }) => value))('parcours du rôle %s', (role) =>
   it('ne mène qu’à des écrans ouverts au rôle dans la matrice de départ', () => {
     const ouverts = new Set(
       listerDroits()
-        .filter((droit) => droit.role_code_role === role)
+        .filter((droit) => droit.role_code_role === roleVersApi(role))
         .map((droit) => droit.permission_code_permission),
     )
     const accessible = parcoursAccessible(role, (ecran) => ouverts.has(`ecran.${ecran}.lire`))

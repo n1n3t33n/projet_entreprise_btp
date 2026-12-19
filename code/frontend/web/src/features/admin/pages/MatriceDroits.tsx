@@ -14,6 +14,7 @@ import { useMemo, useState } from 'react'
 import { ArrowCounterClockwise, FloppyDisk } from '@phosphor-icons/react'
 import { Button, Card, type ColonneTable, StatusPill, Table, useToast } from '@/components/ui'
 import { useDroits } from '@/app/droits-context'
+import { estCodeRoleWeb } from '@/app/role-context'
 import { ECRANS, type EntreeNavigation, type IdEcran } from '@/config/navigation'
 import { enregistrerDroits } from '@/features/admin/api'
 import { ECRAN_VERROUILLE, ROLE_VERROUILLE } from '@/features/admin/config/capacites'
@@ -65,7 +66,12 @@ export function MatriceDroits({ etat, peutModifier }: MatriceDroitsProps) {
     return false
   }, [coches, accordesInitiaux])
 
-  const roles = useMemo(() => etat.roles.filter((role) => role.actif), [etat.roles])
+  // Rôles du poste de pilotage seulement : un rôle de terrain n'ouvre pas de
+  // session ici, un écran web coché pour lui n'aurait aucun effet.
+  const roles = useMemo(
+    () => etat.roles.filter((role) => role.actif && estCodeRoleWeb(role.code)),
+    [etat.roles],
+  )
 
   function estVerrouille(idEcran: IdEcran, codeRole: string): boolean {
     return idEcran === ECRAN_VERROUILLE && codeRole === ROLE_VERROUILLE

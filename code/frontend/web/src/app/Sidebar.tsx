@@ -70,7 +70,7 @@ function ContenuMenu() {
   const { role } = useRole()
   const { ecransAutorises } = useDroits()
   const { session, fermerSession } = useSession()
-  const entrees = ecransAutorises(role)
+  const entrees = ecransAutorises()
   const utilisateur = session?.utilisateur
   const t = useT()
 

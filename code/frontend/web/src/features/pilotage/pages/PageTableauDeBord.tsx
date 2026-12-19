@@ -74,7 +74,6 @@ import { formatDate, formatDateHeure, formatQuantite } from '@/lib/format'
 import { tr } from '@/i18n/tr'
 import { IllustrationChantier } from '@/components/illustrations'
 import { useDroits } from '@/app/droits-context'
-import { useRole } from '@/app/role-context'
 import { lienAvancement } from '@/features/avancement/calculs/selection'
 import { lienStock } from '@/features/stock/calculs/selection'
 
@@ -89,10 +88,9 @@ export function PageTableauDeBord() {
   const capacites = useCapacitesPilotage()
   const panneaux = usePanneauxPilotage()
   // Un indicateur ne devient lien que si le rôle a le droit d'ouvrir l'écran visé.
-  const { role } = useRole()
   const { ecranAutorise } = useDroits()
-  const versAvancement = ecranAutorise('avancement', role)
-  const versStock = ecranAutorise('stock', role)
+  const versAvancement = ecranAutorise('avancement')
+  const versStock = ecranAutorise('stock')
   const [groupement, setGroupement] = useState<Groupement>('zone')
 
   const chantierEtat = useRequete(

@@ -22,6 +22,7 @@ import {
 import { routerAvancement } from '@/lib/mocks/adaptateur-avancement'
 import { listerLogementsDestination } from '@/lib/mocks/avancement-grand-bassam'
 import { routerAuth } from '@/lib/mocks/adaptateur-auth'
+import { profilMock } from '@/lib/mocks/auth-grand-bassam'
 import { routerDroits } from '@/lib/mocks/adaptateur-droits'
 import { routerPilotage } from '@/lib/mocks/adaptateur-pilotage'
 import { routerReferentiels } from '@/lib/mocks/adaptateur-referentiels'
@@ -159,6 +160,23 @@ function router(config: InternalAxiosRequestConfig): AxiosResponse<unknown> | un
   return undefined
 }
 
+/** Seule route servie sans session, comme sur le serveur (EF-AUT-07). */
+const ROUTE_PUBLIQUE = '/auth/connexion'
+
+/**
+ * Refus d'une requête sans jeton reconnu, comme le serveur : 401 avec le
+ * motif JETON_INVALIDE. `undefined` si la requête peut passer.
+ */
+function refusSansSession(config: InternalAxiosRequestConfig): AxiosResponse | undefined {
+  if (config.url === ROUTE_PUBLIQUE) {
+    return undefined
+  }
+  const entete = String(config.headers.get('Authorization') ?? '')
+  return profilMock(entete)
+    ? undefined
+    : reponse(config, { motif: 'JETON_INVALIDE', message: "Votre session n'est plus valide." }, 401)
+}
+
 export const adaptateurMock: AxiosAdapter = async (config) => {
   await attendre(LATENCE_MS)
   // On essaie successivement les routes du stock, de l'avancement, du
@@ -167,6 +185,7 @@ export const adaptateurMock: AxiosAdapter = async (config) => {
   // droits puis de l'authentification : chaque module apporte sa table de
   // routes, le client reste unique.
   const resultat =
+    refusSansSession(config) ??
     router(config) ??
     routerAvancement(config) ??
     routerPilotage(config) ??

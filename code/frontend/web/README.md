@@ -33,11 +33,17 @@ Le serveur de développement démarre sur http://localhost:5173.
 | `npm run format`   | Formatage du code (Prettier)                    |
 | `npm test`         | Tests unitaires (Vitest, fichiers `*.test.ts`)  |
 | `npm run test:e2e` | Parcours critiques de bout en bout (Playwright) |
+| `npm run test:e2e:api` | Parcours d'authentification contre le vrai serveur |
 
 Les tests de bout en bout (`e2e/*.e2e.ts`) démarrent eux-mêmes l'application
 en mode simulation (latence 0) et utilisent le Chrome installé sur le poste :
-connexion (refus, redirection, accès), sous-sections pilotées par l'adresse,
-chiffres clés qui ouvrent leur liste filtrée.
+connexion (refus, compte de terrain, session refusée, redirection, accès),
+sous-sections pilotées par l'adresse, chiffres clés qui ouvrent leur liste
+filtrée, tutoriel.
+
+`npm run test:e2e:api` rejoue l'authentification contre le serveur Django
+local (données de démonstration) ; le mot de passe de démonstration est lu
+dans `E2E_MOT_DE_PASSE`, jamais écrit dans le dépôt.
 
 ## Structure
 
@@ -124,3 +130,25 @@ Les données métier ne sont jamais écrites dans les composants : elles transit
 par la couche d'accès (`lib/api`). En l'absence d'API disponible, l'adaptateur de
 simulation (`lib/mocks`) répond aux mêmes appels. Le basculement entre simulation
 et API réelle se fait via `VITE_USE_MOCKS`, sans modifier les composants.
+
+### Brancher le web sur le serveur
+
+1. Lancer Django (`python manage.py runserver`, port 8000).
+2. Dans `.env` : `VITE_USE_MOCKS=false` et `VITE_API_BASE_URL=/api`.
+3. `npm run dev` : Vite relaie `/api` vers `VITE_PROXY_API`
+   (`http://127.0.0.1:8000` par défaut), sans CORS.
+
+Authentification (`lib/api/jeton.ts`, `app/SessionProvider.tsx`) :
+
+- le jeton renvoyé par `POST /auth/connexion` part dans l'en-tête
+  `Authorization: Bearer` de chaque requête ; il est gardé dans le stockage
+  de session de l'onglet (le serveur n'utilise pas de cookie) ;
+- un 401 sur un appel ordinaire ferme la session et l'écran de connexion
+  l'explique ;
+- le menu et la garde de route lisent les écrans de la session (droits
+  effectifs servis à la connexion) ; la matrice complète n'est chargée que
+  pour un compte qui a `api.droits.lire` ;
+- les codes de rôle sont en majuscules côté serveur, en minuscules dans le
+  web : la conversion se fait dans la couche d'accès ;
+- la simulation applique le même contrat (jeton exigé partout sauf à la
+  connexion, droits servis à la connexion, mot de passe initial exigé).

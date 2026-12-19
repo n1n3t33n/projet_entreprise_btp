@@ -18,13 +18,13 @@
   le diagramme UC-4 n'est pas dans les fichiers fournis. Cet écran s'appuie
   donc sur le seul texte du cahier des charges.
 
-  SIGNALÉ : aucune durée d'expiration n'est fixée pour une session WEB. Le
-  verrou de 14 jours (AC-1, ET-4 ; H17 à 7 jours est périmé) vise la session
-  LOCALE du mobile hors-ligne. La session web vit donc le temps de l'onglet,
-  en attendant une règle explicite.
+  Durée d'une session web : fixée par le serveur (8 h par défaut, réglage
+  « Durée d'une session web » de l'administrateur). Au-delà, le serveur refuse
+  le jeton et la session se ferme (`lib/api/jeton`).
 */
 
-import type { Role } from '@/app/role-context'
+import type { RoleCompte } from '@/app/role-context'
+import type { DroitsSession } from '@/features/auth/calculs/droits-session'
 
 /** Statut d'un compte (CL-1 `Utilisateur.statut : Statut`). */
 export type StatutCompte = 'actif' | 'inactif'
@@ -46,15 +46,18 @@ export type Utilisateur = {
   statut: StatutCompte
   /** Date de création, calendaire. */
   dateCreation: string
-  /** Rôle actuellement affecté (CL-1 `AffectationRole` active). */
-  role: Role
+  /**
+   * Rôle actuellement affecté (CL-1 `AffectationRole` active). Un rôle de
+   * terrain n'ouvre pas de session sur le poste de pilotage.
+   */
+  role: RoleCompte
   /** Périmètre de cette affectation (EF-AUT-02). */
   idPerimetre: string
   libellePerimetre: string
 }
 
-/** Session ouverte sur le poste de pilotage. */
-export type Session = {
+/** Session ouverte sur le poste de pilotage, avec les droits effectifs du compte. */
+export type Session = DroitsSession & {
   utilisateur: Utilisateur
   /** Jeton opaque fourni par le serveur ; jamais interprété par le client. */
   jeton: string
@@ -73,7 +76,8 @@ export type IdentifiantsConnexion = {
  * exigé par EF-AUT-04 ; `secondesRestantes` indique l'attente.
  */
 export type EchecConnexion = {
-  motif: 'identifiants' | 'compte_inactif' | 'verrouille'
+  /** `sans_acces_web` : compte de terrain, qui se sert de l'application mobile. */
+  motif: 'identifiants' | 'compte_inactif' | 'verrouille' | 'sans_acces_web'
   message: string
   secondesRestantes?: number
 }
@@ -84,7 +88,12 @@ export type SaisieCompte = {
   nom: string
   prenom: string
   fonction: string
-  role: Role
+  role: RoleCompte
   idPerimetre: string
   statut: StatutCompte
+  /**
+   * Mot de passe saisi par l'administrateur (arbitrage Q12) : obligatoire à la
+   * création, facultatif ensuite (vide = inchangé). Jamais relu ni affiché.
+   */
+  motDePasse?: string
 }

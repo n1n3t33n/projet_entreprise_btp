@@ -5,6 +5,18 @@ import { TUTORIEL_EN } from '@/i18n/tutoriel.en'
 
 export const TEXTES_EN: Record<string, string> = {
   ...TUTORIEL_EN,
+  'Chef de chantier': 'Site manager',
+  'Gestionnaire de stock': 'Stock manager',
+  Magasinier: 'Storekeeper',
+  Technicien: 'Technician',
+  "Ce compte s'utilise sur l'application mobile de chantier, pas sur le poste de pilotage.":
+    'This account is for the site mobile app, not the control desk.',
+  'Saisir un mot de passe initial.': 'Enter an initial password.',
+  'Mot de passe initial': 'Initial password',
+  'Nouveau mot de passe': 'New password',
+  'Laisser vide pour garder le mot de passe actuel.': 'Leave blank to keep the current password.',
+  'Au moins 12 caractères. À remettre à la personne en main propre.':
+    'At least 12 characters. Hand it to the person directly.',
   ' (délégation)': ' (delegated)',
   ' · capacité {0}': ' · capacity {0}',
   'Accès non autorisé': 'Access denied',

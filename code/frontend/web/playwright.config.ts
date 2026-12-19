@@ -17,6 +17,8 @@ const PORT = 5288
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
+  // Parcours contre le vrai serveur : configuration à part (playwright.api-reelle.config.ts).
+  testIgnore: 'api-reelle.e2e.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

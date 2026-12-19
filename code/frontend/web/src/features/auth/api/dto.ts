@@ -7,6 +7,8 @@
   mots de passe « hachés » côté serveur.
 */
 
+import type { DroitEffectifBrut } from '@/features/auth/calculs/droits-session'
+
 export type PerimetreDto = {
   id_perimetre: string
   libelle: string
@@ -28,9 +30,23 @@ export type UtilisateurDto = {
   libelle_perimetre: string
 }
 
+/** Droit effectif du compte (permission accordée à son rôle, avec sa portée). */
+export type DroitEffectifDto = DroitEffectifBrut & {
+  /** `UPPER_SNAKE` : GLOBALE, PERIMETRE. */
+  portee: string
+}
+
 export type SessionDto = {
   jeton: string
   utilisateur: UtilisateurDto
+  /** Droits effectifs du compte : écrans ouverts et permissions d'API. */
+  droits: DroitEffectifDto[]
+}
+
+/** `GET /auth/moi` : profil et droits effectifs (parties utiles au web). */
+export type ProfilDto = {
+  utilisateur: UtilisateurDto
+  droits: DroitEffectifDto[]
 }
 
 /** Corps d'erreur renvoyé par `POST /auth/connexion` en cas d'échec. */

@@ -1,13 +1,19 @@
 /*
   Rôle courant du poste de pilotage.
 
-  Depuis ltr('arrivée de l')authentification, le rôle n'est plus choisi par
+  Depuis l'arrivée de l'authentification, le rôle n'est plus choisi par
   l'utilisateur : il vient de l'affectation du compte connecté (CL-1
   `AffectationRole`). Ce contexte est alimenté par `SessionProvider` ; les
   modules continuent d'appeler `useRole()` sans connaître la session.
 
-  `ROLES` sert encore à afficher le libellé d'un rôle et à alimenter le choix
-  du rôle d'un compte dans l'écran d'administration.
+  `ROLES` sert encore à afficher le libellé d'un rôle. `ROLES_COMPTE` y ajoute
+  les rôles de terrain : ils n'ouvrent pas de session ici, mais
+  l'administrateur crée et gère leurs comptes depuis cet écran.
+
+  Codes : le serveur sert `role.code_role` en majuscules (MPD-1,
+  « RESPONSABLE_TECHNIQUE ») ; le web travaille en minuscules. La conversion
+  se fait à la frontière, dans la couche d'accès (`roleDepuisApi`,
+  `roleVersApi`), jamais dans un écran.
 */
 
 import { createContext, useContext } from 'react'
@@ -26,6 +32,50 @@ export const ROLES: { value: Role; libelle: string }[] = [
 
 export function libelleRole(role: Role): string {
   return ROLES.find((item) => item.value === role)?.libelle ?? role
+}
+
+/** Rôles du chantier, servis par l'application mobile. */
+export type RoleTerrain = 'magasinier' | 'gestionnaire_stock' | 'technicien' | 'chef_chantier'
+
+/** Rôle porté par un compte, quel que soit l'outil qu'il utilise. */
+export type RoleCompte = Role | RoleTerrain
+
+export const ROLES_COMPTE: { value: RoleCompte; libelle: string }[] = [
+  ...ROLES,
+  { value: 'chef_chantier', libelle: tr('Chef de chantier') },
+  { value: 'gestionnaire_stock', libelle: tr('Gestionnaire de stock') },
+  { value: 'magasinier', libelle: tr('Magasinier') },
+  { value: 'technicien', libelle: tr('Technicien') },
+]
+
+export function libelleRoleCompte(role: RoleCompte): string {
+  return ROLES_COMPTE.find((item) => item.value === role)?.libelle ?? role
+}
+
+/** Vrai si ce rôle ouvre une session sur le poste de pilotage. */
+export function estRoleWeb(role: RoleCompte): role is Role {
+  return ROLES.some((item) => item.value === role)
+}
+
+/** Vrai si ce code (minuscules) désigne un rôle du poste de pilotage. */
+export function estCodeRoleWeb(code: string): boolean {
+  return ROLES.some((item) => item.value === code)
+}
+
+/** Code de rôle servi par l'API (majuscules) → code du web (minuscules). */
+export function codeRoleDepuisApi(code: string): string {
+  return code.toLowerCase()
+}
+
+/** Code de rôle du web → code attendu par l'API. */
+export function roleVersApi(code: string): string {
+  return code.toUpperCase()
+}
+
+/** Rôle d'un compte servi par l'API, ou `null` s'il est inconnu du web. */
+export function roleDepuisApi(code: string): RoleCompte | null {
+  const local = codeRoleDepuisApi(code)
+  return ROLES_COMPTE.find((item) => item.value === local)?.value ?? null
 }
 
 export type RoleContexteValeur = {
