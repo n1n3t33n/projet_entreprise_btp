@@ -9,14 +9,23 @@
 
 import { http } from '@/lib/api/http'
 import type {
+  AlerteSeuil,
+  DecisionValidation,
   LigneStock,
   MouvementStock,
   SaisieEntree,
   SaisieSortie,
   TypeMouvement,
 } from '@/features/stock/types'
-import type { LigneStockDto, MouvementStockDto, TypeMouvementDto } from '@/features/stock/api/dto'
+import type {
+  AlerteDto,
+  LigneStockDto,
+  MouvementStockDto,
+  TypeMouvementDto,
+} from '@/features/stock/api/dto'
 import {
+  decisionVersDb,
+  mapperAlerte,
   mapperLigneStock,
   mapperMouvement,
   mapperTypeMouvement,
@@ -53,6 +62,7 @@ export async function listerTypesMouvement(): Promise<TypeMouvement[]> {
 /** Enregistre une entrée — réception (EF-STK-02). */
 export async function enregistrerEntree(saisie: SaisieEntree): Promise<MouvementStock> {
   const reponse = await http.post<MouvementStockDto>('/mouvements', {
+    uuid: saisie.uuid,
     magasin_id_magasin: saisie.idMagasin,
     article_id_article: saisie.idArticle,
     type_mouvement_code_type_mouvement: saisie.codeTypeMouvement,
@@ -66,6 +76,7 @@ export async function enregistrerEntree(saisie: SaisieEntree): Promise<Mouvement
 /** Enregistre une sortie vers un logement (EF-STK-01). */
 export async function enregistrerSortie(saisie: SaisieSortie): Promise<MouvementStock> {
   const reponse = await http.post<MouvementStockDto>('/mouvements', {
+    uuid: saisie.uuid,
     magasin_id_magasin: saisie.idMagasin,
     article_id_article: saisie.idArticle,
     type_mouvement_code_type_mouvement: saisie.codeTypeMouvement,
@@ -89,4 +100,46 @@ export async function definirSeuils(
     seuil_minimal: quantiteVersChaine(seuils.seuilMinimal),
     seuil_critique: quantiteVersChaine(seuils.seuilCritique),
   })
+}
+
+/** Sorties en attente de décision dans le périmètre de l'utilisateur (EF-STK-09). */
+export async function listerMouvementsAValider(): Promise<MouvementStock[]> {
+  const reponse = await http.get<MouvementStockDto[]>('/mouvements/a-valider')
+  return reponse.data.map(mapperMouvement)
+}
+
+/**
+ * Accepte ou refuse une sortie (motif obligatoire au refus). Le serveur
+ * refuse (403) une décision prise par l'auteur du mouvement (RG-D11).
+ */
+export async function deciderMouvement(
+  uuidMouvement: string,
+  decision: DecisionValidation,
+  motif: string | null,
+): Promise<MouvementStock> {
+  const reponse = await http.post<MouvementStockDto>(`/mouvements/${uuidMouvement}/validation`, {
+    decision: decisionVersDb(decision),
+    motif,
+  })
+  return mapperMouvement(reponse.data)
+}
+
+/**
+ * Annule un mouvement par contre-mouvement (EF-STK-11, RG-S8) : l'original
+ * reste au journal, le contre-mouvement le compense. Motif obligatoire.
+ */
+export async function annulerMouvement(
+  uuidMouvement: string,
+  motif: string,
+): Promise<MouvementStock> {
+  const reponse = await http.post<MouvementStockDto>(`/mouvements/${uuidMouvement}/annulation`, {
+    motif,
+  })
+  return mapperMouvement(reponse.data)
+}
+
+/** Alertes ouvertes du périmètre de l'utilisateur (EF-STK-07). */
+export async function listerAlertesStock(): Promise<AlerteSeuil[]> {
+  const reponse = await http.get<AlerteDto[]>('/stock/alertes')
+  return reponse.data.map(mapperAlerte)
 }

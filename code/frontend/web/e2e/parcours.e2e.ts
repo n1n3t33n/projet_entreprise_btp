@@ -99,6 +99,39 @@ test.describe('sous-sections', () => {
   })
 })
 
+test.describe('stock : sorties à valider', () => {
+  test('le responsable technique décide d’une sortie saisie par un autre', async ({ page }) => {
+    await seConnecter(page, COMPTES.responsableTechnique)
+    await page.goto('/stock')
+    // Il valide les sorties mais ne les saisit pas (EF-STK-09).
+    await expect(page.getByRole('button', { name: 'Nouvelle entrée' })).toHaveCount(0)
+
+    await page.getByRole('tab', { name: 'Sorties à valider' }).click()
+    await expect(page).toHaveURL(/\/stock\/a-valider$/)
+    const ligne = page.getByRole('row').filter({ hasText: 'Magasinier (démonstration)' })
+    await ligne.getByRole('button', { name: 'Examiner' }).click()
+
+    // Un refus exige un motif : la décision n'est pas envoyée sans lui.
+    const modale = page.getByRole('dialog')
+    await modale.getByRole('button', { name: 'Refuser' }).click()
+    await expect(modale.getByText('Indiquez le motif du refus.')).toBeVisible()
+
+    await modale.getByRole('button', { name: 'Valider la sortie' }).click()
+    await expect(page.getByText('Sortie validée')).toBeVisible()
+    await expect(page.getByText('Aucune sortie en attente de validation.')).toBeVisible()
+  })
+
+  test('la direction ne voit pas la file des sorties à valider', async ({ page }) => {
+    await seConnecter(page, COMPTES.direction)
+    await page.goto('/stock/a-valider')
+    await expect(page.getByRole('tab', { name: 'Sorties à valider' })).toHaveCount(0)
+    await expect(page.getByRole('tab', { name: 'Articles' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+  })
+})
+
 test.describe('chiffres clés', () => {
   test('un chiffre clé ouvre sa liste filtrée', async ({ page }) => {
     await seConnecter(page, COMPTES.responsableTechnique)

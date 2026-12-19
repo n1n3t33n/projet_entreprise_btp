@@ -100,7 +100,7 @@ function versArticleReferentiel(article: ArticleStockDto): ArticleDto {
     origine: article.origine,
     code_barre: article.code_barre,
     actif: article.actif,
-    categorie_article_code_categorie: article.code_categorie,
+    categorie_article_code_categorie: article.code_categorie ?? '',
     unite_mesure_code_unite: article.unite_base.code_unite,
     photo_maj: article.photo_maj,
   }

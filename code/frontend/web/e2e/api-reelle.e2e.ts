@@ -128,3 +128,35 @@ test.describe('référentiels et paramétrage contre le serveur', () => {
     await expect(page.getByText(/Colonne\(s\) inconnue\(s\) : ville/)).toBeVisible()
   })
 })
+
+/*
+  Stock (F-12). La démonstration du serveur contient une sortie au-delà de la
+  règle R-003, saisie par le magasinier et en attente de décision. Le parcours
+  l'ouvre et s'arrête avant toute décision : il ne modifie pas les données.
+*/
+test.describe('stock contre le serveur', () => {
+  test('le responsable technique examine une sortie à valider sans la saisir', async ({ page }) => {
+    await connecter(page, COMPTES.responsableTechnique)
+    await page.goto('/stock')
+    await expect(page.getByRole('region', { name: 'Alertes de stock' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Nouvelle entrée' })).toHaveCount(0)
+
+    await page.getByRole('tab', { name: 'Sorties à valider' }).click()
+    await page.getByRole('button', { name: 'Examiner' }).first().click()
+    const modale = page.getByRole('dialog')
+    await modale.getByRole('button', { name: 'Refuser' }).click()
+    await expect(modale.getByText('Indiquez le motif du refus.')).toBeVisible()
+    await modale.getByRole('button', { name: 'Fermer' }).last().click()
+    await expect(modale).toHaveCount(0)
+  })
+
+  test('la direction consulte le stock sans la file de validation', async ({ page }) => {
+    await connecter(page, COMPTES.direction)
+    await page.goto('/stock/a-valider')
+    await expect(page.getByRole('tab', { name: 'Sorties à valider' })).toHaveCount(0)
+    await expect(page.getByRole('tab', { name: 'Articles' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+  })
+})

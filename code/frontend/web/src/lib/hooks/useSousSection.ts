@@ -10,6 +10,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Onglet } from '@/components/ui'
 import type { IdEcran } from '@/config/navigation'
+import { usePeut } from '@/features/auth/hooks/usePeut'
 import {
   cheminSousSection,
   decouperChemin,
@@ -29,11 +30,12 @@ export type EtatSousSection = {
 export function useSousSection(ecran: IdEcran): EtatSousSection {
   const { pathname } = useLocation()
   const naviguer = useNavigate()
-  const active = sousSectionActive(ecran, decouperChemin(pathname).segment)
+  const peut = usePeut()
+  const active = sousSectionActive(ecran, decouperChemin(pathname).segment, peut)
 
   return {
     actif: active?.id ?? '',
     changer: (id) => naviguer(cheminSousSection(ecran, id)),
-    onglets: sousSectionsDe(ecran).map(({ id, libelle, icone }) => ({ id, libelle, icone })),
+    onglets: sousSectionsDe(ecran, peut).map(({ id, libelle, icone }) => ({ id, libelle, icone })),
   }
 }

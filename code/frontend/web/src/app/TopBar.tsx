@@ -5,6 +5,7 @@ import { Reglages } from '@/app/Reglages'
 import { useRole } from '@/app/role-context'
 import { ECRANS } from '@/config/navigation'
 import { decouperChemin, sousSectionActive } from '@/config/sous-sections'
+import { usePeut } from '@/features/auth/hooks/usePeut'
 import { useTutoriel } from '@/features/tutoriel'
 
 type TopBarProps = {
@@ -17,9 +18,10 @@ export function TopBar({ menuOuvert, onOuvrirMenu }: TopBarProps) {
   const location = useLocation()
   const t = useT()
   const { ouvrirAide } = useTutoriel()
+  const peut = usePeut()
   const { base, segment } = decouperChemin(location.pathname)
   const entreeCourante = ECRANS.find((entree) => entree.chemin === base)
-  const sousSection = entreeCourante ? sousSectionActive(entreeCourante.id, segment) : null
+  const sousSection = entreeCourante ? sousSectionActive(entreeCourante.id, segment, peut) : null
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 border-b border-bordure bg-surface/85 px-3 backdrop-blur sm:gap-4 sm:px-6">

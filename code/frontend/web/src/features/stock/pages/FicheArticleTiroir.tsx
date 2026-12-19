@@ -7,6 +7,7 @@
   le rôle en a la capacité ; sinon il reste en lecture seule.
 */
 
+import { Clock } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import {
   Button,
@@ -30,6 +31,8 @@ import {
   TON_STATUT_VALIDATION,
 } from '@/features/stock/presentation/libelles'
 import type { CapacitesStock } from '@/features/stock/config/capacites'
+import { estAnnulable } from '@/features/stock/calculs/decisions'
+import { ModaleAnnulation, type MouvementAAnnuler } from '@/features/stock/pages/ModaleAnnulation'
 import type { LigneStock, MouvementStock } from '@/features/stock/types'
 import { tr } from '@/i18n/tr'
 import { VignettePhotoArticle } from '@/components/illustrations'
@@ -123,7 +126,14 @@ function FicheContenu({ ligne, idMagasin, capacites, onMiseAJour }: FicheContenu
             onMiseAJour={onMiseAJour}
           />
         )}
-        {onglet === 'historique' && <OngletHistorique ligne={ligne} idMagasin={idMagasin} />}
+        {onglet === 'historique' && (
+          <OngletHistorique
+            ligne={ligne}
+            idMagasin={idMagasin}
+            peutAnnuler={capacites.peutAnnuler}
+            onMiseAJour={onMiseAJour}
+          />
+        )}
       </Tabs>
     </div>
   )
@@ -294,46 +304,107 @@ function OngletSeuils({ ligne, idMagasin, modifiable, onMiseAJour }: OngletSeuil
   )
 }
 
-const COLONNES_HISTORIQUE: ColonneTable<MouvementStock>[] = [
-  {
-    cle: 'date',
-    entete: tr('Date'),
-    rendu: (mouvement) => formatDateHeure(mouvement.dateOperation),
-    triable: true,
-    valeurTri: (mouvement) => mouvement.dateOperation,
-  },
-  {
-    cle: 'sens',
-    entete: tr('Sens'),
-    rendu: (mouvement) => LIBELLE_SENS[mouvement.sens],
-  },
-  {
-    cle: 'quantite',
-    entete: tr('Quantité'),
-    alignement: 'droite',
-    rendu: (mouvement) => formatQuantite(mouvement.quantiteSaisie),
-    triable: true,
-    valeurTri: (mouvement) => mouvement.quantiteSaisie,
-  },
-  {
-    cle: 'statut',
-    entete: tr('Statut'),
-    rendu: (mouvement) => (
-      <StatusPill
-        taille="sm"
-        ton={TON_STATUT_VALIDATION[mouvement.statutValidation]}
-        libelle={LIBELLE_STATUT_VALIDATION[mouvement.statutValidation]}
-      />
-    ),
-  },
-  {
-    cle: 'auteur',
-    entete: tr('Auteur'),
-    rendu: (mouvement) => mouvement.nomAuteur,
-  },
-]
+/** Colonnes de l'historique ; l'action « Annuler » n'existe qu'avec le droit d'annuler. */
+function colonnesHistorique(
+  ligne: LigneStock,
+  onAnnuler: ((mouvement: MouvementAAnnuler) => void) | null,
+): ColonneTable<MouvementStock>[] {
+  const colonnes: ColonneTable<MouvementStock>[] = [
+    {
+      cle: 'date',
+      entete: tr('Date'),
+      rendu: (mouvement) => (
+        <span className="inline-flex items-center gap-1.5">
+          {formatDateHeure(mouvement.dateOperation)}
+          {/* RG-S11 : heure du téléphone éloignée de celle du serveur, signalée sans bloquer. */}
+          {mouvement.deriveHorloge && (
+            <Clock
+              size={14}
+              weight="bold"
+              className="text-or"
+              role="img"
+              aria-label={tr("Heure de l'appareil décalée")}
+            >
+              <title>{tr("Heure de l'appareil décalée par rapport au serveur")}</title>
+            </Clock>
+          )}
+        </span>
+      ),
+      triable: true,
+      valeurTri: (mouvement) => mouvement.dateOperation,
+    },
+    {
+      cle: 'sens',
+      entete: tr('Sens'),
+      rendu: (mouvement) =>
+        mouvement.uuidMouvementAnnule ? tr('Contre-mouvement') : LIBELLE_SENS[mouvement.sens],
+    },
+    {
+      cle: 'quantite',
+      entete: tr('Quantité'),
+      alignement: 'droite',
+      rendu: (mouvement) => formatQuantite(mouvement.quantiteSaisie),
+      triable: true,
+      valeurTri: (mouvement) => mouvement.quantiteSaisie,
+    },
+    {
+      cle: 'statut',
+      entete: tr('Statut'),
+      rendu: (mouvement) => (
+        <StatusPill
+          taille="sm"
+          ton={TON_STATUT_VALIDATION[mouvement.statutValidation]}
+          libelle={LIBELLE_STATUT_VALIDATION[mouvement.statutValidation]}
+        />
+      ),
+    },
+    {
+      cle: 'auteur',
+      entete: tr('Auteur'),
+      rendu: (mouvement) => mouvement.nomAuteur,
+    },
+  ]
+  if (!onAnnuler) {
+    return colonnes
+  }
+  return [
+    ...colonnes,
+    {
+      cle: 'action',
+      entete: '',
+      alignement: 'droite',
+      rendu: (mouvement) =>
+        estAnnulable(mouvement) ? (
+          <Button
+            variante="discret"
+            taille="sm"
+            onClick={() =>
+              onAnnuler({
+                uuid: mouvement.uuid,
+                description: tr('{0} de {1} du {2}', {
+                  0: LIBELLE_SENS[mouvement.sens],
+                  1: formatQuantite(mouvement.quantiteSaisie, ligne.uniteLibelle),
+                  2: formatDateHeure(mouvement.dateOperation),
+                }),
+              })
+            }
+          >
+            {tr('Annuler')}
+          </Button>
+        ) : null,
+    },
+  ]
+}
 
-function OngletHistorique({ ligne, idMagasin }: { ligne: LigneStock; idMagasin: string }) {
+type OngletHistoriqueProps = {
+  ligne: LigneStock
+  idMagasin: string
+  peutAnnuler: boolean
+  onMiseAJour: () => void
+}
+
+function OngletHistorique({ ligne, idMagasin, peutAnnuler, onMiseAJour }: OngletHistoriqueProps) {
+  const [aAnnuler, setAAnnuler] = useState<MouvementAAnnuler | null>(null)
   const etat = useRequete(
     () => listerMouvementsArticle(idMagasin, ligne.idArticle),
     [idMagasin, ligne.idArticle],
@@ -344,15 +415,25 @@ function OngletHistorique({ ligne, idMagasin }: { ligne: LigneStock; idMagasin: 
   }
 
   return (
-    <Table
-      intitule={tr('Historique des mouvements de {0}', { 0: ligne.designation })}
-      colonnes={COLONNES_HISTORIQUE}
-      lignes={etat.donnees ?? []}
-      cleLigne={(mouvement) => mouvement.uuid}
-      chargement={etat.statut === 'chargement'}
-      triInitial={{ cle: 'date', sens: 'desc' }}
-      messageVide={tr('Aucun mouvement enregistré pour cet article.')}
-      parPage={8}
-    />
+    <>
+      <Table
+        intitule={tr('Historique des mouvements de {0}', { 0: ligne.designation })}
+        colonnes={colonnesHistorique(ligne, peutAnnuler ? setAAnnuler : null)}
+        lignes={etat.donnees ?? []}
+        cleLigne={(mouvement) => mouvement.uuid}
+        chargement={etat.statut === 'chargement'}
+        triInitial={{ cle: 'date', sens: 'desc' }}
+        messageVide={tr('Aucun mouvement enregistré pour cet article.')}
+        parPage={8}
+      />
+      <ModaleAnnulation
+        mouvement={aAnnuler}
+        onFermer={() => setAAnnuler(null)}
+        onAnnule={() => {
+          etat.recharger()
+          onMiseAJour()
+        }}
+      />
+    </>
   )
 }

@@ -99,10 +99,10 @@ Depuis `code\frontend\web` :
 | Types | `npx tsc -b` | aucune erreur |
 | Analyse statique | `npm run lint` | 0 erreur, 0 avertissement |
 | Mise en forme | `npm run format:check` | `All matched files use Prettier code style!` |
-| Tests unitaires | `npm test` | tous réussis (137 au 19 décembre 2026) |
+| Tests unitaires | `npm test` | tous réussis (156 au 19 décembre 2026) |
 | Construction | `npm run build` | `built in …` |
-| Parcours de bout en bout | `npm run test:e2e` | 19 réussis (connexion, session refusée, compte de terrain, sous-sections, chiffres clés, tutoriel, petit écran) |
-| Parcours contre le vrai serveur | `npm run test:e2e:api` (voir ci-dessous) | 8 réussis |
+| Parcours de bout en bout | `npm run test:e2e` | 22 réussis (connexion, session refusée, compte de terrain, sous-sections, sorties de stock à valider, chiffres clés, tutoriel, petit écran) |
+| Parcours contre le vrai serveur | `npm run test:e2e:api` (voir ci-dessous) | 10 réussis |
 | Failles des dépendances | `npm audit` | `found 0 vulnerabilities` |
 
 Les parcours de bout en bout démarrent eux-mêmes l'application en mode
@@ -113,8 +113,10 @@ l'authentification (droits de l'administrateur, menu réduit du commercial,
 refus d'un compte de terrain, session refusée, déconnexion), puis les
 référentiels, le paramétrage, les gammes et l'import CSV (boutons accordés
 selon les permissions du serveur, statut d'un logement, paramètre du
-chantier, analyse d'un fichier). Ils ne réenregistrent que des valeurs
-inchangées et n'importent rien : les rejouer ne modifie pas les données. Lancez d'abord le serveur Django
+chantier, analyse d'un fichier), enfin le stock (alertes, sortie à valider
+ouverte sans décision, file de validation absente pour la direction). Ils ne
+réenregistrent que des valeurs inchangées, ne décident d'aucune sortie et
+n'importent rien : les rejouer ne modifie pas les données. Lancez d'abord le serveur Django
 (`python manage.py runserver`, données de démonstration chargées), puis,
 dans `code\frontend\web`, en donnant le mot de passe de démonstration par
 l'environnement (il n'est écrit dans aucun fichier du web) :

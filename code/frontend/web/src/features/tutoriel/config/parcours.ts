@@ -154,13 +154,13 @@ const PARCOURS: Record<Role, ParcoursRole> = {
         repere: 'vues-avancement',
       },
       {
-        id: 'mouvements-stock',
-        titre: tr('Entrées et sorties du magasin'),
+        id: 'sorties-a-valider',
+        titre: tr('Valider les sorties du magasin'),
         texte: tr(
-          'Un mouvement enregistré ne s’efface jamais : une erreur se corrige par un mouvement inverse.',
+          'Une sortie au-delà d’une règle de validation attend votre accord. Celui qui l’a saisie ne peut pas la valider lui-même.',
         ),
-        lieu: { ecran: 'stock' },
-        repere: 'actions-page',
+        lieu: { ecran: 'stock', section: 'a-valider' },
+        repere: 'vues-stock',
       },
       {
         id: 'gammes',

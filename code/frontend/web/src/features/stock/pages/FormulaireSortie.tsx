@@ -16,6 +16,8 @@ import { formatQuantite } from '@/lib/format'
 import { enregistrerSortie } from '@/features/stock/api'
 import type { LigneStock, LogementDestination, TypeMouvement } from '@/features/stock/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
+import { nouvelUuid } from '@/lib/uuid'
 
 export type FormulaireSortieProps = {
   ouvert: boolean
@@ -49,6 +51,9 @@ export function FormulaireSortie({
   const [motif, setMotif] = useState('')
   const [erreurs, setErreurs] = useState<Record<string, string>>({})
   const [enCours, setEnCours] = useState(false)
+  // Même identifiant pour chaque nouvel essai de cette saisie : un renvoi
+  // après une coupure ne crée pas de doublon (idempotence côté serveur).
+  const [uuid, setUuid] = useState(nouvelUuid)
 
   const articleChoisi = articles.find((article) => article.idArticle === idArticle) ?? null
   const typeChoisi = typesSortie.find((type) => type.code === codeType) ?? null
@@ -64,6 +69,7 @@ export function FormulaireSortie({
     setBeneficiaire('')
     setMotif('')
     setErreurs({})
+    setUuid(nouvelUuid())
   }
 
   function fermer() {
@@ -107,6 +113,7 @@ export function FormulaireSortie({
     setEnCours(true)
     try {
       await enregistrerSortie({
+        uuid,
         idMagasin,
         idArticle: articleChoisi.idArticle,
         codeTypeMouvement: typeChoisi.code,
@@ -128,7 +135,7 @@ export function FormulaireSortie({
       afficherToast({
         ton: 'danger',
         titre: tr("La sortie n'a pas pu être enregistrée"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

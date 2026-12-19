@@ -4,15 +4,30 @@
 */
 
 import type { NiveauSeuil } from '@/lib/seuils'
-import type { SensMouvement, StatutValidationMouvement } from '@/features/stock/types'
+import type {
+  AlerteSeuil,
+  DecisionValidation,
+  SensMouvement,
+  StatutValidationMouvement,
+  TypeAlerteSeuil,
+} from '@/features/stock/types'
 import type { LigneStock, MouvementStock, TypeMouvement } from '@/features/stock/types'
 import type {
+  AlerteDto,
+  DecisionDb,
   LigneStockDto,
   MouvementStockDto,
   NiveauAlerteDb,
   StatutValidationDb,
   TypeMouvementDto,
 } from '@/features/stock/api/dto'
+import { tr } from '@/i18n/tr'
+
+/**
+ * Code de famille d'un article qui n'en a pas (`code_categorie` nul, écart B3) :
+ * il se range sous « Sans famille » dans la liste et le filtre.
+ */
+export const CODE_SANS_FAMILLE = ''
 
 /**
  * Correspondance des seuils entre le modèle et la jauge — point d'attention.
@@ -95,8 +110,8 @@ export function mapperLigneStock(dto: LigneStockDto, idMagasin: string): LigneSt
     idSeuil: dto.seuil.id_seuil,
     code: dto.article.code,
     designation: dto.article.designation,
-    codeFamille: dto.article.code_categorie,
-    libelleFamille: dto.libelle_famille,
+    codeFamille: dto.article.code_categorie ?? CODE_SANS_FAMILLE,
+    libelleFamille: dto.libelle_famille || tr('Sans famille'),
     uniteCode: dto.article.unite_base.code_unite,
     uniteLibelle: dto.article.unite_base.libelle,
     quantite: quantiteDepuisChaine(dto.stock.quantite),
@@ -128,6 +143,8 @@ export function mapperMouvement(dto: MouvementStockDto): MouvementStock {
     idAuteur: dto.utilisateur_id_utilisateur,
     nomAuteur: dto.nom_auteur,
     motif: dto.motif,
+    uuidMouvementAnnule: dto.mouvement_annule_uuid ?? null,
+    deriveHorloge: dto.derive_horloge ?? false,
   }
 }
 
@@ -138,5 +155,36 @@ export function mapperTypeMouvement(dto: TypeMouvementDto): TypeMouvement {
     sens: sensDepuisEntier(dto.sens),
     motifObligatoire: dto.motif_obligatoire,
     destinationObligatoire: dto.destination_obligatoire,
+  }
+}
+
+const DECISION_VERS_DB: Record<DecisionValidation, DecisionDb> = {
+  acceptee: 'ACCEPTE',
+  refusee: 'REFUSE',
+}
+
+/** Décision d'interface → valeur attendue par le serveur. */
+export function decisionVersDb(decision: DecisionValidation): DecisionDb {
+  return DECISION_VERS_DB[decision]
+}
+
+const TYPE_ALERTE_DEPUIS_DB: Record<AlerteDto['type_alerte'], TypeAlerteSeuil> = {
+  SEUIL_MINIMAL: 'seuil_minimal',
+  SEUIL_CRITIQUE: 'seuil_critique',
+  STOCK_NEGATIF: 'stock_negatif',
+  VALIDATION_EN_RETARD: 'validation_en_retard',
+}
+
+export function mapperAlerte(dto: AlerteDto): AlerteSeuil {
+  return {
+    idAlerte: dto.id_alerte,
+    type: TYPE_ALERTE_DEPUIS_DB[dto.type_alerte],
+    niveau: niveauDepuisDb(dto.niveau),
+    message: dto.message,
+    dateEmission: dto.date_emission,
+    statut: dto.statut === 'OUVERTE' ? 'ouverte' : 'traitee',
+    idArticle: dto.article_id_article,
+    idMagasin: dto.magasin_id_magasin,
+    designation: dto.designation,
   }
 }

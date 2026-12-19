@@ -10,14 +10,20 @@
 import { AxiosError } from 'axios'
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import {
+  annulerMouvementMock,
   appliquerMouvement,
   construireArborescence,
   construireLignesStock,
+  deciderMouvementMock,
   definirSeuilsMock,
+  listerAlertesMock,
   listerMouvementsArticle,
+  listerMouvementsAValider,
   MAGASIN_PILOTE,
   TYPES_MOUVEMENT,
+  type AuteurMock,
   type EntreeMouvementMock,
+  type ResultatMouvementMock,
 } from '@/lib/mocks/donnees-grand-bassam'
 import { routerAvancement } from '@/lib/mocks/adaptateur-avancement'
 import { listerLogementsDestination } from '@/lib/mocks/avancement-grand-bassam'
@@ -92,6 +98,30 @@ function texte(valeur: unknown): string {
   return typeof valeur === 'string' ? valeur : ''
 }
 
+function texteOuNul(valeur: unknown): string | null {
+  return typeof valeur === 'string' ? valeur : null
+}
+
+/** Auteur d'une écriture : le compte de la session simulée. */
+function auteurDe(config: InternalAxiosRequestConfig): AuteurMock {
+  const profil = profilMock(String(config.headers.get('Authorization') ?? ''))
+  const compte = profil?.utilisateur
+  return compte
+    ? { id: compte.id_utilisateur, nom: `${compte.prenom} ${compte.nom}` }
+    : { id: 'INCONNU', nom: 'Compte inconnu' }
+}
+
+/** Réponse d'une écriture du journal : le mouvement, ou le refus au format du serveur. */
+function reponseMouvement(
+  config: InternalAxiosRequestConfig,
+  resultat: ResultatMouvementMock,
+): AxiosResponse<unknown> {
+  if (!resultat.ok) {
+    return reponse(config, resultat.corps, resultat.statut)
+  }
+  return reponse(config, resultat.mouvement, resultat.cree ? 201 : 200)
+}
+
 /**
  * Résout une requête contre les données de démonstration.
  *
@@ -129,9 +159,40 @@ function router(config: InternalAxiosRequestConfig): AxiosResponse<unknown> | un
     return reponse(config, listerMouvementsArticle(idArticle))
   }
 
+  if (methode === 'get' && url === '/stock/alertes') {
+    return reponse(config, listerAlertesMock())
+  }
+
+  if (methode === 'get' && url === '/mouvements/a-valider') {
+    return reponse(config, listerMouvementsAValider())
+  }
+
+  const decisionMatch = url.match(/^\/mouvements\/([^/]+)\/validation$/)
+  if (methode === 'post' && decisionMatch) {
+    const corps = corpsJson(config)
+    const resultat = deciderMouvementMock(
+      decisionMatch[1] ?? '',
+      texte(corps.decision),
+      texteOuNul(corps.motif),
+      auteurDe(config).id,
+    )
+    // Une décision rend le mouvement mis à jour (200), jamais une création.
+    return resultat.ok ? reponse(config, resultat.mouvement) : reponseMouvement(config, resultat)
+  }
+
+  const annulationMatch = url.match(/^\/mouvements\/([^/]+)\/annulation$/)
+  if (methode === 'post' && annulationMatch) {
+    const corps = corpsJson(config)
+    return reponseMouvement(
+      config,
+      annulerMouvementMock(annulationMatch[1] ?? '', texte(corps.motif), auteurDe(config)),
+    )
+  }
+
   if (methode === 'post' && url === '/mouvements') {
     const corps = corpsJson(config)
     const entree: EntreeMouvementMock = {
+      uuid: texteOuNul(corps.uuid),
       article_id_article: texte(corps.article_id_article),
       magasin_id_magasin: texte(corps.magasin_id_magasin),
       type_mouvement_code_type_mouvement: texte(corps.type_mouvement_code_type_mouvement),
@@ -142,7 +203,7 @@ function router(config: InternalAxiosRequestConfig): AxiosResponse<unknown> | un
         typeof corps.reference_externe === 'string' ? corps.reference_externe : null,
       motif: typeof corps.motif === 'string' ? corps.motif : null,
     }
-    return reponse(config, appliquerMouvement(entree), 201)
+    return reponseMouvement(config, appliquerMouvement(entree, auteurDe(config)))
   }
 
   const seuilMatch = url.match(/^\/magasins\/[^/]+\/articles\/([^/]+)\/seuil$/)

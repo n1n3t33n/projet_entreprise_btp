@@ -12,6 +12,8 @@ import { Button, FormField, Input, Modal, Select, useToast } from '@/components/
 import { enregistrerEntree } from '@/features/stock/api'
 import type { LigneStock, TypeMouvement } from '@/features/stock/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
+import { nouvelUuid } from '@/lib/uuid'
 
 export type FormulaireEntreeProps = {
   ouvert: boolean
@@ -40,6 +42,9 @@ export function FormulaireEntree({
   const [reference, setReference] = useState('')
   const [erreurs, setErreurs] = useState<{ article?: string; type?: string; quantite?: string }>({})
   const [enCours, setEnCours] = useState(false)
+  // Même identifiant pour chaque nouvel essai de cette saisie : un renvoi
+  // après une coupure ne crée pas de doublon (idempotence côté serveur).
+  const [uuid, setUuid] = useState(nouvelUuid)
 
   const articleChoisi = articles.find((article) => article.idArticle === idArticle) ?? null
   const quantiteNombre = Number.parseFloat(quantite.replace(',', '.'))
@@ -50,6 +55,7 @@ export function FormulaireEntree({
     setQuantite('')
     setReference('')
     setErreurs({})
+    setUuid(nouvelUuid())
   }
 
   function fermer() {
@@ -78,6 +84,7 @@ export function FormulaireEntree({
     setEnCours(true)
     try {
       await enregistrerEntree({
+        uuid,
         idMagasin,
         idArticle: articleChoisi.idArticle,
         codeTypeMouvement: codeType,
@@ -96,7 +103,7 @@ export function FormulaireEntree({
       afficherToast({
         ton: 'danger',
         titre: tr("L'entrée n'a pas pu être enregistrée"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

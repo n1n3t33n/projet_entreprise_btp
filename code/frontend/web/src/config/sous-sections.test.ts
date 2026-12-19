@@ -33,4 +33,16 @@ describe('sous-sections des écrans', () => {
     })
     expect(decouperChemin('/stock')).toEqual({ base: '/stock', segment: undefined })
   })
+
+  it('retire une sous-section dont la permission manque', () => {
+    const sansValidation = (code: string) => code !== 'api.mouvements.valider'
+    const ids = (peut?: (code: string) => boolean) =>
+      sousSectionsDe('stock', peut).map(({ id }) => id)
+
+    expect(ids()).toContain('a-valider')
+    expect(ids(() => true)).toContain('a-valider')
+    expect(ids(sansValidation)).not.toContain('a-valider')
+    // Une adresse vers une sous-section interdite retombe sur la vue par défaut.
+    expect(sousSectionActive('stock', 'a-valider', sansValidation)?.id).toBe('articles')
+  })
 })

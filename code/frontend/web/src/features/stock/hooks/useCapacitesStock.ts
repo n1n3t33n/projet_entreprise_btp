@@ -1,15 +1,11 @@
 /*
-  Capacités du module stock pour le rôle actuellement sélectionné.
-
-  Lit le rôle dans le contexte de l'application et le traduit en capacités via
-  la table déclarative de `config/capacites`. Les écrans appellent ce crochet
-  et ne touchent jamais au rôle brut.
+  Capacités du module stock pour le compte connecté. Les écrans appellent ce
+  crochet et ne lisent jamais les permissions brutes.
 */
 
-import { useRole } from '@/app/role-context'
-import { capacitesStockPourRole, type CapacitesStock } from '@/features/stock/config/capacites'
+import { usePeut } from '@/features/auth/hooks/usePeut'
+import { capacitesStock, type CapacitesStock } from '@/features/stock/config/capacites'
 
 export function useCapacitesStock(): CapacitesStock {
-  const { role } = useRole()
-  return capacitesStockPourRole(role)
+  return capacitesStock(usePeut())
 }
