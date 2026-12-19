@@ -12,6 +12,7 @@ import { modifierChantier } from '@/features/referentiels/api'
 import { libelleStatut } from '@/features/referentiels/presentation/libelles'
 import type { Chantier, SaisieChantier, StatutChantier } from '@/features/referentiels/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type FormulaireChantierProps = {
   ouvert: boolean
@@ -89,7 +90,7 @@ export function FormulaireChantier({
       afficherToast({
         ton: 'danger',
         titre: tr("Le chantier n'a pas pu être enregistré"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

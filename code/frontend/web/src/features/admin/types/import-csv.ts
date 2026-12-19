@@ -16,14 +16,14 @@
   importées une fois, leur contrôle doit être lisible avant d'écrire.
 */
 
-/** Référentiel ciblé par un import. */
-export type CibleImport = 'articles' | 'magasins' | 'chantiers'
+/** Référentiel ciblé par un import (cibles déclarées par le serveur). */
+export type CibleImport = 'chantiers' | 'magasins' | 'articles' | 'stock'
 
 /** Résultat de l'analyse d'une ligne du CSV. */
 export type LigneImport = {
-  /** Numéro de ligne dans le fichier (1 = première ligne de données, en-tête exclu). */
+  /** Numéro de la ligne de données (1 = première ligne après l'en-tête). */
   numero: number
-  /** Valeurs de la ligne, dans l'ordre des colonnes attendues. */
+  /** Valeurs de la ligne, dans l'ordre de `RapportImport.colonnes`. */
   valeurs: string[]
   /** Motif d'erreur, ou `null` si la ligne est valide. */
   erreur: string | null
@@ -32,7 +32,7 @@ export type LigneImport = {
 /** Rapport d'analyse d'un fichier CSV avant import. */
 export type RapportImport = {
   cible: CibleImport
-  /** Colonnes attendues pour cette cible, dans l'ordre. */
+  /** Colonnes de la cible, dans l'ordre où le rapport range les valeurs. */
   colonnes: string[]
   lignes: LigneImport[]
   nombreValides: number

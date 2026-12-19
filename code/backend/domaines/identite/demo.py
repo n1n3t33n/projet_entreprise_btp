@@ -203,7 +203,9 @@ ROLES_LECTEURS_REFERENTIELS = [
 # Droits d'écriture métier (l'administrateur a déjà tout par amorçage) :
 # EF-AUT-08 — journal d'audit consultable aussi par la direction ;
 # gammes, corps d'état, paramètres et règles — responsable technique (EF-REF-05,
-# 07 à 09) ; catalogue et magasins — gestionnaire de stock (EF-REF-03, 04).
+# 07 à 09) ; structure du chantier (chantier, zones, logements) — responsable
+# technique, avec l'administrateur (EF-REF-01, profils ADM et RTC) ; magasins et
+# catalogue — gestionnaire de stock, avec l'administrateur (EF-REF-02, 03).
 # Synchronisation (B5) : tout rôle de terrain envoie ses lots depuis le mobile.
 # Rapport hebdomadaire (EF-DSH-06) : direction et responsable technique.
 # Gestionnaire de stock et chef de chantier traitent les anomalies de
@@ -268,6 +270,11 @@ DROITS_API_SUPPLEMENTAIRES = {
         "api.fiches-route.lire",
         "api.fiches-route.creer",
         "api.fiches-route.modifier",
+        "api.chantiers.modifier",
+        "api.zones.creer",
+        "api.zones.modifier",
+        "api.logements.creer",
+        "api.logements.modifier",
         "api.corps-etat.creer",
         "api.corps-etat.modifier",
         "api.gammes.creer",

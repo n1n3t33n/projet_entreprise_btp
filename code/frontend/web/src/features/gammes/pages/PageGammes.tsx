@@ -37,7 +37,7 @@ export function PageGammes() {
         onglets={onglets}
       >
         {onglet === 'gammes' && <GammesReferentiel peutEditer={capacites.peutEditer} />}
-        {onglet === 'corps' && <CorpsEtatReferentiel peutEditer={capacites.peutEditer} />}
+        {onglet === 'corps' && <CorpsEtatReferentiel peutEditer={capacites.peutEditerCorpsEtat} />}
       </Tabs>
     </div>
   )

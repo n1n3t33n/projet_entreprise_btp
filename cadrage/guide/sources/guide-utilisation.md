@@ -178,7 +178,13 @@ Les données de base du chantier, en trois onglets :
   origine achat ou production interne, actif ou non). **Nouvel article** et
   **Modifier** ouvrent le formulaire.
 - **Magasins** : les magasins rattachés au chantier.
-- **Chantiers & zones** : chantiers, zones (îlots) et logements.
+- **Chantiers & zones** : chantiers, zones (îlots) et logements. Un logement
+  est **À venir**, **En cours** ou **Livré**.
+
+Chacun ne voit que les boutons des actions que le serveur lui accorde : le
+catalogue et les magasins se tiennent depuis le compte administrateur, la
+structure (chantier, zones, logements) depuis le compte administrateur ou
+celui du responsable technique.
 
 <figure><img src="images/web/06-referentiels.png"><figcaption>Catalogue d'articles.</figcaption></figure>
 
@@ -209,7 +215,9 @@ technicien, par fiche de route.
 
 - **Paramètres** : réglages du chantier (par exemple autoriser un stock
   négatif, délai d'alerte de synchronisation en heures, devise). **Modifier**
-  change une valeur ; **Nouveau paramètre** en ajoute un.
+  change une valeur ; **Nouveau paramètre** en ajoute un. Quand le
+  programme compte plusieurs chantiers, un sélecteur choisit celui dont on
+  lit et modifie les paramètres.
 - **Règles de validation** : quelles opérations demandent une validation,
   et à partir de quel seuil (par exemple les sorties de stock au-delà d'une
   certaine quantité).
@@ -249,10 +257,13 @@ un réglage qui n'a pas encore d'effet.
 compte, changement de droits, révocation…), filtrable par auteur, date et
 action.
 
-**Import CSV** — charger en une fois un référentiel (catalogue, logements,
-stock de départ…) : choisissez le référentiel, collez ou chargez le fichier,
+**Import CSV** — charger en une fois un référentiel (chantiers, magasins,
+catalogue des articles ou stock de départ) : choisissez le référentiel ;
+l'écran affiche les colonnes attendues (les obligatoires sont marquées *) et
+**Partir de l'exemple** remplit un fichier modèle. Collez votre fichier,
 **Analyser le fichier** contrôle chaque ligne, puis **Importer** enregistre
-les lignes valides.
+les lignes valides. Un fichier dont l'en-tête est faux est refusé en entier,
+avec la raison (colonne inconnue ou manquante).
 
 <figure><img src="images/web/14-import-csv.png"><figcaption>Import CSV : analyse ligne par ligne avant import.</figcaption></figure>
 

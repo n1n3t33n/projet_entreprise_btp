@@ -28,6 +28,7 @@
     espace acquéreur.
 */
 
+import { PERMISSIONS_API_PAR_ROLE } from '@/lib/mocks/permissions-api-grand-bassam'
 import type { DroitAccordeDto, PermissionDto, RoleDto } from '@/features/admin/api/dto'
 import type { DroitEffectifDto } from '@/features/auth/api/dto'
 import { ECRANS } from '@/config/navigation'
@@ -159,22 +160,6 @@ export function remplacerDroits(corps: Record<string, unknown>): DroitAccordeDto
 
   droits = retenus
   return droits
-}
-
-/**
- * Permissions d'API accordées par le serveur et dont le web se sert pour
- * décider (comme le serveur de démonstration : gestion des comptes et des
- * droits réservée à l'administrateur).
- */
-const PERMISSIONS_API_PAR_ROLE: Record<string, string[]> = {
-  ADMINISTRATEUR: [
-    'api.comptes.creer',
-    'api.comptes.lire',
-    'api.comptes.modifier',
-    'api.droits.lire',
-    'api.droits.modifier',
-    'api.perimetres.lire',
-  ],
 }
 
 /** Droits effectifs d'un rôle, tels que la connexion et `/auth/moi` les servent. */

@@ -13,11 +13,14 @@ import { creerParametre, modifierParametre } from '@/features/parametrage/api'
 import { TYPES_VALEUR } from '@/features/parametrage/presentation/libelles'
 import type { ParametreChantier, SaisieParametre, TypeValeur } from '@/features/parametrage/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type FormulaireParametreProps = {
   ouvert: boolean
   onFermer: () => void
   parametre: ParametreChantier | null
+  /** Chantier de la page, pour un nouveau paramètre (I-35). */
+  idChantier: string | null
   onEnregistre: () => void
 }
 
@@ -27,6 +30,7 @@ export function FormulaireParametre({
   ouvert,
   onFermer,
   parametre,
+  idChantier,
   onEnregistre,
 }: FormulaireParametreProps) {
   const { afficherToast } = useToast()
@@ -71,6 +75,7 @@ export function FormulaireParametre({
       valeur: valeur.trim(),
       typeValeur,
       libelle: libelle.trim() === '' ? null : libelle.trim(),
+      idChantier: parametre?.idChantier ?? idChantier,
     }
 
     setEnCours(true)
@@ -91,7 +96,7 @@ export function FormulaireParametre({
       afficherToast({
         ton: 'danger',
         titre: tr("Le paramètre n'a pas pu être enregistré"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

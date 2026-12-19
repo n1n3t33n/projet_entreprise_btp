@@ -41,3 +41,17 @@ export function droitsDeSession(droits: readonly DroitEffectifBrut[]): DroitsSes
     permissions: [...new Set(droits.map((droit) => droit.code_permission))],
   }
 }
+
+/** Répond à « ce compte détient-il cette permission ? » (code `module.ressource.action`). */
+export type VerifierPermission = (code: string) => boolean
+
+/** Vérificateur sur les permissions d'une session (aucune si pas de session). */
+export function verificateurPermissions(permissions: readonly string[]): VerifierPermission {
+  const accordees = new Set(permissions)
+  return (code) => accordees.has(code)
+}
+
+/** Vrai si toutes ces permissions sont accordées (une action en exige parfois plusieurs). */
+export function toutesAccordees(peut: VerifierPermission, codes: readonly string[]): boolean {
+  return codes.every((code) => peut(code))
+}

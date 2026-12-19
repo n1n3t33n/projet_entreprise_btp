@@ -23,9 +23,14 @@ import type {
 
 /* ----------------------------- Paramètres -------------------------------- */
 
-/** Paramètres du chantier (EF-REF-07). */
-export async function listerParametres(): Promise<ParametreChantier[]> {
-  const reponse = await http.get<ParametreChantierDto[]>('/parametrage/parametres')
+/**
+ * Paramètres d'un chantier (EF-REF-07). Sans chantier, le serveur sert ceux
+ * de tous les chantiers (I-35).
+ */
+export async function listerParametres(idChantier: string | null): Promise<ParametreChantier[]> {
+  const reponse = await http.get<ParametreChantierDto[]>('/parametrage/parametres', {
+    params: idChantier ? { chantier: idChantier } : undefined,
+  })
   return reponse.data.map(mapperParametre)
 }
 

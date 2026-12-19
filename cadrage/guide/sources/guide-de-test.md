@@ -99,18 +99,22 @@ Depuis `code\frontend\web` :
 | Types | `npx tsc -b` | aucune erreur |
 | Analyse statique | `npm run lint` | 0 erreur, 0 avertissement |
 | Mise en forme | `npm run format:check` | `All matched files use Prettier code style!` |
-| Tests unitaires | `npm test` | tous réussis (114 au 19 décembre 2026) |
+| Tests unitaires | `npm test` | tous réussis (137 au 19 décembre 2026) |
 | Construction | `npm run build` | `built in …` |
 | Parcours de bout en bout | `npm run test:e2e` | 19 réussis (connexion, session refusée, compte de terrain, sous-sections, chiffres clés, tutoriel, petit écran) |
-| Parcours contre le vrai serveur | `npm run test:e2e:api` (voir ci-dessous) | 5 réussis |
+| Parcours contre le vrai serveur | `npm run test:e2e:api` (voir ci-dessous) | 8 réussis |
 | Failles des dépendances | `npm audit` | `found 0 vulnerabilities` |
 
 Les parcours de bout en bout démarrent eux-mêmes l'application en mode
 simulation et utilisent le Chrome installé : aucun serveur à lancer.
 
-Les parcours contre le vrai serveur vérifient l'authentification branchée :
-droits de l'administrateur, menu réduit du commercial, refus d'un compte de
-terrain, session refusée, déconnexion. Lancez d'abord le serveur Django
+Les parcours contre le vrai serveur vérifient les écrans branchés :
+l'authentification (droits de l'administrateur, menu réduit du commercial,
+refus d'un compte de terrain, session refusée, déconnexion), puis les
+référentiels, le paramétrage, les gammes et l'import CSV (boutons accordés
+selon les permissions du serveur, statut d'un logement, paramètre du
+chantier, analyse d'un fichier). Ils ne réenregistrent que des valeurs
+inchangées et n'importent rien : les rejouer ne modifie pas les données. Lancez d'abord le serveur Django
 (`python manage.py runserver`, données de démonstration chargées), puis,
 dans `code\frontend\web`, en donnant le mot de passe de démonstration par
 l'environnement (il n'est écrit dans aucun fichier du web) :
@@ -139,9 +143,10 @@ s'affichent.
 ## 2. Recette des écrans
 
 Les écrans fonctionnent aujourd'hui avec des données simulées : cette
-recette vérifie les parcours et l'affichage. Seule l'authentification
-(connexion, session, droits, comptes) est déjà branchée au serveur : les
-lignes W24 à W27 la vérifient contre lui.
+recette vérifie les parcours et l'affichage. L'authentification
+(connexion, session, droits, comptes), les référentiels, le paramétrage,
+les gammes et l'import CSV sont déjà branchés au serveur : les lignes W24 à
+W31 les vérifient contre lui.
 
 ### 2.1 Poste de pilotage web
 
@@ -181,13 +186,18 @@ sur **Passer la visite**, sauf pour W21 et W22 qui la vérifient.
 | W25 | `y.bamba` | Administration › Comptes › Nouveau compte, sans mot de passe, puis avec 8 caractères | le mot de passe initial est exigé, puis refusé comme trop court ; avec 12 caractères ou plus, le compte est créé |
 | W26 | `a.kouassi` | serveur réel (voir ci-dessous) : se connecter ; F12 › Application › Stockage de session › `chantiersync.session` : changer une lettre du jeton ; recharger la page | le serveur refuse le jeton : retour à la connexion avec « Votre session a pris fin. Connectez-vous à nouveau. » (même effet au bout de la durée de session, 8 h par défaut) |
 | W27 | `s.traore` | serveur réel : se connecter, taper `/administration` dans l'adresse | retour sur Avancement : l'adresse ne contourne pas les droits |
+| W28 | `k.n-guessan` | serveur réel : Référentiels › Catalogue, puis Chantiers & zones : choisir un logement, Modifier, changer le statut, Enregistrer | pas de « Nouvel article » au catalogue (tenu par l'administrateur) ; le logement affiche À venir, En cours ou Livré, et le nouveau statut est gardé après rechargement |
+| W29 | `y.bamba` | serveur réel : Référentiels › Catalogue et Magasins | « Nouvel article » et « Nouveau magasin » présents |
+| W30 | `k.n-guessan` | serveur réel : Paramétrage › Paramètres : Modifier un paramètre, Enregistrer | « Paramètre modifié » ; avec plusieurs chantiers, un sélecteur choisit celui dont on lit les paramètres |
+| W31 | `y.bamba` | serveur réel : Administration › Import CSV : choisir Magasins, « Partir de l'exemple », Analyser ; puis remplacer l'en-tête par `code;nom;ville` et analyser | colonnes attendues affichées (obligatoires marquées *) ; « 1 ligne(s) valide(s) » ; puis le message « Colonne(s) inconnue(s) : ville… » au lieu d'une erreur technique |
 
-Pour W24 à W27 contre le vrai serveur : lancez Django
+Pour W24 à W31 contre le vrai serveur : lancez Django
 (`python manage.py runserver`), puis dans `code\frontend\web` mettez
 `VITE_USE_MOCKS=false` dans `.env` et relancez `npm run dev`. Vite relaie
 `/api` vers `http://127.0.0.1:8000` ; aucun réglage CORS n'est nécessaire.
-Les autres écrans ne sont pas encore branchés : en mode serveur, ils peuvent
-afficher des erreurs jusqu'aux étapes suivantes.
+Les écrans Stock, Avancement, Journal, Équipes, Synchronisation et Espace
+acquéreur ne sont pas encore branchés : en mode serveur, ils peuvent afficher
+des erreurs jusqu'aux étapes suivantes.
 
 ### 2.2 Application mobile
 

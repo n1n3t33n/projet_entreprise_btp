@@ -10,6 +10,7 @@ import { Button, FormField, Input, Modal, useToast } from '@/components/ui'
 import { creerCorpsEtat, modifierCorpsEtat } from '@/features/gammes/api'
 import type { CorpsEtat, SaisieCorpsEtat } from '@/features/gammes/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type FormulaireCorpsEtatProps = {
   ouvert: boolean
@@ -82,7 +83,7 @@ export function FormulaireCorpsEtat({
       afficherToast({
         ton: 'danger',
         titre: tr("Le corps d'état n'a pas pu être enregistré"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

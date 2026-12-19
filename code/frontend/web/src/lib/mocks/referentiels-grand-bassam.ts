@@ -120,7 +120,7 @@ function versLogementReferentiel(logement: (typeof LOGEMENTS_AVANCEMENT)[number]
   return {
     id_logement: logement.idLogement,
     numero: logement.numero,
-    statut: STATUT_LOGEMENT_PAR_ID.get(logement.idLogement) ?? 'ACTIF',
+    statut: STATUT_LOGEMENT_PAR_ID.get(logement.idLogement) ?? 'A_VENIR',
     date_livraison_prevue: LIVRAISON_PAR_ID.has(logement.idLogement)
       ? (LIVRAISON_PAR_ID.get(logement.idLogement) ?? null)
       : livraisonParDefaut(logement.idZone),

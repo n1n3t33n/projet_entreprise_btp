@@ -19,6 +19,7 @@ import type {
   UniteMesure,
 } from '@/features/referentiels/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type FormulaireArticleProps = {
   ouvert: boolean
@@ -129,7 +130,7 @@ export function FormulaireArticle({
       afficherToast({
         ton: 'danger',
         titre: tr("L'article n'a pas pu être enregistré"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

@@ -9,7 +9,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, FormField, Input, Modal, Select, useToast } from '@/components/ui'
 import { creerLogement, modifierLogement } from '@/features/referentiels/api'
-import { libelleStatut } from '@/features/referentiels/presentation/libelles'
+import {
+  libelleStatutLogement,
+  STATUTS_LOGEMENT,
+} from '@/features/referentiels/presentation/libelles'
 import type {
   Logement,
   SaisieLogement,
@@ -17,6 +20,7 @@ import type {
   TypeLogement,
 } from '@/features/referentiels/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type FormulaireLogementProps = {
   ouvert: boolean
@@ -44,7 +48,7 @@ export function FormulaireLogement({
 
   const [numero, setNumero] = useState('')
   const [codeType, setCodeType] = useState('')
-  const [statut, setStatut] = useState<StatutLogement>('actif')
+  const [statut, setStatut] = useState<StatutLogement>('a_venir')
   const [dateLivraison, setDateLivraison] = useState('')
   const [erreurs, setErreurs] = useState<ErreursLogement>({})
   const [enCours, setEnCours] = useState(false)
@@ -55,7 +59,7 @@ export function FormulaireLogement({
     }
     setNumero(logement?.numero ?? '')
     setCodeType(logement?.codeTypeLogement ?? '')
-    setStatut(logement?.statut ?? 'actif')
+    setStatut(logement?.statut ?? 'a_venir')
     setDateLivraison(logement?.dateLivraisonPrevue ?? '')
     setErreurs({})
   }, [ouvert, logement])
@@ -101,7 +105,7 @@ export function FormulaireLogement({
       afficherToast({
         ton: 'danger',
         titre: tr("Le logement n'a pas pu être enregistré"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)
@@ -176,8 +180,11 @@ export function FormulaireLogement({
                 value={statut}
                 onChange={(evenement) => setStatut(evenement.target.value as StatutLogement)}
               >
-                <option value="actif">{libelleStatut('actif')}</option>
-                <option value="inactif">{libelleStatut('inactif')}</option>
+                {STATUTS_LOGEMENT.map((valeur) => (
+                  <option key={valeur} value={valeur}>
+                    {libelleStatutLogement(valeur)}
+                  </option>
+                ))}
               </Select>
             )}
           </FormField>

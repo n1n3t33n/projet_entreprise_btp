@@ -736,4 +736,12 @@ export const TEXTES_EN: Record<string, string> = {
   'par minute': 'per minute',
   lignes: 'rows',
   rappels: 'reminders',
+  Chantiers: 'Sites',
+  'Stock de départ': 'Opening stock',
+  'Colonnes du fichier': 'File columns',
+  '* obligatoire. Les colonnes se reconnaissent à leur nom, dans n’importe quel ordre.':
+    '* required. Columns are recognised by name, in any order.',
+  "Partir de l'exemple": 'Start from the example',
+  'Première ligne = en-tête. Séparateur « ; » ou « , ». Une ligne par enregistrement.':
+    'First line = header. Separator “;” or “,”. One line per record.',
 }

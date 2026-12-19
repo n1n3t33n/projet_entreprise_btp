@@ -746,4 +746,12 @@ export const TEXTES_IT: Record<string, string> = {
   'par minute': 'al minuto',
   lignes: 'righe',
   rappels: 'promemoria',
+  Chantiers: 'Cantieri',
+  'Stock de départ': 'Giacenza iniziale',
+  'Colonnes du fichier': 'Colonne del file',
+  '* obligatoire. Les colonnes se reconnaissent à leur nom, dans n’importe quel ordre.':
+    '* obbligatoria. Le colonne sono riconosciute dal nome, in qualsiasi ordine.',
+  "Partir de l'exemple": "Parti dall'esempio",
+  'Première ligne = en-tête. Séparateur « ; » ou « , ». Une ligne par enregistrement.':
+    'Prima riga = intestazione. Separatore «;» o «,». Una riga per record.',
 }

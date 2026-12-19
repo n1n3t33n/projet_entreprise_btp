@@ -15,6 +15,8 @@ export type ParametreChantier = {
   valeur: string
   typeValeur: TypeValeur
   libelle: string | null
+  /** Chantier auquel le paramètre s'applique (I-35). */
+  idChantier: string
 }
 
 /** Règle de validation (EF-REF-08). */
@@ -32,6 +34,8 @@ export type SaisieParametre = {
   valeur: string
   typeValeur: TypeValeur
   libelle: string | null
+  /** Chantier visé ; `null` laisse le serveur prendre le chantier unique (I-35). */
+  idChantier: string | null
 }
 
 export type SaisieRegle = {

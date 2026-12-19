@@ -1,30 +1,32 @@
 /*
-  Capacités du module parametrage par rôle.
+  Capacités du module paramétrage, d'après les permissions d'API du compte.
 
-  L'accès à l'écran est décidé par la matrice des droits (donnée modifiable).
-  Ce fichier ne règle que les actions.
-
-  Tableau des profils et UC-3 : « Paramétrer un chantier » (EF-REF-07) et
-  « Définir les règles de validation » (EF-REF-08) sont accordés à
-  l'administrateur fonctionnel ET au responsable technique. Les deux peuvent
-  donc consulter et éditer.
+  L'accès à l'écran est décidé par la matrice des droits. Ce fichier ne règle
+  que les actions : « Paramétrer un chantier » (EF-REF-07) et « Définir les
+  règles de validation » (EF-REF-08), accordés par le serveur à
+  l'administrateur et au responsable technique.
 */
 
-import type { Role } from '@/app/role-context'
+import { toutesAccordees, type VerifierPermission } from '@/features/auth/calculs/droits-session'
 
 export type CapacitesParametrage = {
   peutConsulter: boolean
+  /** Créer et modifier les paramètres de chantier (EF-REF-07). */
   peutEditer: boolean
+  /** Créer et modifier les règles de validation (EF-REF-08). */
+  peutEditerRegles: boolean
 }
 
-const CAPACITES_PAR_ROLE: Record<Role, CapacitesParametrage> = {
-  administrateur: { peutConsulter: true, peutEditer: true },
-  responsable_technique: { peutConsulter: true, peutEditer: true },
-  direction: { peutConsulter: false, peutEditer: false },
-  commercial: { peutConsulter: false, peutEditer: false },
-  acquereur: { peutConsulter: false, peutEditer: false },
-}
+export const PERMISSIONS_PARAMETRAGE = {
+  consulter: ['api.parametres.lire', 'api.regles.lire'],
+  parametres: ['api.parametres.creer', 'api.parametres.modifier'],
+  regles: ['api.regles.creer', 'api.regles.modifier'],
+} as const
 
-export function capacitesParametragePourRole(role: Role): CapacitesParametrage {
-  return CAPACITES_PAR_ROLE[role]
+export function capacitesParametrage(peut: VerifierPermission): CapacitesParametrage {
+  return {
+    peutConsulter: toutesAccordees(peut, PERMISSIONS_PARAMETRAGE.consulter),
+    peutEditer: toutesAccordees(peut, PERMISSIONS_PARAMETRAGE.parametres),
+    peutEditerRegles: toutesAccordees(peut, PERMISSIONS_PARAMETRAGE.regles),
+  }
 }

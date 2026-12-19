@@ -91,8 +91,14 @@ export function statutChantierDepuisDb(valeur: string): StatutChantier {
   return statutActiviteDepuisDb(valeur)
 }
 
+const STATUT_LOGEMENT_DEPUIS_DB: Record<string, StatutLogement> = {
+  A_VENIR: 'a_venir',
+  EN_COURS: 'en_cours',
+  LIVRE: 'livre',
+}
+
 export function statutLogementDepuisDb(valeur: string): StatutLogement {
-  return statutActiviteDepuisDb(valeur)
+  return STATUT_LOGEMENT_DEPUIS_DB[valeur] ?? 'a_venir'
 }
 
 /* --------------------------- Énumérés : app → base ------------------------ */
@@ -119,6 +125,16 @@ export function typeZoneVersDb(valeur: TypeZone): string {
 
 function statutActiviteVersDb(valeur: 'actif' | 'inactif'): string {
   return valeur === 'inactif' ? 'INACTIF' : 'ACTIF'
+}
+
+const STATUT_LOGEMENT_VERS_DB: Record<StatutLogement, string> = {
+  a_venir: 'A_VENIR',
+  en_cours: 'EN_COURS',
+  livre: 'LIVRE',
+}
+
+export function statutLogementVersDb(valeur: StatutLogement): string {
+  return STATUT_LOGEMENT_VERS_DB[valeur]
 }
 
 /**
@@ -200,7 +216,8 @@ export function mapperTypeLogement(dto: TypeLogementDto): TypeLogement {
   return {
     code: dto.code_type,
     libelle: dto.libelle,
-    surfaceReference: nombreDepuisChaine(dto.surface_reference),
+    surfaceReference:
+      dto.surface_reference === null ? null : nombreDepuisChaine(dto.surface_reference),
     actif: dto.actif,
   }
 }
@@ -240,7 +257,7 @@ export function enrichirLogement(
   return {
     ...logement,
     libelleType: type?.libelle ?? logement.codeTypeLogement,
-    surfaceReference: type?.surfaceReference ?? 0,
+    surfaceReference: type?.surfaceReference ?? null,
   }
 }
 
@@ -304,7 +321,7 @@ export function corpsZone(saisie: SaisieZone): Record<string, unknown> {
 export function corpsLogement(saisie: SaisieLogement): Record<string, unknown> {
   return {
     numero: saisie.numero,
-    statut: statutActiviteVersDb(saisie.statut),
+    statut: statutLogementVersDb(saisie.statut),
     date_livraison_prevue: saisie.dateLivraisonPrevue,
     zone_id_zone: saisie.idZone,
     type_logement_code_type: saisie.codeTypeLogement,

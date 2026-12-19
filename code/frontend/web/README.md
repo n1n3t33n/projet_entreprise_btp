@@ -33,7 +33,7 @@ Le serveur de développement démarre sur http://localhost:5173.
 | `npm run format`   | Formatage du code (Prettier)                    |
 | `npm test`         | Tests unitaires (Vitest, fichiers `*.test.ts`)  |
 | `npm run test:e2e` | Parcours critiques de bout en bout (Playwright) |
-| `npm run test:e2e:api` | Parcours d'authentification contre le vrai serveur |
+| `npm run test:e2e:api` | Parcours des écrans branchés, contre le vrai serveur |
 
 Les tests de bout en bout (`e2e/*.e2e.ts`) démarrent eux-mêmes l'application
 en mode simulation (latence 0) et utilisent le Chrome installé sur le poste :
@@ -41,9 +41,11 @@ connexion (refus, compte de terrain, session refusée, redirection, accès),
 sous-sections pilotées par l'adresse, chiffres clés qui ouvrent leur liste
 filtrée, tutoriel.
 
-`npm run test:e2e:api` rejoue l'authentification contre le serveur Django
-local (données de démonstration) ; le mot de passe de démonstration est lu
-dans `E2E_MOT_DE_PASSE`, jamais écrit dans le dépôt.
+`npm run test:e2e:api` rejoue les écrans branchés (authentification,
+référentiels, paramétrage, gammes, import CSV) contre le serveur Django
+local (données de démonstration), sans en modifier les données ; le mot de
+passe de démonstration est lu dans `E2E_MOT_DE_PASSE`, jamais écrit dans le
+dépôt.
 
 ## Structure
 
@@ -152,3 +154,12 @@ Authentification (`lib/api/jeton.ts`, `app/SessionProvider.tsx`) :
   web : la conversion se fait dans la couche d'accès ;
 - la simulation applique le même contrat (jeton exigé partout sauf à la
   connexion, droits servis à la connexion, mot de passe initial exigé).
+
+Actions d'écriture (référentiels, paramétrage, gammes, administration) :
+
+- un bouton n'apparaît que si la session porte les permissions d'API que le
+  serveur exige pour l'action (`config/capacites.ts` de chaque module, lues
+  par `usePeut`) ; la simulation sert les mêmes permissions par rôle
+  (`lib/mocks/permissions-api-grand-bassam.ts`, copie de la démonstration) ;
+- un refus du serveur affiche sa raison (`messageErreurApi` : raison d'un
+  champ, sinon message, par exemple un 409 sur une gamme).

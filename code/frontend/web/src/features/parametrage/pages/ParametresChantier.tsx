@@ -1,5 +1,8 @@
 /*
   Paramètres du chantier — consultation et édition (EF-REF-07).
+
+  Un paramètre appartient à un chantier (I-35) : quand le programme en compte
+  plusieurs, un sélecteur choisit celui dont on lit et saisit les paramètres.
 */
 
 import { useMemo, useState } from 'react'
@@ -10,15 +13,15 @@ import {
   Card,
   EtatErreur,
   KpiCard,
+  Select,
   StatusPill,
   Table,
   type ColonneTable,
 } from '@/components/ui'
 import { PageListe } from '@/components/templates'
-import { listerParametres } from '@/features/parametrage/api'
+import { useParametresChantier } from '@/features/parametrage/hooks/useParametresChantier'
 import { FormulaireParametre } from '@/features/parametrage/pages/FormulaireParametre'
 import { LIBELLE_TYPE_VALEUR } from '@/features/parametrage/presentation/libelles'
-import { useRequete } from '@/lib/hooks/useRequete'
 import type { ParametreChantier } from '@/features/parametrage/types'
 import { tr } from '@/i18n/tr'
 
@@ -36,7 +39,8 @@ function valeurAffichee(parametre: ParametreChantier): string {
 
 export function ParametresChantier({ peutEditer }: ParametresChantierProps) {
   const { lignesParPage } = useReglages()
-  const parametresEtat = useRequete(listerParametres, [])
+  const { chantiers, idChantier, choisirChantier, parametresEtat, chargement } =
+    useParametresChantier()
   const [ouvert, setOuvert] = useState(false)
   const [edite, setEdite] = useState<ParametreChantier | null>(null)
 
@@ -119,8 +123,6 @@ export function ParametresChantier({ peutEditer }: ParametresChantierProps) {
     )
   }
 
-  const chargement = parametresEtat.statut === 'chargement' || parametresEtat.statut === 'attente'
-
   return (
     <>
       <PageListe
@@ -132,6 +134,21 @@ export function ParametresChantier({ peutEditer }: ParametresChantierProps) {
             <Button variante="primaire" icone={Plus} onClick={ouvrirCreation}>
               {tr('Nouveau paramètre')}
             </Button>
+          ) : undefined
+        }
+        filtres={
+          chantiers.length > 1 ? (
+            <Select
+              aria-label={tr('Chantier')}
+              value={idChantier ?? ''}
+              onChange={(evenement) => choisirChantier(evenement.target.value)}
+            >
+              {chantiers.map((chantier) => (
+                <option key={chantier.id} value={chantier.id}>
+                  {chantier.code} — {chantier.nom}
+                </option>
+              ))}
+            </Select>
           ) : undefined
         }
         indicateurs={
@@ -160,6 +177,7 @@ export function ParametresChantier({ peutEditer }: ParametresChantierProps) {
           ouvert={ouvert}
           onFermer={() => setOuvert(false)}
           parametre={edite}
+          idChantier={idChantier}
           onEnregistre={() => parametresEtat.recharger()}
         />
       )}

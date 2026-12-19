@@ -1,12 +1,11 @@
 /*
-  Capacités du module gammes pour le rôle de la session. Les écrans appellent ce
-  crochet et ne touchent jamais au rôle brut.
+  Capacités du module gammes pour le compte connecté. Les écrans appellent ce
+  crochet et ne lisent jamais les permissions brutes.
 */
 
-import { useRole } from '@/app/role-context'
-import { capacitesGammesPourRole, type CapacitesGammes } from '@/features/gammes/config/capacites'
+import { usePeut } from '@/features/auth/hooks/usePeut'
+import { capacitesGammes, type CapacitesGammes } from '@/features/gammes/config/capacites'
 
 export function useCapacitesGammes(): CapacitesGammes {
-  const { role } = useRole()
-  return capacitesGammesPourRole(role)
+  return capacitesGammes(usePeut())
 }

@@ -14,7 +14,12 @@ import type {
   TypeUnite,
   TypeZone,
 } from '@/features/referentiels/types'
+import {
+  LIBELLE_STATUT_LOGEMENT,
+  TON_STATUT_LOGEMENT,
+} from '@/features/avancement/presentation/libelles'
 import { tr } from '@/i18n/tr'
+import { formatSurface } from '@/lib/format'
 
 const LIBELLE_ORIGINE: Record<OrigineArticle, string> = {
   achat: tr('Achat'),
@@ -67,13 +72,30 @@ const LIBELLE_STATUT: Record<StatutChantier, string> = {
   inactif: tr('Inactif'),
 }
 
-export function libelleStatut(valeur: StatutChantier | StatutLogement): string {
+export function libelleStatut(valeur: StatutChantier): string {
   return LIBELLE_STATUT[valeur]
 }
 
 /** Tonalité de pastille d'un statut : vert si actif, neutre sinon. */
-export function tonStatut(valeur: StatutChantier | StatutLogement): TonStatut {
+export function tonStatut(valeur: StatutChantier): TonStatut {
   return valeur === 'actif' ? 'succes' : 'neutre'
+}
+
+/** Statuts d'un logement, dans l'ordre de son cycle de vie. */
+export const STATUTS_LOGEMENT: StatutLogement[] = ['a_venir', 'en_cours', 'livre']
+
+/** Libellé du statut d'un logement (mêmes mots que l'écran Avancement). */
+export function libelleStatutLogement(valeur: StatutLogement): string {
+  return LIBELLE_STATUT_LOGEMENT[valeur]
+}
+
+export function tonStatutLogement(valeur: StatutLogement): TonStatut {
+  return TON_STATUT_LOGEMENT[valeur]
+}
+
+/** Surface en m², ou un tiret quand le type de logement n'en a pas. */
+export function libelleSurface(valeur: number | null): string {
+  return valeur === null ? '—' : formatSurface(valeur)
 }
 
 /** Tonalité de pastille d'un indicateur « actif / inactif » booléen. */

@@ -76,3 +76,55 @@ test.describe('authentification contre le serveur', () => {
     await expect(page).toHaveURL(/\/connexion/)
   })
 })
+
+/*
+  Référentiels, paramétrage, gammes et import (F-11). Les actions affichées
+  suivent les permissions servies par le serveur. Les écritures réenregistrent
+  des valeurs inchangées, et l'import s'arrête à l'analyse : rejouer ces
+  parcours ne modifie pas les données de démonstration.
+*/
+test.describe('référentiels et paramétrage contre le serveur', () => {
+  test('le responsable technique tient la structure, pas le catalogue', async ({ page }) => {
+    await connecter(page, COMPTES.responsableTechnique)
+    await page.goto('/referentiels')
+    await expect(page.getByRole('table')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Nouvel article' })).toHaveCount(0)
+
+    await page.goto('/referentiels/chantiers')
+    await page.getByRole('treeitem', { level: 3 }).first().click()
+    const detail = page.getByRole('main')
+    await expect(detail.getByText(/^(À venir|En cours|Livré)$/).first()).toBeVisible()
+    await detail.getByRole('button', { name: 'Modifier' }).last().click()
+    await page.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByText('Logement modifié')).toBeVisible()
+  })
+
+  test('le responsable technique réenregistre un paramètre de son chantier', async ({ page }) => {
+    await connecter(page, COMPTES.responsableTechnique)
+    await page.goto('/parametrage')
+    const lignes = page.getByRole('row')
+    await expect(lignes.nth(1)).toBeVisible()
+    await lignes.nth(1).getByRole('button', { name: 'Modifier' }).click()
+    await page.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByText('Paramètre modifié')).toBeVisible()
+
+    await page.goto('/gammes/corps')
+    await expect(page.getByRole('button', { name: "Nouveau corps d'état" })).toBeVisible()
+  })
+
+  test("l'administrateur tient le catalogue et analyse un import", async ({ page }) => {
+    await connecter(page, COMPTES.administrateur)
+    await page.goto('/referentiels')
+    await expect(page.getByRole('button', { name: 'Nouvel article' })).toBeVisible()
+
+    await page.goto('/administration/import')
+    await page.getByLabel('Référentiel à importer').selectOption('magasins')
+    await page.getByRole('button', { name: "Partir de l'exemple" }).click()
+    await page.getByRole('button', { name: 'Analyser le fichier' }).click()
+    await expect(page.getByText('1 ligne(s) valide(s)')).toBeVisible()
+
+    await page.getByLabel('Contenu CSV').fill('code;nom;ville\nMAG-X;Magasin;Abidjan')
+    await page.getByRole('button', { name: 'Analyser le fichier' }).click()
+    await expect(page.getByText(/Colonne\(s\) inconnue\(s\) : ville/)).toBeVisible()
+  })
+})
