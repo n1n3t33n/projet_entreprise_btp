@@ -9,6 +9,10 @@
 */
 
 import type { ParametreChantierDto, RegleValidationDto } from '@/features/parametrage/api/dto'
+import { MAGASIN_PILOTE } from '@/lib/mocks/donnees-grand-bassam'
+
+/** Le pilote n'a qu'un chantier : celui du magasin central. */
+const CHANTIER_PILOTE = MAGASIN_PILOTE.id_chantier
 
 let compteurParametre = 100
 let compteurRegle = 100
@@ -16,6 +20,7 @@ let compteurRegle = 100
 let parametres: ParametreChantierDto[] = [
   {
     id_parametre: 'P-001',
+    chantier_id_chantier: CHANTIER_PILOTE,
     cle: 'delai_synchro_alerte_h',
     valeur: '24',
     type_valeur: 'ENTIER',
@@ -23,6 +28,7 @@ let parametres: ParametreChantierDto[] = [
   },
   {
     id_parametre: 'P-002',
+    chantier_id_chantier: CHANTIER_PILOTE,
     cle: 'poids_total_cible',
     valeur: '100',
     type_valeur: 'ENTIER',
@@ -30,6 +36,7 @@ let parametres: ParametreChantierDto[] = [
   },
   {
     id_parametre: 'P-003',
+    chantier_id_chantier: CHANTIER_PILOTE,
     cle: 'autoriser_stock_negatif',
     valeur: 'true',
     type_valeur: 'BOOLEEN',
@@ -37,6 +44,7 @@ let parametres: ParametreChantierDto[] = [
   },
   {
     id_parametre: 'P-004',
+    chantier_id_chantier: CHANTIER_PILOTE,
     cle: 'devise',
     valeur: 'XOF',
     type_valeur: 'TEXTE',
@@ -44,6 +52,7 @@ let parametres: ParametreChantierDto[] = [
   },
   {
     id_parametre: 'P-005',
+    chantier_id_chantier: CHANTIER_PILOTE,
     cle: 'tva_pourcent',
     valeur: '18.00',
     type_valeur: 'DECIMAL',
@@ -90,8 +99,11 @@ function typeValeur(valeur: unknown): ParametreChantierDto['type_valeur'] {
 
 /* ------------------------------ Paramètres -------------------------------- */
 
-export function listerParametresDto(): ParametreChantierDto[] {
-  return [...parametres]
+/** Paramètres d'un chantier, ou de tous (filtre `?chantier=` du serveur). */
+export function listerParametresDto(idChantier?: string): ParametreChantierDto[] {
+  return parametres.filter(
+    (parametre) => !idChantier || parametre.chantier_id_chantier === idChantier,
+  )
 }
 
 export function creerParametreDepuis(corps: Record<string, unknown>): ParametreChantierDto {
@@ -102,6 +114,7 @@ export function creerParametreDepuis(corps: Record<string, unknown>): ParametreC
     valeur: texte(corps.valeur),
     type_valeur: typeValeur(corps.type_valeur),
     libelle: typeof corps.libelle === 'string' ? corps.libelle : null,
+    chantier_id_chantier: texte(corps.chantier_id_chantier, CHANTIER_PILOTE),
   }
   parametres = [...parametres, parametre]
   return parametre

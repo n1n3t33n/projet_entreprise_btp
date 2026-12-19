@@ -9,6 +9,7 @@ import { Button, FormField, Input, Modal, Select, useToast } from '@/components/
 import { creerMagasin, modifierMagasin } from '@/features/referentiels/api'
 import type { Chantier, MagasinVue, SaisieMagasin } from '@/features/referentiels/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type FormulaireMagasinProps = {
   ouvert: boolean
@@ -92,7 +93,7 @@ export function FormulaireMagasin({
       afficherToast({
         ton: 'danger',
         titre: tr("Le magasin n'a pas pu être enregistré"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

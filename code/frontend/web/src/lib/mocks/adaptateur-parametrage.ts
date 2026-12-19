@@ -45,7 +45,8 @@ export function routerParametrage(
 
   /* ------------------------------ Paramètres ---------------------------- */
   if (methode === 'get' && url === '/parametrage/parametres') {
-    return reponse(config, listerParametresDto())
+    const chantier = (config.params as { chantier?: string } | undefined)?.chantier
+    return reponse(config, listerParametresDto(chantier))
   }
   if (methode === 'post' && url === '/parametrage/parametres') {
     return reponse(config, creerParametreDepuis(corpsJson(config)), 201)

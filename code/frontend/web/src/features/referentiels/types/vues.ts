@@ -42,7 +42,7 @@ export type MagasinVue = Magasin & {
 /** Logement enrichi du libellé et de la surface de son type. */
 export type LogementVue = Logement & {
   libelleType: string
-  surfaceReference: number
+  surfaceReference: number | null
 }
 
 /** Zone et ses logements, pour l'arbre de structure. */

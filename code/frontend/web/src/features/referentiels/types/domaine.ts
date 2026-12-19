@@ -96,8 +96,8 @@ export type TypeLogement = {
   /** Code référentiel, clé primaire `varchar` (MPD-2 `code_type`). */
   code: string
   libelle: string
-  /** Surface de référence en m² (MPD-2 `surface_reference numeric(14,3)`). */
-  surfaceReference: number
+  /** Surface de référence en m² (MPD-2 `surface_reference numeric(14,3)`), `null` si non renseignée. */
+  surfaceReference: number | null
   actif: boolean
 }
 

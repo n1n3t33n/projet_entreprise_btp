@@ -20,8 +20,8 @@
 import { Card, Tabs } from '@/components/ui'
 import { EnTetePage } from '@/components/templates'
 import { useDroits } from '@/app/droits-context'
-import { useRole } from '@/app/role-context'
-import { capacitesAdminPourRole } from '@/features/admin/config/capacites'
+import { capacitesAdmin } from '@/features/admin/config/capacites'
+import { usePeut } from '@/features/auth/hooks/usePeut'
 import { ComptesUtilisateurs } from '@/features/admin/pages/ComptesUtilisateurs'
 import { MatriceDroits } from '@/features/admin/pages/MatriceDroits'
 import { SupervisionAppareils } from '@/features/admin/pages/SupervisionAppareils'
@@ -32,9 +32,8 @@ import { tr } from '@/i18n/tr'
 import { useSousSection } from '@/lib/hooks/useSousSection'
 
 export function PageAdministration() {
-  const { role } = useRole()
   const { etat, erreur } = useDroits()
-  const capacites = capacitesAdminPourRole(role)
+  const capacites = capacitesAdmin(usePeut())
   const { actif: onglet, changer: setOnglet, onglets } = useSousSection('administration')
 
   return (

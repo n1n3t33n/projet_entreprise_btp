@@ -46,12 +46,26 @@ function corpsJson(config: InternalAxiosRequestConfig): Record<string, unknown> 
   return {}
 }
 
-/** Lève une erreur quand le magasin renvoie `{ erreur }`, sinon rend la valeur. */
-function ouLever<T>(resultat: T | { erreur: string }): T {
+/**
+ * Réponse du serveur pour un résultat du magasin simulé : la valeur, ou un
+ * refus au format d'erreur commun quand il renvoie `{ erreur }` (404 si
+ * l'objet manque, 409 si l'action contredit son état), comme le serveur.
+ */
+function ouRefus<T>(
+  config: InternalAxiosRequestConfig,
+  resultat: T | { erreur: string },
+  status = 200,
+): AxiosResponse<unknown> {
   if (resultat && typeof resultat === 'object' && 'erreur' in resultat) {
-    throw new Error((resultat as { erreur: string }).erreur)
+    const message = (resultat as { erreur: string }).erreur
+    const introuvable = message.toLowerCase().includes('introuvable')
+    return reponse(
+      config,
+      { motif: introuvable ? 'INTROUVABLE' : 'CONFLIT', message },
+      introuvable ? 404 : 409,
+    )
   }
-  return resultat as T
+  return reponse(config, resultat, status)
 }
 
 export function routerGammes(
@@ -86,23 +100,23 @@ export function routerGammes(
       return reponse(config, detail.etapes)
     }
     if (methode === 'put') {
-      return reponse(config, ouLever(enregistrerEtapesDepuis(idGamme, corpsJson(config))))
+      return ouRefus(config, enregistrerEtapesDepuis(idGamme, corpsJson(config)))
     }
   }
 
   const versionsMatch = url.match(/^\/gammes\/([^/]+)\/versions$/)
   if (methode === 'post' && versionsMatch) {
-    return reponse(config, ouLever(creerVersionDepuis(versionsMatch[1] ?? '')), 201)
+    return ouRefus(config, creerVersionDepuis(versionsMatch[1] ?? ''), 201)
   }
 
   const publicationMatch = url.match(/^\/gammes\/([^/]+)\/publication$/)
   if (methode === 'post' && publicationMatch) {
-    return reponse(config, ouLever(publierGammeDepuis(publicationMatch[1] ?? '')))
+    return ouRefus(config, publierGammeDepuis(publicationMatch[1] ?? ''))
   }
 
   const archivageMatch = url.match(/^\/gammes\/([^/]+)\/archivage$/)
   if (methode === 'post' && archivageMatch) {
-    return reponse(config, ouLever(archiverGammeDepuis(archivageMatch[1] ?? '')))
+    return ouRefus(config, archiverGammeDepuis(archivageMatch[1] ?? ''))
   }
 
   const detailMatch = url.match(/^\/gammes\/([^/]+)$/)

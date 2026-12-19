@@ -11,6 +11,7 @@ import { creerZone, modifierZone } from '@/features/referentiels/api'
 import { TYPES_ZONE } from '@/features/referentiels/presentation/libelles'
 import type { SaisieZone, TypeZone, Zone } from '@/features/referentiels/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type FormulaireZoneProps = {
   ouvert: boolean
@@ -90,7 +91,7 @@ export function FormulaireZone({
       afficherToast({
         ton: 'danger',
         titre: tr("La zone n'a pas pu être enregistrée"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

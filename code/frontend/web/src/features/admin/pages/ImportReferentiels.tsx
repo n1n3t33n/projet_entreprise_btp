@@ -10,9 +10,11 @@
   2. IMPORTER : après avoir vu le rapport, l'administrateur confirme ; seules
      les lignes valides sont importées, et l'action est journalisée (EF-AUT-08).
 
-  La MODIFICATION (l'import, qui écrit en masse) est réservée au rôle système,
-  comme la matrice des droits et la révocation : un rôle à qui l'on ouvrirait
-  l'écran en lecture voit le formulaire désactivé.
+  L'import, qui écrit en masse, exige la permission `api.import.creer` : un
+  compte à qui l'on ouvrirait l'écran sans elle voit le formulaire désactivé.
+  Les colonnes attendues et un exemple sont affichés pour chaque cible
+  (config/import-csv) ; un fichier refusé en bloc (colonne inconnue ou
+  manquante, fichier vide) affiche la raison donnée par le serveur.
 */
 
 import { useMemo, useState } from 'react'
@@ -29,18 +31,14 @@ import {
   useToast,
 } from '@/components/ui'
 import { analyserImport, confirmerImport } from '@/features/admin/api/import-csv'
+import { CIBLES_IMPORT, DESCRIPTION_CIBLE } from '@/features/admin/config/import-csv'
 import type { CibleImport, LigneImport, RapportImport } from '@/features/admin/types/import-csv'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type ImportReferentielsProps = {
-  /** Autorise l'analyse et l'import. Réservé au rôle système. */
+  /** Autorise l'analyse et l'import (permission `api.import.creer`). */
   peutImporter: boolean
-}
-
-const LIBELLE_CIBLE: Record<CibleImport, string> = {
-  articles: tr('Catalogue des articles'),
-  magasins: tr('Magasins'),
-  chantiers: tr('Chantiers et zones'),
 }
 
 export function ImportReferentiels({ peutImporter }: ImportReferentielsProps) {
@@ -51,6 +49,7 @@ export function ImportReferentiels({ peutImporter }: ImportReferentielsProps) {
   const [rapport, setRapport] = useState<RapportImport | null>(null)
   const [analyseEnCours, setAnalyseEnCours] = useState(false)
   const [importEnCours, setImportEnCours] = useState(false)
+  const description = DESCRIPTION_CIBLE[cible]
 
   const peutAnalyser = peutImporter && contenu.trim() !== ''
   const peutConfirmer =
@@ -76,7 +75,7 @@ export function ImportReferentiels({ peutImporter }: ImportReferentielsProps) {
       afficherToast({
         ton: 'danger',
         titre: tr("L'analyse a échoué"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setAnalyseEnCours(false)
@@ -92,7 +91,7 @@ export function ImportReferentiels({ peutImporter }: ImportReferentielsProps) {
         titre: tr('Import effectué'),
         message: tr('{0} ligne(s) importée(s) dans « {1} ».', {
           0: resultat.nombreImportees,
-          1: LIBELLE_CIBLE[cible],
+          1: DESCRIPTION_CIBLE[cible].libelle,
         }),
       })
       setContenu('')
@@ -101,7 +100,7 @@ export function ImportReferentiels({ peutImporter }: ImportReferentielsProps) {
       afficherToast({
         ton: 'danger',
         titre: tr("L'import a échoué"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setImportEnCours(false)
@@ -161,14 +160,42 @@ export function ImportReferentiels({ peutImporter }: ImportReferentielsProps) {
                 disabled={!peutImporter}
                 onChange={(evenement) => changerCible(evenement.target.value as CibleImport)}
               >
-                {(Object.keys(LIBELLE_CIBLE) as CibleImport[]).map((valeur) => (
+                {CIBLES_IMPORT.map((valeur) => (
                   <option key={valeur} value={valeur}>
-                    {LIBELLE_CIBLE[valeur]}
+                    {DESCRIPTION_CIBLE[valeur].libelle}
                   </option>
                 ))}
               </Select>
             )}
           </FormField>
+
+          <div className="flex flex-col gap-2">
+            <p className="text-xs font-medium text-texte-secondaire">{tr('Colonnes du fichier')}</p>
+            <ul className="flex flex-wrap gap-1.5" aria-label={tr('Colonnes du fichier')}>
+              {description.colonnes.map((colonne) => (
+                <li key={colonne.nom}>
+                  <StatusPill
+                    ton={colonne.obligatoire ? 'information' : 'neutre'}
+                    taille="sm"
+                    libelle={colonne.obligatoire ? `${colonne.nom} *` : colonne.nom}
+                  />
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-texte-secondaire">
+              {tr(
+                '* obligatoire. Les colonnes se reconnaissent à leur nom, dans n’importe quel ordre.',
+              )}
+            </p>
+            <Button
+              variante="discret"
+              taille="sm"
+              onClick={() => changerContenu(description.exemple)}
+              disabled={!peutImporter}
+            >
+              {tr("Partir de l'exemple")}
+            </Button>
+          </div>
 
           <div className="flex flex-col gap-2">
             <Button
@@ -198,7 +225,9 @@ export function ImportReferentiels({ peutImporter }: ImportReferentielsProps) {
 
         <FormField
           libelle={tr('Contenu CSV')}
-          aide="Première ligne = en-tête (ignorée). Séparateur « ; » ou « , ». Une ligne par enregistrement."
+          aide={tr(
+            'Première ligne = en-tête. Séparateur « ; » ou « , ». Une ligne par enregistrement.',
+          )}
         >
           {(champ) => (
             <Textarea
@@ -207,9 +236,7 @@ export function ImportReferentiels({ peutImporter }: ImportReferentielsProps) {
               disabled={!peutImporter}
               onChange={(evenement) => changerContenu(evenement.target.value)}
               rows={10}
-              placeholder={
-                'code;libelle;unite;seuil_minimal;seuil_critique\nCIM-01;Ciment CPA 42.5;sac;50;20'
-              }
+              placeholder={description.exemple}
               className="font-mono text-xs"
             />
           )}

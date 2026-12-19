@@ -1,25 +1,24 @@
 /*
-  Capacités du module référentiels par rôle — filtrage des actions d'écriture.
+  Capacités du module référentiels — filtrage des actions d'écriture.
 
-  L'accès à l'écran est décidé par la matrice unique de `config/navigation`
-  (administrateur et responsable technique). Ce fichier ne règle que les
-  actions, référentiel par référentiel, selon la répartition de l'UC-3 et du
-  tableau des profils du cahier des charges :
-  - Structure des chantiers, zones, logements (EF-REF-01) : Responsable
-    technique.
-  - Magasins (EF-REF-02) et unités (EF-REF-04) : Administrateur fonctionnel.
-  - Catalogue d'articles (EF-REF-03) : Gestionnaire de stock — rôle absent du
-    poste de pilotage, dont le responsable technique tient lieu sur le web
-    (même transposition que pour le module stock).
-  Chaque rôle autorisé consulte l'ensemble des référentiels.
+  L'accès à l'écran est décidé par la matrice des droits (écrans). Ce fichier
+  ne règle que les actions, d'après les permissions d'API que le serveur
+  accorde au compte (droits effectifs de la session) : un bouton n'apparaît
+  que si le serveur acceptera l'action. Codes exigés par le serveur, et
+  profils du cahier des charges :
+  - structure (chantier, zones, logements), EF-REF-01 : ADM, RTC ;
+  - magasins, EF-REF-02 : ADM, GST ;
+  - catalogue d'articles, EF-REF-03 : GST, ADM.
+  Le gestionnaire de stock n'ouvrant pas le poste de pilotage, le catalogue y
+  est tenu par l'administrateur.
 */
 
-import type { Role } from '@/app/role-context'
+import { toutesAccordees, type VerifierPermission } from '@/features/auth/calculs/droits-session'
 
 export type CapacitesReferentiels = {
   /** Voir les référentiels (catalogue, magasins, structure). */
   peutConsulter: boolean
-  /** Créer et modifier les articles du catalogue (EF-REF-03). */
+  /** Créer et modifier les articles du catalogue, et leur photo (EF-REF-03). */
   peutEditerCatalogue: boolean
   /** Créer et modifier les magasins (EF-REF-02). */
   peutEditerMagasins: boolean
@@ -27,31 +26,25 @@ export type CapacitesReferentiels = {
   peutEditerStructure: boolean
 }
 
-const AUCUNE: CapacitesReferentiels = {
-  peutConsulter: false,
-  peutEditerCatalogue: false,
-  peutEditerMagasins: false,
-  peutEditerStructure: false,
-}
+/** Permissions exigées par le serveur pour chaque groupe d'actions. */
+export const PERMISSIONS_REFERENTIELS = {
+  consulter: ['api.articles.lire', 'api.magasins.lire', 'api.chantiers.lire'],
+  catalogue: ['api.articles.creer', 'api.articles.modifier'],
+  magasins: ['api.magasins.creer', 'api.magasins.modifier'],
+  structure: [
+    'api.chantiers.modifier',
+    'api.zones.creer',
+    'api.zones.modifier',
+    'api.logements.creer',
+    'api.logements.modifier',
+  ],
+} as const
 
-const CAPACITES_PAR_ROLE: Record<Role, CapacitesReferentiels> = {
-  administrateur: {
-    peutConsulter: true,
-    peutEditerCatalogue: false,
-    peutEditerMagasins: true,
-    peutEditerStructure: false,
-  },
-  responsable_technique: {
-    peutConsulter: true,
-    peutEditerCatalogue: true,
-    peutEditerMagasins: false,
-    peutEditerStructure: true,
-  },
-  direction: AUCUNE,
-  commercial: AUCUNE,
-  acquereur: AUCUNE,
-}
-
-export function capacitesReferentielsPourRole(role: Role): CapacitesReferentiels {
-  return CAPACITES_PAR_ROLE[role]
+export function capacitesReferentiels(peut: VerifierPermission): CapacitesReferentiels {
+  return {
+    peutConsulter: toutesAccordees(peut, PERMISSIONS_REFERENTIELS.consulter),
+    peutEditerCatalogue: toutesAccordees(peut, PERMISSIONS_REFERENTIELS.catalogue),
+    peutEditerMagasins: toutesAccordees(peut, PERMISSIONS_REFERENTIELS.magasins),
+    peutEditerStructure: toutesAccordees(peut, PERMISSIONS_REFERENTIELS.structure),
+  }
 }

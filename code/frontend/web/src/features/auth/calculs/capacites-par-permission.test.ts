@@ -1,0 +1,92 @@
+/*
+  Capacités des écrans branchés en F-11, déduites des permissions d'API que le
+  serveur de démonstration accorde à chaque rôle (copie dans la simulation).
+  Vérifie la répartition du cahier des charges : structure ADM et RTC,
+  magasins et catalogue ADM (le gestionnaire de stock n'ouvre pas le web),
+  gammes et paramétrage RTC (l'administrateur détient toutes les permissions).
+*/
+
+import { describe, expect, it } from 'vitest'
+import { capacitesAdmin } from '@/features/admin/config/capacites'
+import { verificateurPermissions } from '@/features/auth/calculs/droits-session'
+import { capacitesGammes } from '@/features/gammes/config/capacites'
+import { capacitesParametrage } from '@/features/parametrage/config/capacites'
+import { capacitesReferentiels } from '@/features/referentiels/config/capacites'
+import { PERMISSIONS_API_PAR_ROLE } from '@/lib/mocks/permissions-api-grand-bassam'
+
+const peut = (role: string) => verificateurPermissions(PERMISSIONS_API_PAR_ROLE[role] ?? [])
+
+describe('capacités des référentiels', () => {
+  it('le responsable technique édite la structure, pas le catalogue ni les magasins', () => {
+    expect(capacitesReferentiels(peut('RESPONSABLE_TECHNIQUE'))).toEqual({
+      peutConsulter: true,
+      peutEditerCatalogue: false,
+      peutEditerMagasins: false,
+      peutEditerStructure: true,
+    })
+  })
+
+  it("l'administrateur édite tout", () => {
+    expect(capacitesReferentiels(peut('ADMINISTRATEUR'))).toEqual({
+      peutConsulter: true,
+      peutEditerCatalogue: true,
+      peutEditerMagasins: true,
+      peutEditerStructure: true,
+    })
+  })
+
+  it('la direction consulte sans éditer', () => {
+    const capacites = capacitesReferentiels(peut('DIRECTION'))
+    expect(capacites.peutConsulter).toBe(true)
+    expect(capacites.peutEditerCatalogue || capacites.peutEditerStructure).toBe(false)
+  })
+
+  it("l'acquéreur ne consulte pas les référentiels", () => {
+    expect(capacitesReferentiels(peut('ACQUEREUR')).peutConsulter).toBe(false)
+  })
+
+  it('une action exige toutes ses permissions', () => {
+    const sansModifier = verificateurPermissions(['api.articles.creer'])
+    expect(capacitesReferentiels(sansModifier).peutEditerCatalogue).toBe(false)
+  })
+})
+
+describe('capacités du paramétrage et des gammes', () => {
+  it('le responsable technique édite paramètres, règles, gammes et corps d’état', () => {
+    expect(capacitesParametrage(peut('RESPONSABLE_TECHNIQUE'))).toEqual({
+      peutConsulter: true,
+      peutEditer: true,
+      peutEditerRegles: true,
+    })
+    expect(capacitesGammes(peut('RESPONSABLE_TECHNIQUE'))).toEqual({
+      peutConsulter: true,
+      peutEditer: true,
+      peutEditerCorpsEtat: true,
+    })
+  })
+
+  it('le commercial consulte sans éditer', () => {
+    expect(capacitesParametrage(peut('COMMERCIAL')).peutEditer).toBe(false)
+    expect(capacitesGammes(peut('COMMERCIAL'))).toEqual({
+      peutConsulter: true,
+      peutEditer: false,
+      peutEditerCorpsEtat: false,
+    })
+  })
+})
+
+describe("capacités de l'administration", () => {
+  it("seul l'administrateur modifie droits, appareils, réglages et importe", () => {
+    expect(capacitesAdmin(peut('ADMINISTRATEUR'))).toEqual({
+      peutModifierDroits: true,
+      peutRevoquerAppareil: true,
+      peutRegler: true,
+      peutImporter: true,
+    })
+    expect(Object.values(capacitesAdmin(peut('DIRECTION')))).not.toContain(true)
+  })
+
+  it('sans session, aucune action', () => {
+    expect(Object.values(capacitesAdmin(verificateurPermissions([])))).not.toContain(true)
+  })
+})

@@ -23,6 +23,8 @@ export type ParametreChantierDto = {
   valeur: string
   type_valeur: TypeValeurDb
   libelle: string | null
+  /** Chantier du paramètre (I-35). */
+  chantier_id_chantier: string
 }
 
 export type RegleValidationDto = {
@@ -39,6 +41,8 @@ export type ParametreChantierCorps = {
   valeur: string
   type_valeur: TypeValeurDb
   libelle: string | null
+  /** Facultatif tant que le programme n'a qu'un chantier (I-35). */
+  chantier_id_chantier?: string
 }
 
 export type RegleValidationCorps = {

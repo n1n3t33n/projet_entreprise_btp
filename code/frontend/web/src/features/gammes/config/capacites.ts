@@ -1,33 +1,35 @@
 /*
-  Capacités du module gammes par rôle.
+  Capacités du module gammes, d'après les permissions d'API du compte.
 
-  L'accès à l'écran est décidé par la matrice des droits (donnée modifiable).
-  Ce fichier ne règle que les actions à l'intérieur de l'écran.
-
-  Tableau des profils et UC-3 : « Définir les corps d'état » (EF-REF-05) et
-  « Publier une version de gamme » (EF-REF-09) relèvent du seul responsable
-  technique. L'administrateur fonctionnel n'a pas accès aux données métier ;
-  s'il voyait l'écran (droit accordé dans la matrice), il le consulterait sans
-  pouvoir l'éditer.
+  L'accès à l'écran est décidé par la matrice des droits. Ce fichier ne règle
+  que les actions : « Définir les corps d'état » et « Publier une version de
+  gamme » (EF-REF-05, EF-REF-09), accordés par le serveur au responsable
+  technique. Le serveur distingue créer une version (`creer`), modifier ses
+  étapes (`modifier`) et la publier ou l'archiver (`valider`) : l'écran ne
+  propose l'édition qu'à qui détient les trois.
 */
 
-import type { Role } from '@/app/role-context'
+import { toutesAccordees, type VerifierPermission } from '@/features/auth/calculs/droits-session'
 
 export type CapacitesGammes = {
   /** Voir les corps d'état et les gammes. */
   peutConsulter: boolean
-  /** Créer et modifier corps d'état, étapes-modèles, versions (EF-REF-05/09). */
+  /** Créer et modifier les gammes : versions, étapes-modèles, publication (EF-REF-05/09). */
   peutEditer: boolean
+  /** Créer et modifier les corps d'état (EF-REF-05). */
+  peutEditerCorpsEtat: boolean
 }
 
-const CAPACITES_PAR_ROLE: Record<Role, CapacitesGammes> = {
-  responsable_technique: { peutConsulter: true, peutEditer: true },
-  administrateur: { peutConsulter: true, peutEditer: false },
-  direction: { peutConsulter: false, peutEditer: false },
-  commercial: { peutConsulter: false, peutEditer: false },
-  acquereur: { peutConsulter: false, peutEditer: false },
-}
+export const PERMISSIONS_GAMMES = {
+  consulter: ['api.gammes.lire', 'api.corps-etat.lire'],
+  gammes: ['api.gammes.creer', 'api.gammes.modifier', 'api.gammes.valider'],
+  corpsEtat: ['api.corps-etat.creer', 'api.corps-etat.modifier'],
+} as const
 
-export function capacitesGammesPourRole(role: Role): CapacitesGammes {
-  return CAPACITES_PAR_ROLE[role]
+export function capacitesGammes(peut: VerifierPermission): CapacitesGammes {
+  return {
+    peutConsulter: toutesAccordees(peut, PERMISSIONS_GAMMES.consulter),
+    peutEditer: toutesAccordees(peut, PERMISSIONS_GAMMES.gammes),
+    peutEditerCorpsEtat: toutesAccordees(peut, PERMISSIONS_GAMMES.corpsEtat),
+  }
 }

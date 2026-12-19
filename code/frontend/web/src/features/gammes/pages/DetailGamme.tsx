@@ -31,6 +31,7 @@ import { useRequete } from '@/lib/hooks/useRequete'
 import { formatDate, formatPourcentage } from '@/lib/format'
 import type { CorpsEtat, EtapeModele } from '@/features/gammes/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type DetailGammeProps = {
   ouvert: boolean
@@ -73,7 +74,7 @@ export function DetailGamme({
       afficherToast({
         ton: 'danger',
         titre: tr("L'action n'a pas pu aboutir"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

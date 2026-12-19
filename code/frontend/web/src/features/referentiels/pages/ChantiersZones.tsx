@@ -20,11 +20,14 @@ import { FormulaireChantier } from '@/features/referentiels/pages/FormulaireChan
 import { FormulaireLogement } from '@/features/referentiels/pages/FormulaireLogement'
 import { FormulaireZone } from '@/features/referentiels/pages/FormulaireZone'
 import { useRequete } from '@/lib/hooks/useRequete'
-import { formatDate, formatSurface } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import {
   libelleStatut,
+  libelleStatutLogement,
+  libelleSurface,
   libelleTypeZone,
   tonStatut,
+  tonStatutLogement,
 } from '@/features/referentiels/presentation/libelles'
 import type {
   Chantier,
@@ -365,14 +368,16 @@ function DetailZone({
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-texte">{logement.numero}</p>
                 <p className="truncate text-xs text-texte-secondaire">
-                  {logement.libelleType} · {formatSurface(logement.surfaceReference)}
+                  {logement.surfaceReference === null
+                    ? logement.libelleType
+                    : `${logement.libelleType} · ${libelleSurface(logement.surfaceReference)}`}
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <StatusPill
                   taille="sm"
-                  ton={tonStatut(logement.statut)}
-                  libelle={libelleStatut(logement.statut)}
+                  ton={tonStatutLogement(logement.statut)}
+                  libelle={libelleStatutLogement(logement.statut)}
                 />
                 {peutEditer && (
                   <Button
@@ -421,12 +426,15 @@ function DetailLogement({
         <Ligne intitule={tr('Type')} valeur={logement.libelleType} />
         <Ligne
           intitule={tr('Surface de référence')}
-          valeur={formatSurface(logement.surfaceReference)}
+          valeur={libelleSurface(logement.surfaceReference)}
         />
         <Ligne
           intitule={tr('Statut')}
           valeur={
-            <StatusPill ton={tonStatut(logement.statut)} libelle={libelleStatut(logement.statut)} />
+            <StatusPill
+              ton={tonStatutLogement(logement.statut)}
+              libelle={libelleStatutLogement(logement.statut)}
+            />
           }
         />
         <Ligne

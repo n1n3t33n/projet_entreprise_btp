@@ -71,15 +71,15 @@ export type ZoneDto = {
 export type TypeLogementDto = {
   code_type: string
   libelle: string
-  /** `numeric(14,3)` transporté en chaîne. */
-  surface_reference: string
+  /** `numeric(14,3)` transporté en chaîne ; `null` si non renseignée. */
+  surface_reference: string | null
   actif: boolean
 }
 
 export type LogementDto = {
   id_logement: string
   numero: string
-  /** `UPPER_SNAKE` : ACTIF, INACTIF. */
+  /** `UPPER_SNAKE` : A_VENIR, EN_COURS, LIVRE (cycle de vie, arbitrage Q-A). */
   statut: string
   date_livraison_prevue: string | null
   zone_id_zone: string

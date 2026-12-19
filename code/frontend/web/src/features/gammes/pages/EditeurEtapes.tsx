@@ -14,6 +14,7 @@ import { enregistrerEtapes } from '@/features/gammes/api'
 import { formatPourcentage } from '@/lib/format'
 import type { CorpsEtat, EtapeModele, SaisieEtapeModele } from '@/features/gammes/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type EditeurEtapesProps = {
   ouvert: boolean
@@ -136,7 +137,7 @@ export function EditeurEtapes({
       afficherToast({
         ton: 'danger',
         titre: tr("Les étapes n'ont pas pu être enregistrées"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

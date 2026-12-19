@@ -18,6 +18,7 @@ import type {
   TypeEvenement,
 } from '@/features/parametrage/types'
 import { tr } from '@/i18n/tr'
+import { messageErreurApi } from '@/lib/api/erreurs'
 
 export type FormulaireRegleProps = {
   ouvert: boolean
@@ -85,7 +86,7 @@ export function FormulaireRegle({ ouvert, onFermer, regle, onEnregistre }: Formu
       afficherToast({
         ton: 'danger',
         titre: tr("La règle n'a pas pu être enregistrée"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)

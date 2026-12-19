@@ -2,14 +2,16 @@
   Table de routes de simulation de l'import CSV des référentiels (EF-ADM-02).
   Renvoie `undefined` si aucune route ne correspond.
 
-  La confirmation d'un import est une action d'administration : elle est
-  journalisée (EF-AUT-08), comme la révocation d'un appareil.
+  Mêmes réponses que le serveur : rapport (200), fichier refusé en bloc (400
+  DONNEES_INVALIDES, raison sur `contenu`), aucune ligne valide à la
+  confirmation (409 RIEN_A_IMPORTER). La confirmation est journalisée
+  (EF-AUT-08), comme la révocation d'un appareil.
 */
 
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
-import { analyserImportMock, confirmerImportMock } from '@/lib/mocks/import-csv-grand-bassam'
+import { analyserImportMock } from '@/lib/mocks/import-csv-grand-bassam'
 import { consignerAudit } from '@/lib/mocks/audit-grand-bassam'
-import type { CibleImport } from '@/features/admin/types/import-csv'
+import { estCibleImport } from '@/features/admin/config/import-csv'
 
 function reponse<T>(config: InternalAxiosRequestConfig, data: T, status = 200): AxiosResponse<T> {
   return {
@@ -35,18 +37,10 @@ function corpsJson(config: InternalAxiosRequestConfig): Record<string, unknown> 
   return {}
 }
 
-const CIBLES: CibleImport[] = ['articles', 'magasins', 'chantiers']
-
-function cibleValide(valeur: unknown): CibleImport | null {
-  return typeof valeur === 'string' && (CIBLES as string[]).includes(valeur)
-    ? (valeur as CibleImport)
-    : null
-}
-
-const LIBELLE_CIBLE: Record<CibleImport, string> = {
-  articles: 'articles',
-  magasins: 'magasins',
-  chantiers: 'chantiers et zones',
+const CIBLE_INCONNUE = {
+  motif: 'DONNEES_INVALIDES',
+  message: 'Certaines informations sont manquantes ou incorrectes.',
+  details: { cible: ["Ce référentiel ne s'importe pas par fichier."] },
 }
 
 export function routerImport(
@@ -54,33 +48,38 @@ export function routerImport(
 ): AxiosResponse<unknown> | undefined {
   const methode = (config.method ?? 'get').toLowerCase()
   const url = config.url ?? ''
-
-  if (methode === 'post' && url === '/import/analyse') {
-    const corps = corpsJson(config)
-    const cible = cibleValide(corps.cible)
-    const contenu = typeof corps.contenu === 'string' ? corps.contenu : ''
-    if (!cible) {
-      return reponse(config, { message: 'Cible inconnue.' }, 400)
-    }
-    return reponse(config, analyserImportMock(cible, contenu))
+  const estAnalyse = url === '/import/analyse'
+  if (methode !== 'post' || (!estAnalyse && url !== '/import/confirmation')) {
+    return undefined
   }
 
-  if (methode === 'post' && url === '/import/confirmation') {
-    const corps = corpsJson(config)
-    const cible = cibleValide(corps.cible)
-    const contenu = typeof corps.contenu === 'string' ? corps.contenu : ''
-    if (!cible) {
-      return reponse(config, { message: 'Cible inconnue.' }, 400)
-    }
-    const nombre = confirmerImportMock(cible, contenu)
-    consignerAudit({
-      action: 'IMPORT_CSV',
-      typeObjet: 'referentiel',
-      idObjet: cible,
-      resume: `Import de ${nombre} ${LIBELLE_CIBLE[cible]} par fichier CSV`,
-    })
-    return reponse(config, { cible, nombre_importees: nombre })
+  const corps = corpsJson(config)
+  const cible = corps.cible
+  const contenu = typeof corps.contenu === 'string' ? corps.contenu : ''
+  if (!estCibleImport(cible)) {
+    return reponse(config, CIBLE_INCONNUE, 400)
+  }
+  const analyse = analyserImportMock(cible, contenu)
+  if (!analyse.ok) {
+    return reponse(config, analyse.erreur, 400)
+  }
+  if (estAnalyse) {
+    return reponse(config, analyse.rapport)
   }
 
-  return undefined
+  const nombre = analyse.rapport.nombre_valides
+  if (nombre === 0) {
+    return reponse(
+      config,
+      { motif: 'RIEN_A_IMPORTER', message: 'Aucune ligne valide à importer.' },
+      409,
+    )
+  }
+  consignerAudit({
+    action: 'IMPORT_CSV',
+    typeObjet: 'referentiel',
+    idObjet: cible,
+    resume: `Import de ${nombre} ligne(s) « ${cible} » par fichier CSV`,
+  })
+  return reponse(config, { cible, nombre_importees: nombre })
 }

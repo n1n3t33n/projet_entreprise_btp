@@ -62,6 +62,7 @@ export function mapperParametre(dto: ParametreChantierDto): ParametreChantier {
     valeur: dto.valeur,
     typeValeur: TYPES_VALEUR[dto.type_valeur],
     libelle: dto.libelle,
+    idChantier: dto.chantier_id_chantier,
   }
 }
 
@@ -82,6 +83,7 @@ export function corpsParametre(saisie: SaisieParametre): ParametreChantierCorps 
     valeur: saisie.valeur,
     type_valeur: TYPES_VALEUR_DB[saisie.typeValeur],
     libelle: saisie.libelle,
+    ...(saisie.idChantier ? { chantier_id_chantier: saisie.idChantier } : {}),
   }
 }
 

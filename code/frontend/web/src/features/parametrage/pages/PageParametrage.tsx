@@ -37,7 +37,7 @@ export function PageParametrage() {
         onglets={onglets}
       >
         {onglet === 'parametres' && <ParametresChantier peutEditer={capacites.peutEditer} />}
-        {onglet === 'regles' && <ReglesValidation peutEditer={capacites.peutEditer} />}
+        {onglet === 'regles' && <ReglesValidation peutEditer={capacites.peutEditerRegles} />}
       </Tabs>
     </div>
   )

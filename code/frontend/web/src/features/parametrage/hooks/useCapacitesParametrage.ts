@@ -1,14 +1,13 @@
 /*
-  Capacités du module parametrage pour le rôle de la session.
+  Capacités du module paramétrage pour le compte connecté.
 */
 
-import { useRole } from '@/app/role-context'
+import { usePeut } from '@/features/auth/hooks/usePeut'
 import {
-  capacitesParametragePourRole,
+  capacitesParametrage,
   type CapacitesParametrage,
 } from '@/features/parametrage/config/capacites'
 
 export function useCapacitesParametrage(): CapacitesParametrage {
-  const { role } = useRole()
-  return capacitesParametragePourRole(role)
+  return capacitesParametrage(usePeut())
 }

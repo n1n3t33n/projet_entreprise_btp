@@ -41,8 +41,8 @@ export type TypeZone = 'batiment' | 'niveau' | 'tranche'
 export type StatutChantier = 'actif' | 'inactif'
 
 /**
- * Statut administratif d'un logement (MPD-2 `logement.statut`, même liste
- * `CHECK` générique que le chantier). Distinct de l'avancement des travaux, qui
- * est porté par les étapes (module avancement), non par cet attribut.
+ * Statut d'un logement : cycle de vie à venir, en cours, livré (MPD-2
+ * `logement.statut`, arbitrage Q-A). Même type que le module avancement, qui
+ * le définit : une seule représentation dans le web (I-34).
  */
-export type StatutLogement = 'actif' | 'inactif'
+export type { StatutLogement } from '@/features/avancement/types'
