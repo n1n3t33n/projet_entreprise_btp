@@ -129,10 +129,15 @@ colonnes possibles dans `details.contenu`.
   `annulations.creer` (magasinier, gestionnaire de stock — EF-STK-11).
 - Un magasin hors du périmètre de l'utilisateur répond `404`, comme un magasin
   inexistant.
-- Routes sans écran web à ce jour (forme définie côté serveur, F-12) :
-  `GET /api/mouvements/a-valider`, `POST /api/mouvements/{uuid}/validation`,
-  `/annulation`, `GET /api/stock/alertes` et toutes les routes
-  `/api/inventaires`.
+- Écran web Stock (F-12) : bandeau `GET /api/stock/alertes`, onglet « Sorties
+  à valider » (`GET /api/mouvements/a-valider`,
+  `POST /api/mouvements/{uuid}/validation`), annulation depuis l'historique
+  (`POST /api/mouvements/{uuid}/annulation`) ; chaque saisie porte un `uuid`
+  client. Le web ne propose pas à la saisie les types réservés au serveur
+  (`ENT_STOCK_INITIAL`, `AJU_INVENTAIRE_*`, `ANN_*`).
+- Routes sans écran web à ce jour : toutes les routes `/api/inventaires`
+  (l'inventaire se fait sur le mobile, F-14 ; sur le web, seul
+  l'administrateur détient `inventaires.valider`).
 
 ## Avancement (B4)
 

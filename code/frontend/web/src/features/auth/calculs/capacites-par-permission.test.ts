@@ -12,6 +12,7 @@ import { verificateurPermissions } from '@/features/auth/calculs/droits-session'
 import { capacitesGammes } from '@/features/gammes/config/capacites'
 import { capacitesParametrage } from '@/features/parametrage/config/capacites'
 import { capacitesReferentiels } from '@/features/referentiels/config/capacites'
+import { capacitesStock, estLectureSeule } from '@/features/stock/config/capacites'
 import { PERMISSIONS_API_PAR_ROLE } from '@/lib/mocks/permissions-api-grand-bassam'
 
 const peut = (role: string) => verificateurPermissions(PERMISSIONS_API_PAR_ROLE[role] ?? [])
@@ -88,5 +89,38 @@ describe("capacités de l'administration", () => {
 
   it('sans session, aucune action', () => {
     expect(Object.values(capacitesAdmin(verificateurPermissions([])))).not.toContain(true)
+  })
+})
+
+describe('capacités du stock (F-12)', () => {
+  it('le responsable technique valide les sorties sans les saisir (EF-STK-09)', () => {
+    expect(capacitesStock(peut('RESPONSABLE_TECHNIQUE'))).toEqual({
+      peutConsulter: true,
+      peutSaisir: false,
+      peutValider: true,
+      peutDefinirSeuils: false,
+      peutAnnuler: false,
+    })
+  })
+
+  it('la direction consulte seulement', () => {
+    const capacites = capacitesStock(peut('DIRECTION'))
+    expect(capacites.peutConsulter).toBe(true)
+    expect(estLectureSeule(capacites)).toBe(true)
+  })
+
+  it('le gestionnaire de stock a toutes les actions du stock', () => {
+    expect(capacitesStock(peut('GESTIONNAIRE_STOCK'))).toEqual({
+      peutConsulter: true,
+      peutSaisir: true,
+      peutValider: true,
+      peutDefinirSeuils: true,
+      peutAnnuler: true,
+    })
+  })
+
+  it('le commercial et l’acquéreur ne voient pas le stock', () => {
+    expect(capacitesStock(peut('COMMERCIAL')).peutConsulter).toBe(false)
+    expect(capacitesStock(peut('ACQUEREUR')).peutConsulter).toBe(false)
   })
 })

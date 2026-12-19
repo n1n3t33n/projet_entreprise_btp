@@ -56,7 +56,8 @@ export type Article = {
   codeBarre: string | null
   actif: boolean
   uniteBase: UniteMesure
-  codeFamille: string
+  /** `null` pour un article sans famille. */
+  codeFamille: string | null
 }
 
 /**
@@ -105,15 +106,17 @@ export type StockCourant = {
   niveau: NiveauSeuil
 }
 
-/** Alerte de seuil déclenchée par un stock bas (CL-4 `Alerte`). */
+/** Alerte ouverte d'un article (CL-4 `Alerte`, servie par `GET /stock/alertes`). */
 export type AlerteSeuil = {
   idAlerte: string
-  idSeuil: string
   type: TypeAlerteSeuil
   niveau: NiveauSeuil
   message: string
   dateEmission: string
   statut: StatutAlerteSeuil
+  idArticle: string
+  idMagasin: string
+  designation: string
 }
 
 /**
@@ -140,6 +143,10 @@ export type MouvementStock = {
   idAuteur: string
   nomAuteur: string
   motif: string | null
+  /** Contre-mouvement : uuid du mouvement annulé ; `null` sinon. */
+  uuidMouvementAnnule: string | null
+  /** Heure de l'appareil trop éloignée de celle du serveur (RG-S11), signalée sans bloquer. */
+  deriveHorloge: boolean
 }
 
 /** Événement de validation d'un mouvement (CL-4, journal non modifiable). */

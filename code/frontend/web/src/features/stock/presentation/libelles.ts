@@ -11,7 +11,11 @@
 
 import type { NiveauSeuil } from '@/lib/seuils'
 import type { TonStatut } from '@/components/ui'
-import type { SensMouvement, StatutValidationMouvement } from '@/features/stock/types'
+import type {
+  SensMouvement,
+  StatutValidationMouvement,
+  TypeAlerteSeuil,
+} from '@/features/stock/types'
 import { tr } from '@/i18n/tr'
 
 /** Libellé affiché d'un niveau de stock. */
@@ -60,4 +64,20 @@ export const TON_STATUT_VALIDATION: Record<StatutValidationMouvement, TonStatut>
 export const LIBELLE_SENS: Record<SensMouvement, string> = {
   entree: tr('Entrée'),
   sortie: tr('Sortie'),
+}
+
+/** Libellé d'une nature d'alerte, au pluriel du bandeau (« 2 sous le seuil critique »). */
+export const LIBELLE_TYPE_ALERTE: Record<TypeAlerteSeuil, string> = {
+  stock_negatif: tr('en stock négatif'),
+  seuil_critique: tr('sous le seuil critique'),
+  validation_en_retard: tr('sortie(s) sans décision dans le délai'),
+  seuil_minimal: tr('sous le seuil minimal'),
+}
+
+/** Tonalité de la pastille d'une nature d'alerte. */
+export const TON_TYPE_ALERTE: Record<TypeAlerteSeuil, TonStatut> = {
+  stock_negatif: 'danger',
+  seuil_critique: 'alerte',
+  validation_en_retard: 'alerte',
+  seuil_minimal: 'information',
 }

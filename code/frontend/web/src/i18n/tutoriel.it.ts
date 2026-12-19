@@ -70,9 +70,9 @@ export const TUTORIEL_IT: Record<string, string> = {
   'Contrôler une étape': 'Controllare una fase',
   'Les étapes déclarées terminées attendent ici. « Examiner » permet de valider, ou de rejeter avec un motif.':
     'Le fasi dichiarate finite aspettano qui. Esaminane una per convalidarla, o rifiutarla con un motivo.',
-  'Entrées et sorties du magasin': 'Entrate e uscite del magazzino',
-  'Un mouvement enregistré ne s’efface jamais : une erreur se corrige par un mouvement inverse.':
-    'Un movimento registrato non si cancella mai: un errore si corregge con un movimento inverso.',
+  'Valider les sorties du magasin': 'Approvare le uscite del magazzino',
+  'Une sortie au-delà d’une règle de validation attend votre accord. Celui qui l’a saisie ne peut pas la valider lui-même.':
+    'Un’uscita oltre una regola di convalida attende la sua approvazione. Chi l’ha inserita non può approvarla.',
   'La recette de chaque logement': 'La ricetta di ogni alloggio',
   'Une gamme liste les étapes d’un type de logement et le poids de chacune. Le total doit faire 100 %.':
     'Un ciclo di lavoro elenca le fasi di un tipo di alloggio e il peso di ciascuna. Il totale deve fare 100%.',

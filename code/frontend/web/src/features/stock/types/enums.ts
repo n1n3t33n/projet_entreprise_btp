@@ -22,7 +22,7 @@
 export type StatutValidationMouvement =
   'enregistre' | 'a_valider' | 'en_alerte' | 'valide' | 'rejete' | 'annule'
 
-/** Décision portée par un événement de validation (CL-4, MPD-4 `decision`). */
+/** Décision portée par un événement de validation (CL-4 ; serveur : ACCEPTE, REFUSE). */
 export type DecisionValidation = 'acceptee' | 'refusee'
 
 /**
@@ -33,11 +33,15 @@ export type DecisionValidation = 'acceptee' | 'refusee'
  */
 export type SensMouvement = 'entree' | 'sortie'
 
-/** Nature d'une alerte de seuil (MPD-4 `ck_alerte_type_alerte`). */
-export type TypeAlerteSeuil = 'seuil_minimal' | 'seuil_critique' | 'stock_negatif'
+/**
+ * Nature d'une alerte (domaine arbitré Q-J, `constantes.py` du serveur) : les
+ * trois alertes de seuil et la sortie restée sans décision au-delà du délai.
+ */
+export type TypeAlerteSeuil =
+  'seuil_minimal' | 'seuil_critique' | 'stock_negatif' | 'validation_en_retard'
 
-/** Statut d'une alerte de seuil. */
-export type StatutAlerteSeuil = 'ouverte' | 'traitee' | 'ignoree'
+/** Statut d'une alerte (Q-J : ouverte, traitée). */
+export type StatutAlerteSeuil = 'ouverte' | 'traitee'
 
 /** Statut d'un inventaire (CL-4 `Inventaire.statut`). */
 export type StatutInventaire = 'ouvert' | 'en_cours' | 'valide' | 'clos'

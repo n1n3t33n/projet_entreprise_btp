@@ -15,6 +15,7 @@
 import { calculerNiveauSeuil, type NiveauSeuil } from '@/lib/seuils'
 import type { NoeudStock } from '@/features/stock/types'
 import type {
+  AlerteDto,
   ArticleDto,
   FamilleDto,
   LigneStockDto,
@@ -91,6 +92,43 @@ export const TYPES_MOUVEMENT: TypeMouvementDto[] = [
   {
     code_type_mouvement: 'SOR_PERTE',
     libelle: 'Perte ou casse',
+    sens: -1,
+    motif_obligatoire: true,
+    destination_obligatoire: false,
+  },
+  // Types réservés au serveur, servis comme lui par `GET /types-mouvement`
+  // mais jamais proposés à la saisie (calculs/types-mouvement).
+  {
+    code_type_mouvement: 'ENT_STOCK_INITIAL',
+    libelle: 'Stock de départ',
+    sens: 1,
+    motif_obligatoire: false,
+    destination_obligatoire: false,
+  },
+  {
+    code_type_mouvement: 'AJU_INVENTAIRE_PLUS',
+    libelle: "Ajustement d'inventaire (excédent)",
+    sens: 1,
+    motif_obligatoire: true,
+    destination_obligatoire: false,
+  },
+  {
+    code_type_mouvement: 'AJU_INVENTAIRE_MOINS',
+    libelle: "Ajustement d'inventaire (manquant)",
+    sens: -1,
+    motif_obligatoire: true,
+    destination_obligatoire: false,
+  },
+  {
+    code_type_mouvement: 'ANN_PLUS',
+    libelle: "Annulation d'une sortie",
+    sens: 1,
+    motif_obligatoire: true,
+    destination_obligatoire: false,
+  },
+  {
+    code_type_mouvement: 'ANN_MOINS',
+    libelle: "Annulation d'une entrée",
     sens: -1,
     motif_obligatoire: true,
     destination_obligatoire: false,
@@ -307,7 +345,7 @@ export function construireLignesStock(): LigneStockDto[] {
     }
     return {
       article,
-      libelle_famille: libelleFamille(article.code_categorie),
+      libelle_famille: article.code_categorie ? libelleFamille(article.code_categorie) : '',
       seuil: {
         id_seuil: enregistrement.idSeuil,
         seuil_minimal: enregistrement.seuilMinimal.toFixed(3),
@@ -339,6 +377,7 @@ export function listerMouvementsRecents(limite: number): MouvementStockDto[] {
 }
 
 export type EntreeMouvementMock = {
+  uuid: string | null
   article_id_article: string
   magasin_id_magasin: string
   type_mouvement_code_type_mouvement: string
@@ -348,25 +387,116 @@ export type EntreeMouvementMock = {
   motif?: string | null
 }
 
-/** Applique un mouvement : met à jour le stock et journalise. */
-export function appliquerMouvement(entree: EntreeMouvementMock): MouvementStockDto {
-  const type = TYPES_MOUVEMENT.find(
-    (candidat) => candidat.code_type_mouvement === entree.type_mouvement_code_type_mouvement,
-  )
-  const sens = type?.sens ?? 1
-  const quantite = Number.parseFloat(entree.quantite_saisie) || 0
-  const delta = sens >= 0 ? quantite : -quantite
+/** Auteur d'une écriture simulée : le compte de la session. */
+export type AuteurMock = { id: string; nom: string }
 
-  const etat = stockParArticle.get(entree.article_id_article)
+/** Refus simulé, au format d'erreur du serveur ({ motif, message, details }). */
+export type RefusMock = {
+  ok: false
+  statut: number
+  corps: { motif: string; message: string; details?: Record<string, string[]> }
+}
+
+export type ResultatMouvementMock =
+  { ok: true; mouvement: MouvementStockDto; cree: boolean } | RefusMock
+
+function refus(statut: number, motif: string, message: string, champ?: string): RefusMock {
+  return {
+    ok: false,
+    statut,
+    corps: { motif, message, ...(champ ? { details: { [champ]: [message] } } : {}) },
+  }
+}
+
+/**
+ * Règle de validation de la démonstration serveur (R-003) : une sortie vers un
+ * logement au-delà de 100 unités attend une décision (RG-S6), sans être bloquée.
+ */
+const SEUIL_SORTIE_A_VALIDER = 100
+const STATUTS_EN_ATTENTE: ReadonlySet<string> = new Set(['A_VALIDER', 'EN_ALERTE'])
+
+function typeMouvement(code: string): TypeMouvementDto | undefined {
+  return TYPES_MOUVEMENT.find((candidat) => candidat.code_type_mouvement === code)
+}
+
+/** Applique l'effet d'un mouvement sur le stock courant de l'article. */
+function deplacerStock(idArticle: string, sens: number, quantite: number): void {
+  const etat = stockParArticle.get(idArticle)
   if (etat) {
-    etat.quantite = etat.quantite + delta
+    etat.quantite = etat.quantite + (sens >= 0 ? quantite : -quantite)
     etat.dateCalcul = new Date().toISOString()
   }
+}
 
+/** Remplace un mouvement du journal par sa version mise à jour (décision, annulation). */
+function remplacer(mouvement: MouvementStockDto): void {
+  const index = mouvements.findIndex((candidat) => candidat.uuid === mouvement.uuid)
+  if (index >= 0) {
+    mouvements[index] = mouvement
+  }
+}
+
+function nouvelIdentifiant(): string {
   compteurMouvement += 1
+  return `MVT-${String(compteurMouvement).padStart(5, '0')}`
+}
+
+/**
+ * Sortie en attente de décision au démarrage, comme dans la démonstration du
+ * serveur : saisie par le magasinier, elle est déjà effective (le stock
+ * affiché en tient compte) et attend un valideur.
+ */
+mouvements.push({
+  uuid: 'MVT-DEMO-A-VALIDER',
+  article_id_article: 'ART-0009',
+  magasin_id_magasin: ID_MAGASIN_PILOTE,
+  logement_id_logement: null,
+  type_mouvement_code_type_mouvement: 'SOR_LOGEMENT',
+  sens: -1,
+  quantite_saisie: '120.000',
+  quantite_base: '120.000',
+  date_operation: DATE_CALCUL,
+  horodatage_serveur: DATE_CALCUL,
+  statut_validation: 'A_VALIDER',
+  reference_externe: null,
+  utilisateur_id_utilisateur: 'USR-MAGASINIER',
+  nom_auteur: 'Magasinier (démonstration)',
+  motif: null,
+  mouvement_annule_uuid: null,
+  derive_horloge: false,
+})
+
+/**
+ * Enregistre un mouvement, idempotent sur `uuid` comme le serveur : un renvoi
+ * identique rend le mouvement déjà inscrit (200), un même `uuid` avec un autre
+ * contenu est refusé (409 UUID_DEJA_UTILISE).
+ */
+export function appliquerMouvement(
+  entree: EntreeMouvementMock,
+  auteur: AuteurMock,
+): ResultatMouvementMock {
+  const type = typeMouvement(entree.type_mouvement_code_type_mouvement)
+  const quantite = Number.parseFloat(entree.quantite_saisie) || 0
+  const deja = entree.uuid
+    ? mouvements.find((mouvement) => mouvement.uuid === entree.uuid)
+    : undefined
+  if (deja) {
+    const identique =
+      deja.article_id_article === entree.article_id_article &&
+      deja.type_mouvement_code_type_mouvement === entree.type_mouvement_code_type_mouvement &&
+      Number.parseFloat(deja.quantite_saisie) === quantite
+    return identique
+      ? { ok: true, mouvement: deja, cree: false }
+      : refus(409, 'UUID_DEJA_UTILISE', 'Cet identifiant a déjà servi pour un autre mouvement.')
+  }
+  const sens = type?.sens ?? 1
+  deplacerStock(entree.article_id_article, sens, quantite)
   const horodatage = new Date().toISOString()
+  const aValider =
+    entree.type_mouvement_code_type_mouvement === 'SOR_LOGEMENT' &&
+    quantite > SEUIL_SORTIE_A_VALIDER
   const mouvement: MouvementStockDto = {
-    uuid: `MVT-${String(compteurMouvement).padStart(5, '0')}`,
+    uuid: entree.uuid ?? nouvelIdentifiant(),
     article_id_article: entree.article_id_article,
     magasin_id_magasin: entree.magasin_id_magasin,
     logement_id_logement: entree.logement_id_logement ?? null,
@@ -376,16 +506,155 @@ export function appliquerMouvement(entree: EntreeMouvementMock): MouvementStockD
     quantite_base: quantite.toFixed(3),
     date_operation: horodatage,
     horodatage_serveur: horodatage,
-    // Un mouvement arrive « enregistré » ; la mise en validation éventuelle est
-    // décidée côté serveur par les règles de validation, hors de ce pilote.
-    statut_validation: 'ENREGISTRE',
+    // Statut servi, comme le serveur le dérive : « valide » sans règle déclenchée.
+    statut_validation: aValider ? 'A_VALIDER' : 'VALIDE',
     reference_externe: entree.reference_externe ?? null,
-    utilisateur_id_utilisateur: 'U-PILOTE',
-    nom_auteur: 'Compte de démonstration',
+    utilisateur_id_utilisateur: auteur.id,
+    nom_auteur: auteur.nom,
     motif: entree.motif ?? null,
+    mouvement_annule_uuid: null,
+    derive_horloge: false,
   }
   mouvements.unshift(mouvement)
-  return mouvement
+  return { ok: true, mouvement, cree: true }
+}
+
+/** Sorties en attente de décision, les plus anciennes d'abord (EF-STK-09). */
+export function listerMouvementsAValider(): MouvementStockDto[] {
+  return mouvements
+    .filter((mouvement) => STATUTS_EN_ATTENTE.has(mouvement.statut_validation))
+    .sort((a, b) => a.date_operation.localeCompare(b.date_operation))
+}
+
+/** Décision sur une sortie, avec les refus du serveur (services/validation.py). */
+export function deciderMouvementMock(
+  uuid: string,
+  decision: string,
+  motif: string | null,
+  idValideur: string,
+): ResultatMouvementMock {
+  const mouvement = mouvements.find((candidat) => candidat.uuid === uuid)
+  if (!mouvement) {
+    return refus(404, 'INTROUVABLE', 'Ce mouvement est introuvable.')
+  }
+  if (!STATUTS_EN_ATTENTE.has(mouvement.statut_validation)) {
+    return refus(409, 'DECISION_IMPOSSIBLE', "Ce mouvement n'attend pas de décision.")
+  }
+  if (mouvement.utilisateur_id_utilisateur === idValideur) {
+    return refus(
+      403,
+      'SEPARATION_DES_TACHES',
+      'Vous avez saisi ce mouvement : une autre personne doit le valider.',
+    )
+  }
+  const refuse = decision === 'REFUSE'
+  if (refuse && !motif?.trim()) {
+    return refus(400, 'DONNEES_INVALIDES', 'Indiquez le motif du refus.', 'motif')
+  }
+  const decide: MouvementStockDto = {
+    ...mouvement,
+    statut_validation: refuse ? 'REJETE' : 'VALIDE',
+  }
+  remplacer(decide)
+  return { ok: true, mouvement: decide, cree: false }
+}
+
+/**
+ * Annulation par contre-mouvement (services/annulation.py) : le mouvement
+ * inverse compense l'original, qui passe « annulé » ; rien ne s'efface.
+ */
+export function annulerMouvementMock(
+  uuid: string,
+  motif: string,
+  auteur: AuteurMock,
+): ResultatMouvementMock {
+  const origine = mouvements.find((candidat) => candidat.uuid === uuid)
+  if (!origine) {
+    return refus(404, 'INTROUVABLE', 'Ce mouvement est introuvable.')
+  }
+  if (!motif.trim()) {
+    return refus(400, 'DONNEES_INVALIDES', 'Ce champ est obligatoire.', 'motif')
+  }
+  if (origine.mouvement_annule_uuid) {
+    return refus(409, 'CONTRE_MOUVEMENT', 'Un contre-mouvement ne peut pas être annulé.')
+  }
+  if (origine.statut_validation === 'ANNULE') {
+    return refus(409, 'DEJA_ANNULE', 'Ce mouvement a déjà été annulé.')
+  }
+  const sens = origine.sens < 0 ? 1 : -1
+  const quantite = Number.parseFloat(origine.quantite_saisie) || 0
+  deplacerStock(origine.article_id_article, sens, quantite)
+  const horodatage = new Date().toISOString()
+  const contre: MouvementStockDto = {
+    ...origine,
+    uuid: nouvelIdentifiant(),
+    type_mouvement_code_type_mouvement: sens > 0 ? 'ANN_PLUS' : 'ANN_MOINS',
+    sens,
+    date_operation: horodatage,
+    horodatage_serveur: horodatage,
+    statut_validation: 'VALIDE',
+    utilisateur_id_utilisateur: auteur.id,
+    nom_auteur: auteur.nom,
+    motif: motif.trim(),
+    mouvement_annule_uuid: origine.uuid,
+    derive_horloge: false,
+  }
+  remplacer({ ...origine, statut_validation: 'ANNULE' })
+  mouvements.unshift(contre)
+  return { ok: true, mouvement: contre, cree: true }
+}
+
+/**
+ * Alertes ouvertes, déduites du stock courant comme le serveur les émet :
+ * quantité négative, sous le seuil critique (vide compris), sous le seuil
+ * minimal ; plus une alerte par sortie restée sans décision au-delà du délai.
+ */
+export function listerAlertesMock(): AlerteDto[] {
+  const alertes: AlerteDto[] = []
+  for (const ligne of construireLignesStock()) {
+    const quantite = Number.parseFloat(ligne.stock.quantite)
+    const niveau = ligne.stock.niveau_alerte
+    const type: AlerteDto['type_alerte'] | null =
+      quantite < 0
+        ? 'STOCK_NEGATIF'
+        : niveau === 'CRITIQUE' || niveau === 'VIDE'
+          ? 'SEUIL_CRITIQUE'
+          : niveau === 'MINIMAL'
+            ? 'SEUIL_MINIMAL'
+            : null
+    if (type) {
+      alertes.push({
+        id_alerte: `ALR-${ligne.article.id_article}`,
+        type_alerte: type,
+        niveau,
+        message: `${ligne.article.designation} : ${ligne.stock.quantite}`,
+        date_emission: ligne.stock.date_calcul,
+        statut: 'OUVERTE',
+        article_id_article: ligne.article.id_article,
+        magasin_id_magasin: ID_MAGASIN_PILOTE,
+        designation: ligne.article.designation,
+      })
+    }
+  }
+  for (const mouvement of mouvements) {
+    if (mouvement.statut_validation === 'EN_ALERTE') {
+      const article = ARTICLES.find(
+        (candidat) => candidat.id_article === mouvement.article_id_article,
+      )
+      alertes.push({
+        id_alerte: `ALR-${mouvement.uuid}`,
+        type_alerte: 'VALIDATION_EN_RETARD',
+        niveau: 'NORMAL',
+        message: 'Sortie sans décision dans le délai.',
+        date_emission: mouvement.date_operation,
+        statut: 'OUVERTE',
+        article_id_article: mouvement.article_id_article,
+        magasin_id_magasin: mouvement.magasin_id_magasin,
+        designation: article?.designation ?? mouvement.article_id_article,
+      })
+    }
+  }
+  return alertes
 }
 
 export function definirSeuilsMock(
@@ -406,7 +675,7 @@ export function construireArborescence(): NoeudStock[] {
   const lignes = construireLignesStock()
   const compteParFamille = new Map<string, number>()
   for (const ligne of lignes) {
-    const code = ligne.article.code_categorie
+    const code = ligne.article.code_categorie ?? ''
     compteParFamille.set(code, (compteParFamille.get(code) ?? 0) + 1)
   }
 

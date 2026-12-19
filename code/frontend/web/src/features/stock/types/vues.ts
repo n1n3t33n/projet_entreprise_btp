@@ -51,6 +51,11 @@ export type FiltreStock = {
 
 /** Charge utile commune à toute saisie de mouvement. */
 type SaisieMouvementBase = {
+  /**
+   * Identifiant généré par le poste, gardé jusqu'à l'accusé du serveur : un
+   * nouvel envoi après une coupure rend le même mouvement (idempotence).
+   */
+  uuid: string
   idMagasin: string
   idArticle: string
   codeTypeMouvement: string

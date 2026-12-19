@@ -44,7 +44,8 @@ export type ArticleDto = {
   code_barre: string | null
   actif: boolean
   unite_base: UniteMesureDto
-  code_categorie: string
+  /** `null` pour un article sans famille (écart B3). */
+  code_categorie: string | null
   /** Date de la photo (version), null sans photo. Hors MPD. */
   photo_maj: string | null
 }
@@ -94,6 +95,31 @@ export type MouvementStockDto = {
   utilisateur_id_utilisateur: string
   nom_auteur: string
   motif: string | null
+  /** Ajouts compatibles B3 (écarts Q-L) : servis par le serveur réel. */
+  code_unite?: string
+  corps_etat?: string | null
+  beneficiaire?: string | null
+  horodatage_appareil?: string | null
+  /** Mouvement d'origine, pour un contre-mouvement (`ANN_PLUS`, `ANN_MOINS`). */
+  mouvement_annule_uuid?: string | null
+  /** Écart d'horloge de l'appareil au-delà de la tolérance (RG-S11). */
+  derive_horloge?: boolean
+}
+
+/** Décision sur une sortie à valider (`POST /mouvements/{uuid}/validation`). */
+export type DecisionDb = 'ACCEPTE' | 'REFUSE'
+
+/** Alerte ouverte servie par `GET /stock/alertes` (EF-STK-07). */
+export type AlerteDto = {
+  id_alerte: string
+  type_alerte: 'SEUIL_MINIMAL' | 'SEUIL_CRITIQUE' | 'STOCK_NEGATIF' | 'VALIDATION_EN_RETARD'
+  niveau: NiveauAlerteDb
+  message: string
+  date_emission: string
+  statut: 'OUVERTE' | 'TRAITEE'
+  article_id_article: string
+  magasin_id_magasin: string
+  designation: string
 }
 
 /** Logement du chantier servi par `GET /chantiers/{id}/logements` (MPD-2, joint). */

@@ -167,10 +167,32 @@ niveau par rapport aux seuils :
 | Plein | au-delà du seuil de confort |
 | Stock négatif | anomalie : plus de sorties enregistrées que d'entrées |
 
-Les boutons **Nouvelle entrée** et **Nouvelle sortie** enregistrent un
-mouvement ; **Voir** ouvre la fiche de l'article et l'historique de ses
-mouvements. L'onglet **Magasins & familles** présente l'arborescence des
-magasins.
+Au-dessus de la liste, le bandeau **Alertes de stock** compte les alertes
+ouvertes par nature (stock négatif, sous le seuil critique, sous le seuil
+minimal, sortie restée sans décision) ; chaque pastille ouvre la liste
+filtrée correspondante.
+
+**Voir** ouvre la fiche de l'article et l'historique de ses mouvements. Un
+mouvement annulé y apparaît à côté de son **contre-mouvement** : les deux
+restent visibles. Une horloge signale un mouvement saisi sur un téléphone
+dont l'heure différait de celle du serveur.
+
+Les boutons s'affichent selon les droits du compte. Sur le poste web, le
+responsable technique dispose de l'onglet **Sorties à valider** : il liste
+les sorties qui dépassent une règle de validation. Elles sont déjà déduites
+du stock et attendent une décision : **Examiner**, puis **Valider la sortie**
+ou **Refuser** avec un motif. Celui qui a saisi une sortie ne peut pas la
+valider lui-même.
+
+La saisie des entrées et sorties et leur annulation se font sur
+l'application mobile (magasinier, gestionnaire de stock). Les boutons
+**Nouvelle entrée**, **Nouvelle sortie** et **Annuler** n'apparaissent sur le
+web que pour un compte qui détient ces droits ; un double envoi n'y est
+jamais compté deux fois.
+
+La direction consulte le stock et ses alertes sans rien modifier. L'onglet
+**Magasins & familles** présente l'arborescence des magasins. L'inventaire
+se fait sur l'application mobile.
 
 <figure><img src="images/web/05-stock.png"><figcaption>Stock du magasin central.</figcaption></figure>
 
@@ -482,7 +504,7 @@ a lui-même saisi** (séparation des tâches).
 | --- | --- | --- | --- |
 | Administrateur | crée les comptes nominatifs et leur donne un rôle ; règle les écrans de chaque rôle ; supervise et révoque les téléphones ; lit le journal d'audit ; règle l'application ; importe les données de départ (CSV) ; tient magasins, catalogue et structure du chantier | un compte par personne, jamais de compte partagé ; révoquer tout téléphone perdu ; saisir un nouveau mot de passe quand on le lui demande | ne voit pas les écrans métier (stock, avancement) tant que la matrice ne les lui ouvre pas |
 | Direction | consulte l'avancement global, le détail par corps d'état, le journal d'exécution, le stock et ses alertes ; reçoit le rapport hebdomadaire et les alertes restées sans réponse | — | ne modifie rien |
-| Responsable technique | tient la structure (chantier, zones, logements), les corps d'état, les gammes (et les publie), les paramètres et les règles de validation ; suit retards, blocages et usage du pilote | publier une gamme complète (poids à 100 %) avant de lancer les logements d'un type | ne gère ni les comptes, ni les droits, ni le catalogue, ni les magasins |
+| Responsable technique | tient la structure (chantier, zones, logements), les corps d'état, les gammes (et les publie), les paramètres et les règles de validation ; valide ou refuse les sorties de stock en attente ; suit retards, blocages et usage du pilote | publier une gamme complète (poids à 100 %) avant de lancer les logements d'un type ; motiver chaque refus de sortie | ne gère ni les comptes, ni les droits, ni le catalogue, ni les magasins ; ne saisit pas de mouvement de stock ni de seuil |
 | Commercial | consulte l'avancement simplifié de chaque logement | — | ne modifie rien, ne voit ni le stock ni les équipes |
 | Acquéreur | suit l'avancement de son logement et en reçoit les nouvelles | — | ne voit aucun autre logement |
 

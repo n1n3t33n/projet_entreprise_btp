@@ -70,9 +70,9 @@ export const TUTORIEL_EN: Record<string, string> = {
   'Contrôler une étape': 'Check a step',
   'Les étapes déclarées terminées attendent ici. « Examiner » permet de valider, ou de rejeter avec un motif.':
     'Steps reported as finished wait here. Examine one to approve it, or reject it with a reason.',
-  'Entrées et sorties du magasin': 'Goods in and out of the store',
-  'Un mouvement enregistré ne s’efface jamais : une erreur se corrige par un mouvement inverse.':
-    'A recorded movement is never erased: a mistake is corrected with a reverse movement.',
+  'Valider les sorties du magasin': 'Approve store issues',
+  'Une sortie au-delà d’une règle de validation attend votre accord. Celui qui l’a saisie ne peut pas la valider lui-même.':
+    'An issue above a validation rule awaits your approval. Whoever entered it cannot approve it.',
   'La recette de chaque logement': 'The recipe for each housing unit',
   'Une gamme liste les étapes d’un type de logement et le poids de chacune. Le total doit faire 100 %.':
     'A work method lists the steps for a type of unit and the weight of each one. The total must be 100%.',

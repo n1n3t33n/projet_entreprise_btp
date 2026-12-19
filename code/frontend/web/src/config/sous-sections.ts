@@ -7,6 +7,10 @@
   d'Ariane de l'en-tête et l'adresse (`/referentiels/magasins`) lisent tous
   cette même liste. Ajouter une sous-section se fait donc ici, une seule fois.
 
+  Une sous-section peut exiger des permissions d'API (`permissions`) : elle
+  n'apparaît alors qu'aux sessions qui les détiennent toutes (onglet, menu,
+  fil d'Ariane). Sans vérificateur fourni, la liste est rendue entière.
+
   Règles d'adresse :
   - `/<écran>`              → première sous-section (vue par défaut) ;
   - `/<écran>/<id>`         → sous-section demandée ;
@@ -32,6 +36,7 @@ import {
   Warehouse,
 } from '@phosphor-icons/react'
 import { ecranParId, type IdEcran } from '@/config/navigation'
+import { toutesAccordees, type VerifierPermission } from '@/features/auth/calculs/droits-session'
 import { tr } from '@/i18n/tr'
 
 export type SousSection = {
@@ -39,6 +44,8 @@ export type SousSection = {
   id: string
   libelle: string
   icone?: Icon
+  /** Permissions d'API toutes exigées pour voir la sous-section (aucune par défaut). */
+  permissions?: readonly string[]
 }
 
 const SOUS_SECTIONS: Partial<Record<IdEcran, readonly SousSection[]>> = {
@@ -49,6 +56,12 @@ const SOUS_SECTIONS: Partial<Record<IdEcran, readonly SousSection[]>> = {
   stock: [
     { id: 'articles', libelle: tr('Articles'), icone: Package },
     { id: 'arborescence', libelle: tr('Magasins & familles'), icone: TreeStructure },
+    {
+      id: 'a-valider',
+      libelle: tr('Sorties à valider'),
+      icone: ClipboardText,
+      permissions: ['api.mouvements.valider'],
+    },
   ],
   referentiels: [
     { id: 'catalogue', libelle: tr('Catalogue'), icone: Package },
@@ -77,17 +90,27 @@ const SOUS_SECTIONS: Partial<Record<IdEcran, readonly SousSection[]>> = {
   ],
 }
 
-/** Sous-sections d'un écran, dans l'ordre d'affichage (liste vide s'il n'en a pas). */
-export function sousSectionsDe(ecran: IdEcran): readonly SousSection[] {
-  return SOUS_SECTIONS[ecran] ?? []
+/**
+ * Sous-sections d'un écran, dans l'ordre d'affichage (liste vide s'il n'en a
+ * pas). Avec `peut`, celles dont une permission manque sont retirées.
+ */
+export function sousSectionsDe(ecran: IdEcran, peut?: VerifierPermission): readonly SousSection[] {
+  const liste = SOUS_SECTIONS[ecran] ?? []
+  return peut
+    ? liste.filter((sousSection) => toutesAccordees(peut, sousSection.permissions ?? []))
+    : liste
 }
 
 /**
  * Sous-section désignée par un segment d'adresse : celle demandée si elle
  * existe, sinon la première. `null` si l'écran n'a pas de sous-section.
  */
-export function sousSectionActive(ecran: IdEcran, segment: string | undefined): SousSection | null {
-  const liste = sousSectionsDe(ecran)
+export function sousSectionActive(
+  ecran: IdEcran,
+  segment: string | undefined,
+  peut?: VerifierPermission,
+): SousSection | null {
+  const liste = sousSectionsDe(ecran, peut)
   return liste.find((sousSection) => sousSection.id === segment) ?? liste[0] ?? null
 }
 

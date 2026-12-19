@@ -11,6 +11,7 @@ import { DUREE_SORTIE_MS } from '@/components/ui/motion'
 import { useFocusPiege, usePresence, useVerrouScroll } from '@/components/ui/useOverlay'
 import { useDroits } from '@/app/droits-context'
 import { useMenuDeplie } from '@/app/useMenuDeplie'
+import { usePeut } from '@/features/auth/hooks/usePeut'
 import type { EntreeNavigation } from '@/config/navigation'
 import {
   cheminSousSection,
@@ -36,9 +37,10 @@ type SousEntreesProps = {
 function SousEntrees({ entree, id }: SousEntreesProps) {
   const { pathname } = useLocation()
   const { base, segment } = decouperChemin(pathname)
-  const sousSections = sousSectionsDe(entree.id)
+  const peut = usePeut()
+  const sousSections = sousSectionsDe(entree.id, peut)
   // Sur un autre écran, aucune sous-section n'est « la page courante ».
-  const active = base === entree.chemin ? sousSectionActive(entree.id, segment) : null
+  const active = base === entree.chemin ? sousSectionActive(entree.id, segment, peut) : null
 
   return (
     <ul id={id} className="animate-cascade ml-6 mt-1 space-y-0.5 border-l border-white/20 pl-3">
@@ -79,6 +81,7 @@ function ContenuMenu() {
   const { pathname } = useLocation()
   const { base } = decouperChemin(pathname)
   const menu = useMenuDeplie()
+  const peut = usePeut()
   const entrees = ecransAutorises()
   const utilisateur = session?.utilisateur
   const t = useT()
@@ -98,7 +101,7 @@ function ContenuMenu() {
           {entrees.map((entree) => {
             const Icone = entree.icone
             const ouvert = base === entree.chemin
-            const pliable = sousSectionsDe(entree.id).length > 0
+            const pliable = sousSectionsDe(entree.id, peut).length > 0
             const deplie = pliable && menu.deplie(entree.id, ouvert)
             const idListe = `sous-sections-${entree.id}`
             return (
