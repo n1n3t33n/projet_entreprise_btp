@@ -5,6 +5,7 @@
   (menu et garde de route) et l'écran d'administration lisent le même état.
 */
 
+import { codeRoleDepuisApi, roleVersApi } from '@/app/role-context'
 import { http } from '@/lib/api/http'
 import { EST_ID_ECRAN, type IdEcran } from '@/config/navigation'
 import type {
@@ -30,7 +31,12 @@ const PORTEE_DEPUIS_DB: Record<string, PorteeDroit> = {
 }
 
 function mapperRole(dto: RoleDto): RoleDroit {
-  return { code: dto.code_role, libelle: dto.libelle, systeme: dto.systeme, actif: dto.actif }
+  return {
+    code: codeRoleDepuisApi(dto.code_role),
+    libelle: dto.libelle,
+    systeme: dto.systeme,
+    actif: dto.actif,
+  }
 }
 
 /**
@@ -54,7 +60,7 @@ function mapperPermissionEcran(dto: PermissionDto): PermissionEcran | null {
 
 function mapperDroit(dto: DroitAccordeDto): DroitAccorde {
   return {
-    codeRole: dto.role_code_role,
+    codeRole: codeRoleDepuisApi(dto.role_code_role),
     codePermission: dto.permission_code_permission,
     portee: PORTEE_DEPUIS_DB[dto.portee] ?? 'globale',
   }
@@ -77,19 +83,29 @@ export async function chargerDroits(): Promise<EtatDroits> {
   }
 }
 
+/** Module des permissions d'écran, le seul que le poste de pilotage administre. */
+const MODULE_ECRAN = 'ecran'
+
 /**
- * Enregistre la matrice complète des droits accordés.
+ * Enregistre la partie « écrans » de la matrice des droits.
  *
- * L'envoi porte l'intégralité de la matrice plutôt qu'un différentiel : le
+ * L'envoi porte tous les droits d'écran plutôt qu'un différentiel : le
  * serveur a ainsi l'état voulu en un seul appel, et deux administrateurs qui
  * enregistrent à la suite ne peuvent pas composer un résultat incohérent.
+ *
+ * Le serveur ne remplace que les modules nommés (`modules`) : les droits du
+ * mobile et de l'API, que cet écran n'affiche pas, ne sont jamais réécrits
+ * (ni leur portée ramenée à « globale »).
  */
 export async function enregistrerDroits(accordes: DroitAccorde[]): Promise<void> {
   await http.put('/droits/accordes', {
-    droits: accordes.map((droit) => ({
-      role_code_role: droit.codeRole,
-      permission_code_permission: droit.codePermission,
-      portee: droit.portee.toUpperCase(),
-    })),
+    modules: [MODULE_ECRAN],
+    droits: accordes
+      .filter((droit) => droit.codePermission.startsWith(`${MODULE_ECRAN}.`))
+      .map((droit) => ({
+        role_code_role: roleVersApi(droit.codeRole),
+        permission_code_permission: droit.codePermission,
+        portee: droit.portee.toUpperCase(),
+      })),
   })
 }

@@ -1,94 +1,78 @@
 /*
-  Chargement et mise à disposition de la matrice des droits.
+  Mise à disposition des droits d'accès (voir `droits-context`).
 
-  Les droits sont chargés une fois au démarrage, puis rechargés après chaque
-  enregistrement dans l'écran d'administration. Tant qu'ils ne sont pas
-  arrivés, `chargement` reste vrai : la garde de route attend plutôt que de
-  rediriger à tort.
+  Le menu et la garde de route lisent les écrans de la session : ils sont
+  connus dès la connexion. La matrice complète n'est demandée qu'au serveur
+  par un compte autorisé à la lire ; pour les autres, `etat` reste `null`.
 */
 
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { DroitsContexte, type DroitsContexteValeur } from '@/app/droits-context'
-import type { Role } from '@/app/role-context'
+import { useSession } from '@/app/session-context'
 import { ECRANS, type EntreeNavigation, type IdEcran } from '@/config/navigation'
 import { chargerDroits } from '@/features/admin/api'
+import { lireMesDroits } from '@/features/auth/api'
+import { PERMISSION_LIRE_DROITS } from '@/features/auth/calculs/droits-session'
 import { useRequete } from '@/lib/hooks/useRequete'
 
 export function DroitsProvider({ children }: { children: ReactNode }) {
-  const etatRequete = useRequete(chargerDroits, [])
-  const etat = etatRequete.donnees
+  const { session, mettreAJourDroits } = useSession()
+  const idUtilisateur = session?.utilisateur.id ?? null
+  const peutLireMatrice = session?.permissions.includes(PERMISSION_LIRE_DROITS) ?? false
 
-  /*
-    Index « rôle → écrans autorisés », reconstruit à chaque changement de
-    l'état. Un droit accordé ne compte que s'il porte sur une permission de
-    lecture d'écran (`action = 'lire'`, littéral du modèle MPD-1) : les futures
-    permissions d'action (créer, valider…) n'ouvriront pas un écran à elles
-    seules.
-  */
-  const parRole = useMemo(() => {
-    const index = new Map<string, Set<IdEcran>>()
-    if (!etat) {
-      return index
-    }
+  const etatRequete = useRequete(
+    () => (peutLireMatrice ? chargerDroits() : Promise.resolve(null)),
+    [idUtilisateur, peutLireMatrice],
+  )
 
-    const ecranParPermission = new Map(
-      etat.permissions
-        .filter((permission) => permission.action === 'lire')
-        .map((permission) => [permission.code, permission.idEcran]),
-    )
-
-    for (const droit of etat.accordes) {
-      const idEcran = ecranParPermission.get(droit.codePermission)
-      if (!idEcran) {
-        continue
-      }
-      const ensemble = index.get(droit.codeRole) ?? new Set<IdEcran>()
-      ensemble.add(idEcran)
-      index.set(droit.codeRole, ensemble)
-    }
-
-    return index
-  }, [etat])
+  const ecrans = session?.ecrans
+  const ouverts = useMemo(() => new Set<IdEcran>(ecrans ?? []), [ecrans])
 
   const ecransAutorises = useCallback(
-    (role: Role): EntreeNavigation[] => {
-      const autorises = parRole.get(role)
-      if (!autorises) {
-        return []
-      }
-      return ECRANS.filter((ecran) => autorises.has(ecran.id))
-    },
-    [parRole],
+    (): EntreeNavigation[] => ECRANS.filter((ecran) => ouverts.has(ecran.id)),
+    [ouverts],
   )
 
-  const ecranAutorise = useCallback(
-    (ecran: IdEcran, role: Role): boolean => parRole.get(role)?.has(ecran) ?? false,
-    [parRole],
-  )
+  const ecranAutorise = useCallback((ecran: IdEcran): boolean => ouverts.has(ecran), [ouverts])
 
   const cheminAccueil = useCallback(
-    (role: Role): string | null => ecransAutorises(role)[0]?.chemin ?? null,
+    (): string | null => ecransAutorises()[0]?.chemin ?? null,
     [ecransAutorises],
   )
 
+  const rechargerMatrice = etatRequete.recharger
+  const recharger = useCallback(() => {
+    rechargerMatrice()
+    // Les droits du compte connecté peuvent avoir changé avec la matrice. En
+    // cas d'échec, le menu garde l'état précédent jusqu'à la reconnexion ;
+    // le serveur, lui, applique déjà les nouveaux droits à chaque requête.
+    void lireMesDroits()
+      .then(mettreAJourDroits)
+      .catch(() => undefined)
+  }, [rechargerMatrice, mettreAJourDroits])
+
+  const enCours = etatRequete.statut === 'attente' || etatRequete.statut === 'chargement'
+
   const valeur = useMemo<DroitsContexteValeur>(
     () => ({
-      chargement: etatRequete.statut === 'attente' || etatRequete.statut === 'chargement',
+      chargement: peutLireMatrice && enCours,
       erreur: etatRequete.statut === 'erreur' ? etatRequete.erreur : null,
-      etat,
+      etat: etatRequete.donnees,
       ecransAutorises,
       ecranAutorise,
       cheminAccueil,
-      recharger: etatRequete.recharger,
+      recharger,
     }),
     [
+      peutLireMatrice,
+      enCours,
       etatRequete.statut,
       etatRequete.erreur,
-      etatRequete.recharger,
-      etat,
+      etatRequete.donnees,
       ecransAutorises,
       ecranAutorise,
       cheminAccueil,
+      recharger,
     ],
   )
 

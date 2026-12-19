@@ -29,19 +29,33 @@
 */
 
 import type { DroitAccordeDto, PermissionDto, RoleDto } from '@/features/admin/api/dto'
+import type { DroitEffectifDto } from '@/features/auth/api/dto'
 import { ECRANS } from '@/config/navigation'
 
+/**
+ * Les neuf rôles du serveur, codes en majuscules comme `role.code_role`
+ * (MPD-1). Les rôles de terrain n'ont aucun écran du poste de pilotage.
+ */
 const ROLES: RoleDto[] = [
-  { code_role: 'direction', libelle: 'Direction', systeme: false, actif: true },
-  { code_role: 'administrateur', libelle: 'Administrateur', systeme: true, actif: true },
-  { code_role: 'commercial', libelle: 'Commercial', systeme: false, actif: true },
+  { code_role: 'DIRECTION', libelle: 'Direction', systeme: false, actif: true },
+  { code_role: 'ADMINISTRATEUR', libelle: 'Administrateur', systeme: true, actif: true },
+  { code_role: 'COMMERCIAL', libelle: 'Commercial', systeme: false, actif: true },
   {
-    code_role: 'responsable_technique',
+    code_role: 'RESPONSABLE_TECHNIQUE',
     libelle: 'Responsable technique',
     systeme: false,
     actif: true,
   },
-  { code_role: 'acquereur', libelle: 'Acquéreur', systeme: false, actif: true },
+  { code_role: 'ACQUEREUR', libelle: 'Acquéreur', systeme: false, actif: true },
+  { code_role: 'CHEF_CHANTIER', libelle: 'Chef de chantier', systeme: false, actif: true },
+  {
+    code_role: 'GESTIONNAIRE_STOCK',
+    libelle: 'Gestionnaire de stock',
+    systeme: false,
+    actif: true,
+  },
+  { code_role: 'MAGASINIER', libelle: 'Magasinier', systeme: false, actif: true },
+  { code_role: 'TECHNICIEN', libelle: 'Technicien', systeme: false, actif: true },
 ]
 
 /** Une permission de lecture par écran : `ecran.<id>.lire`. */
@@ -56,10 +70,10 @@ const PERMISSIONS: PermissionDto[] = ECRANS.map((ecran) => ({
 }))
 
 const MATRICE_INITIALE: Record<string, string[]> = {
-  direction: ['tableau-de-bord', 'avancement', 'journal', 'stock'],
-  administrateur: ['referentiels', 'parametrage', 'administration', 'synchronisation'],
-  commercial: ['avancement'],
-  responsable_technique: [
+  DIRECTION: ['tableau-de-bord', 'avancement', 'journal', 'stock'],
+  ADMINISTRATEUR: ['referentiels', 'parametrage', 'administration', 'synchronisation'],
+  COMMERCIAL: ['avancement'],
+  RESPONSABLE_TECHNIQUE: [
     'tableau-de-bord',
     'avancement',
     'journal',
@@ -70,7 +84,7 @@ const MATRICE_INITIALE: Record<string, string[]> = {
     'parametrage',
     'synchronisation',
   ],
-  acquereur: ['espace-acquereur'],
+  ACQUEREUR: ['espace-acquereur'],
 }
 
 /** Droits accordés, modifiés sur place par l'écran d'administration. */
@@ -88,7 +102,7 @@ let droits: DroitAccordeDto[] = Object.entries(MATRICE_INITIALE).flatMap(([codeR
  * repose pas seulement sur la case désactivée à l'écran.
  */
 const DROIT_OBLIGATOIRE: DroitAccordeDto = {
-  role_code_role: 'administrateur',
+  role_code_role: 'ADMINISTRATEUR',
   permission_code_permission: 'ecran.administration.lire',
   portee: 'GLOBALE',
 }
@@ -145,4 +159,49 @@ export function remplacerDroits(corps: Record<string, unknown>): DroitAccordeDto
 
   droits = retenus
   return droits
+}
+
+/**
+ * Permissions d'API accordées par le serveur et dont le web se sert pour
+ * décider (comme le serveur de démonstration : gestion des comptes et des
+ * droits réservée à l'administrateur).
+ */
+const PERMISSIONS_API_PAR_ROLE: Record<string, string[]> = {
+  ADMINISTRATEUR: [
+    'api.comptes.creer',
+    'api.comptes.lire',
+    'api.comptes.modifier',
+    'api.droits.lire',
+    'api.droits.modifier',
+    'api.perimetres.lire',
+  ],
+}
+
+/** Droits effectifs d'un rôle, tels que la connexion et `/auth/moi` les servent. */
+export function droitsEffectifs(codeRole: string): DroitEffectifDto[] {
+  const ecrans = droits
+    .filter((droit) => droit.role_code_role === codeRole)
+    .flatMap((droit) => {
+      const permission = PERMISSIONS.find(
+        (p) => p.code_permission === droit.permission_code_permission,
+      )
+      return permission ? [{ ...permission, portee: droit.portee }] : []
+    })
+  const api = (PERMISSIONS_API_PAR_ROLE[codeRole] ?? []).map((code) => {
+    const [module = 'api', ressource = '', action = ''] = code.split('.')
+    return {
+      code_permission: code,
+      module,
+      ressource,
+      action: action.toUpperCase(),
+      portee: 'GLOBALE',
+    }
+  })
+  return [...ecrans, ...api].map(({ code_permission, module, ressource, action, portee }) => ({
+    code_permission,
+    module,
+    ressource,
+    action,
+    portee,
+  }))
 }

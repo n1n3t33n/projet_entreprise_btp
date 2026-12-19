@@ -25,7 +25,7 @@ type TutorielProviderProps = {
 
 export function TutorielProvider({ idUtilisateur, children }: TutorielProviderProps) {
   const { role } = useRole()
-  const { chargement, erreur, ecranAutorise } = useDroits()
+  const { ecranAutorise } = useDroits()
   const { progression, marquerVisiteVue, basculer } = useProgression(idUtilisateur)
   const naviguer = useNavigate()
 
@@ -34,12 +34,11 @@ export function TutorielProvider({ idUtilisateur, children }: TutorielProviderPr
   const [aideOuverte, setAideOuverte] = useState(false)
 
   const { etapes, missions } = useMemo(
-    () => parcoursAccessible(role, (ecran) => ecranAutorise(ecran, role)),
+    () => parcoursAccessible(role, ecranAutorise),
     [role, ecranAutorise],
   )
 
-  const droitsConnus = !chargement && !erreur
-  const visiteOuverte = droitsConnus && (visiteDemandee || !progression.visiteVue)
+  const visiteOuverte = visiteDemandee || !progression.visiteVue
   const etape = visiteOuverte ? etapes[indice] : undefined
 
   // Chaque étape se passe sur son écran : on l'ouvre avant de l'expliquer.

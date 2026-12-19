@@ -19,7 +19,7 @@ import {
   Table,
   type ColonneTable,
 } from '@/components/ui'
-import { libelleRole } from '@/app/role-context'
+import { libelleRoleCompte } from '@/app/role-context'
 import { useSession } from '@/app/session-context'
 import { listerComptes, listerPerimetres } from '@/features/auth/api'
 import { FormulaireCompte } from '@/features/admin/pages/FormulaireCompte'
@@ -79,9 +79,9 @@ export function ComptesUtilisateurs({ peutModifier }: ComptesUtilisateursProps) 
       cle: 'role',
       entete: tr('Rôle'),
       largeur: '12rem',
-      rendu: (compte) => libelleRole(compte.role),
+      rendu: (compte) => libelleRoleCompte(compte.role),
       triable: true,
-      valeurTri: (compte) => libelleRole(compte.role),
+      valeurTri: (compte) => libelleRoleCompte(compte.role),
     },
     {
       cle: 'perimetre',

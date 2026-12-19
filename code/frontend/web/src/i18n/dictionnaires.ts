@@ -60,6 +60,7 @@ const fr = {
     saisirMotDePasse: 'Saisir un mot de passe.',
     echec: 'La connexion a échoué.',
     reessayer: 'Réessayez dans {n} s.',
+    sessionExpiree: 'Votre session a pris fin. Connectez-vous à nouveau.',
     demoTitre: 'Comptes de démonstration',
     demoAide:
       "Affichés uniquement parce que les données sont simulées. Ils disparaissent dès que l'application parle au vrai serveur.",
@@ -122,6 +123,7 @@ const en: Dictionnaire = {
     saisirMotDePasse: 'Enter a password.',
     echec: 'Sign-in failed.',
     reessayer: 'Try again in {n} s.',
+    sessionExpiree: 'Your session has ended. Please sign in again.',
     demoTitre: 'Demo accounts',
     demoAide:
       'Shown only because the data is simulated. They disappear as soon as the app talks to the real server.',
@@ -182,6 +184,7 @@ const it: Dictionnaire = {
     saisirMotDePasse: 'Inserire una password.',
     echec: 'Accesso non riuscito.',
     reessayer: 'Riprova tra {n} s.',
+    sessionExpiree: 'La sessione è terminata. Accedi di nuovo.',
     demoTitre: 'Account dimostrativi',
     demoAide:
       "Visibili solo perché i dati sono simulati. Spariscono appena l'app comunica con il server reale.",

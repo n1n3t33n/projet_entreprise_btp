@@ -3,13 +3,17 @@
 
   La couche traduit les erreurs HTTP de connexion en un échec typé
   (`EchecConnexion`) plutôt qu'en exception brute : l'écran doit distinguer un
-  mot de passe erroné dtr('un compte désactivé ou d')un verrouillage temporaire
+  mot de passe erroné d'un compte désactivé ou d'un verrouillage temporaire
   (EF-AUT-04), et afficher l'attente restante.
+
+  Les codes de rôle sont convertis ici, à la frontière : majuscules côté API,
+  minuscules dans le web (`role-context`).
 */
 
 import axios from 'axios'
 import { http } from '@/lib/api/http'
-import { ROLES, type Role } from '@/app/role-context'
+import { estRoleWeb, roleDepuisApi, roleVersApi } from '@/app/role-context'
+import { droitsDeSession, type DroitsSession } from '@/features/auth/calculs/droits-session'
 import type {
   EchecConnexion,
   IdentifiantsConnexion,
@@ -22,6 +26,7 @@ import type {
 import type {
   EchecConnexionDto,
   PerimetreDto,
+  ProfilDto,
   SessionDto,
   UtilisateurDto,
 } from '@/features/auth/api/dto'
@@ -38,10 +43,6 @@ export class ErreurConnexion extends Error {
   }
 }
 
-function estRole(valeur: string): valeur is Role {
-  return ROLES.some((item) => item.value === valeur)
-}
-
 function statutDepuisDb(valeur: string): StatutCompte {
   return valeur === 'INACTIF' ? 'inactif' : 'actif'
 }
@@ -55,9 +56,9 @@ export function mapperUtilisateur(dto: UtilisateurDto): Utilisateur {
     fonction: dto.fonction,
     statut: statutDepuisDb(dto.statut),
     dateCreation: dto.date_creation,
-    // Un rôle inconnu du poste de pilotage ne doit pas ouvrir de session :
-    // on retombe sur le rôle le plus restreint plutôt que d'élargir des accès.
-    role: estRole(dto.role_code_role) ? dto.role_code_role : 'acquereur',
+    // Un rôle inconnu retombe sur le plus restreint plutôt que d'élargir des
+    // accès (les rôles du serveur sont une liste fermée : cas théorique).
+    role: roleDepuisApi(dto.role_code_role) ?? 'acquereur',
     idPerimetre: dto.perimetre_id_perimetre,
     libellePerimetre: dto.libelle_perimetre,
   }
@@ -70,8 +71,10 @@ function corpsSaisie(saisie: SaisieCompte): Record<string, unknown> {
     prenom: saisie.prenom,
     fonction: saisie.fonction,
     statut: saisie.statut.toUpperCase(),
-    role_code_role: saisie.role,
+    role_code_role: roleVersApi(saisie.role),
     perimetre_id_perimetre: saisie.idPerimetre,
+    // Absent quand il est vide : le serveur garde alors le mot de passe actuel.
+    ...(saisie.motDePasse ? { mot_de_passe: saisie.motDePasse } : {}),
   }
 }
 
@@ -81,14 +84,38 @@ const MOTIFS: Record<string, EchecConnexion['motif']> = {
   VERROUILLE: 'verrouille',
 }
 
-/** Ouvre une session (EF-AUT-04). Lève `ErreurConnexion` en cas d'échec. */
+/**
+ * Ouvre une session (EF-AUT-04). Lève `ErreurConnexion` en cas d'échec, y
+ * compris pour un compte de terrain : le serveur l'authentifie (il sert aussi
+ * le mobile), mais le poste de pilotage ne lui est pas destiné.
+ */
 export async function seConnecter(identifiants: IdentifiantsConnexion): Promise<Session> {
+  const donnees = await demanderSession(identifiants)
+  const session: Session = {
+    jeton: donnees.jeton,
+    utilisateur: mapperUtilisateur(donnees.utilisateur),
+    ...droitsDeSession(donnees.droits),
+  }
+  if (!estRoleWeb(session.utilisateur.role)) {
+    // La session ouverte côté serveur est refermée aussitôt (trace RG-D9).
+    void seDeconnecter(session.jeton).catch(() => undefined)
+    throw new ErreurConnexion({
+      motif: 'sans_acces_web',
+      message: tr(
+        "Ce compte s'utilise sur l'application mobile de chantier, pas sur le poste de pilotage.",
+      ),
+    })
+  }
+  return session
+}
+
+async function demanderSession(identifiants: IdentifiantsConnexion): Promise<SessionDto> {
   try {
     const reponse = await http.post<SessionDto>('/auth/connexion', {
       identifiant: identifiants.identifiant,
       mot_de_passe: identifiants.motDePasse,
     })
-    return { jeton: reponse.data.jeton, utilisateur: mapperUtilisateur(reponse.data.utilisateur) }
+    return reponse.data
   } catch (erreur) {
     // `isAxiosError` plutôt qu'un `instanceof` : l'adaptateur de simulation
     // rejette avec un objet porteur du drapeau, sans être une instance.
@@ -110,9 +137,19 @@ export async function seConnecter(identifiants: IdentifiantsConnexion): Promise<
   }
 }
 
-/** Ferme la session côté serveur. L'échec n'empêche pas la déconnexion locale. */
-export async function seDeconnecter(): Promise<void> {
-  await http.post('/auth/deconnexion', {})
+/**
+ * Ferme la session côté serveur. Le jeton est passé explicitement : le client
+ * l'a déjà oublié quand la requête part. L'échec n'empêche pas la
+ * déconnexion locale.
+ */
+export async function seDeconnecter(jeton: string): Promise<void> {
+  await http.post('/auth/deconnexion', {}, { headers: { Authorization: `Bearer ${jeton}` } })
+}
+
+/** Relit les droits effectifs du compte connecté (`GET /auth/moi`). */
+export async function lireMesDroits(): Promise<DroitsSession> {
+  const reponse = await http.get<ProfilDto>('/auth/moi')
+  return droitsDeSession(reponse.data.droits)
 }
 
 /* ----------------------------- Comptes (EF-AUT-01/02) --------------------- */

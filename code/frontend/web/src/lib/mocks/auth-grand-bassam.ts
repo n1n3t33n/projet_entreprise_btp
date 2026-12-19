@@ -2,8 +2,10 @@
   Données de démonstration des comptes et de la connexion (CL-1 `Utilisateur`,
   `AffectationRole`, `Perimetre`).
 
-  Cinq comptes nominatifs, un par rôle du poste de pilotage, chacun rattaché à
-  un périmètre (EF-AUT-02). La connexion applique le verrouillage temporaire
+  Cinq comptes nominatifs, un par rôle du poste de pilotage, et un compte de
+  terrain (magasinier) qui montre qu'un rôle du mobile n'ouvre pas de session
+  ici ; chacun est rattaché à un périmètre (EF-AUT-02). Codes de rôle en
+  majuscules, comme le serveur. La connexion applique le verrouillage temporaire
   après échecs répétés exigé par EF-AUT-04.
 
   SÉCURITÉ : ce fichier compare un mot de passe en clair, ce qu'un vrai serveur
@@ -16,9 +18,12 @@
 import type {
   EchecConnexionDto,
   PerimetreDto,
+  ProfilDto,
   SessionDto,
   UtilisateurDto,
 } from '@/features/auth/api/dto'
+import type { ErreurApiDto } from '@/lib/api/erreurs'
+import { droitsEffectifs } from '@/lib/mocks/droits-grand-bassam'
 
 /** Mot de passe unique des comptes de démonstration. */
 export const MOT_DE_PASSE_DEMONSTRATION = 'ChantierSync2026!'
@@ -43,7 +48,7 @@ const COMPTES: UtilisateurDto[] = [
     fonction: 'Associée, direction générale',
     statut: 'ACTIF',
     date_creation: '2026-09-01',
-    role_code_role: 'direction',
+    role_code_role: 'DIRECTION',
     perimetre_id_perimetre: 'PER-PROG',
     libelle_perimetre: 'Tout le programme',
   },
@@ -55,7 +60,7 @@ const COMPTES: UtilisateurDto[] = [
     fonction: 'Administrateur du système',
     statut: 'ACTIF',
     date_creation: '2026-09-01',
-    role_code_role: 'administrateur',
+    role_code_role: 'ADMINISTRATEUR',
     perimetre_id_perimetre: 'PER-PROG',
     libelle_perimetre: 'Tout le programme',
   },
@@ -67,7 +72,7 @@ const COMPTES: UtilisateurDto[] = [
     fonction: 'Conducteur de travaux',
     statut: 'ACTIF',
     date_creation: '2026-09-05',
-    role_code_role: 'responsable_technique',
+    role_code_role: 'RESPONSABLE_TECHNIQUE',
     perimetre_id_perimetre: 'PER-CH-GB',
     libelle_perimetre: 'Chantier de Grand-Bassam',
   },
@@ -79,7 +84,7 @@ const COMPTES: UtilisateurDto[] = [
     fonction: 'Chargée de clientèle',
     statut: 'ACTIF',
     date_creation: '2026-09-12',
-    role_code_role: 'commercial',
+    role_code_role: 'COMMERCIAL',
     perimetre_id_perimetre: 'PER-CH-GB',
     libelle_perimetre: 'Chantier de Grand-Bassam',
   },
@@ -91,9 +96,21 @@ const COMPTES: UtilisateurDto[] = [
     fonction: 'Acquéreuse',
     statut: 'ACTIF',
     date_creation: '2026-10-02',
-    role_code_role: 'acquereur',
+    role_code_role: 'ACQUEREUR',
     perimetre_id_perimetre: 'PER-LOG-A01',
     libelle_perimetre: 'Logement A01',
+  },
+  {
+    id_utilisateur: 'USR-006',
+    identifiant: 'magasinier',
+    nom: 'Koné',
+    prenom: 'Mamadou',
+    fonction: 'Magasinier',
+    statut: 'ACTIF',
+    date_creation: '2026-09-05',
+    role_code_role: 'MAGASINIER',
+    perimetre_id_perimetre: 'PER-MAG-GB',
+    libelle_perimetre: 'Magasin central de Grand-Bassam',
   },
 ]
 
@@ -186,8 +203,49 @@ export function tenterConnexion(corps: Record<string, unknown>): ResultatConnexi
   tentatives.delete(identifiant)
   return {
     ok: true,
-    session: { jeton: `JETON-${compte.id_utilisateur}-${maintenant}`, utilisateur: compte },
+    session: {
+      jeton: `JETON-${compte.id_utilisateur}-${maintenant}`,
+      utilisateur: compte,
+      droits: droitsEffectifs(compte.role_code_role),
+    },
   }
+}
+
+/** Longueur minimale exigée par le serveur (MinimumLengthValidator). */
+const LONGUEUR_MIN_MOT_DE_PASSE = 12
+
+/**
+ * Contrôle du mot de passe saisi par l'administrateur, comme le serveur :
+ * obligatoire à la création, assez long quand il est fourni. Le mot de passe
+ * n'est jamais conservé par la simulation.
+ */
+export function refusMotDePasse(
+  corps: Record<string, unknown>,
+  creation: boolean,
+): ErreurApiDto | null {
+  const motDePasse = texte(corps.mot_de_passe)
+  let raison: string | null = null
+  if (creation && motDePasse === '') {
+    raison = 'Saisissez un mot de passe initial.'
+  } else if (motDePasse !== '' && motDePasse.length < LONGUEUR_MIN_MOT_DE_PASSE) {
+    raison = `Ce mot de passe est trop court. Il doit contenir au minimum ${LONGUEUR_MIN_MOT_DE_PASSE} caractères.`
+  }
+  return raison
+    ? {
+        motif: 'DONNEES_INVALIDES',
+        message: 'Certaines informations sont manquantes ou incorrectes.',
+        details: { mot_de_passe: [raison] },
+      }
+    : null
+}
+
+/** Profil du compte qui porte ce jeton de démonstration, ou `undefined`. */
+export function profilMock(entete: string): ProfilDto | undefined {
+  const correspondance = /^Bearer JETON-(.+)-\d+$/.exec(entete)
+  const compte = COMPTES.find((c) => c.id_utilisateur === correspondance?.[1])
+  return compte
+    ? { utilisateur: compte, droits: droitsEffectifs(compte.role_code_role) }
+    : undefined
 }
 
 export function creerCompteMock(corps: Record<string, unknown>): UtilisateurDto {

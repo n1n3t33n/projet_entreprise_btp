@@ -12,7 +12,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
-import { LockKey, MapPin, SignIn, Warning } from '@phosphor-icons/react'
+import { Clock, LockKey, MapPin, SignIn, Warning } from '@phosphor-icons/react'
 import { Button, FormField, Input } from '@/components/ui'
 import { Logo } from '@/components/ui/Logo'
 import { useT } from '@/app/preferences-context'
@@ -23,7 +23,7 @@ import { COMPTES_DEMONSTRATION } from '@/features/auth/presentation/demonstratio
 import type { EchecConnexion } from '@/features/auth/types/domaine'
 
 export function PageConnexion() {
-  const { connecte, ouvrirSession } = useSession()
+  const { connecte, ouvrirSession, motifFermeture } = useSession()
   const t = useT()
 
   const [identifiant, setIdentifiant] = useState('')
@@ -100,6 +100,16 @@ export function PageConnexion() {
             <MapPin size={16} weight="regular" aria-hidden className="shrink-0" />
             {t.coquille.chantierPilote}
           </p>
+
+          {!echec && motifFermeture === 'expiree' && (
+            <p
+              role="status"
+              className="mt-5 flex items-start gap-2 rounded-controle border border-sarcelle/30 bg-sarcelle/5 px-3 py-2 text-sm text-texte"
+            >
+              <Clock size={16} weight="regular" aria-hidden className="mt-0.5 shrink-0" />
+              <span>{t.connexion.sessionExpiree}</span>
+            </p>
+          )}
 
           {echec && (
             <p

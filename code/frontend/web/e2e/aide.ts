@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { MOT_DE_PASSE_DEMONSTRATION } from '../src/lib/mocks/auth-grand-bassam'
 
-/** Comptes de la simulation (src/lib/mocks/auth-grand-bassam.ts). */
+/** Comptes du poste de pilotage dans la simulation (src/lib/mocks/auth-grand-bassam.ts). */
 export const COMPTES = {
   direction: 'a.kouassi',
   responsableTechnique: 'k.n-guessan',
@@ -9,6 +9,9 @@ export const COMPTES = {
   administrateur: 'y.bamba',
   acquereur: 'm.diallo',
 } as const
+
+/** Compte de terrain : il se sert du mobile, le poste de pilotage le refuse. */
+export const COMPTE_TERRAIN = 'magasinier'
 
 /** Se connecte par l'écran de connexion : la visite guidée s'ouvre, comme la première fois. */
 export async function ouvrirSession(

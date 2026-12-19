@@ -9,6 +9,8 @@ import {
   listerComptes,
   listerPerimetres,
   modifierCompteMock,
+  profilMock,
+  refusMotDePasse,
   tenterConnexion,
 } from '@/lib/mocks/auth-grand-bassam'
 
@@ -36,6 +38,20 @@ function corpsJson(config: InternalAxiosRequestConfig): Record<string, unknown> 
   return {}
 }
 
+/**
+ * Échec HTTP tel qu'axios le rejette, avec son corps : la couche d'accès le
+ * traite comme une vraie réponse d'erreur du serveur.
+ */
+function echec(config: InternalAxiosRequestConfig, corps: unknown, status: number): never {
+  const message =
+    corps && typeof corps === 'object' && 'message' in corps ? String(corps.message) : 'Erreur'
+  throw Object.assign(new Error(message), {
+    isAxiosError: true,
+    config,
+    response: reponse(config, corps, status),
+  })
+}
+
 export function routerAuth(config: InternalAxiosRequestConfig): AxiosResponse<unknown> | undefined {
   const methode = (config.method ?? 'get').toLowerCase()
   const url = config.url ?? ''
@@ -45,14 +61,12 @@ export function routerAuth(config: InternalAxiosRequestConfig): AxiosResponse<un
     if (resultat.ok) {
       return reponse(config, resultat.session)
     }
-    // Un échec de connexion doit parvenir à l'appelant comme une erreur HTTP,
-    // avec son corps : axios rejette la promesse, et la couche api la qualifie.
-    const erreur = Object.assign(new Error(resultat.echec.message), {
-      isAxiosError: true,
-      config,
-      response: reponse(config, resultat.echec, resultat.statut),
-    })
-    throw erreur
+    return echec(config, resultat.echec, resultat.statut)
+  }
+
+  if (methode === 'get' && url === '/auth/moi') {
+    // Le jeton a déjà été contrôlé par l'adaptateur (`refusSansSession`).
+    return reponse(config, profilMock(String(config.headers.get('Authorization') ?? '')))
   }
 
   if (methode === 'post' && url === '/auth/deconnexion') {
@@ -68,11 +82,17 @@ export function routerAuth(config: InternalAxiosRequestConfig): AxiosResponse<un
   }
 
   if (methode === 'post' && url === '/auth/comptes') {
-    return reponse(config, creerCompteMock(corpsJson(config)), 201)
+    const corps = corpsJson(config)
+    const refus = refusMotDePasse(corps, true)
+    return refus ? echec(config, refus, 400) : reponse(config, creerCompteMock(corps), 201)
   }
 
   const compteMatch = url.match(/^\/auth\/comptes\/([^/]+)$/)
   if (methode === 'put' && compteMatch) {
+    const refus = refusMotDePasse(corpsJson(config), false)
+    if (refus) {
+      return echec(config, refus, 400)
+    }
     const compte = modifierCompteMock(compteMatch[1] ?? '', corpsJson(config))
     return compte ? reponse(config, compte) : reponse(config, null, 404)
   }

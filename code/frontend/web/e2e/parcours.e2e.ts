@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { COMPTES, seConnecter } from './aide'
+import { MOT_DE_PASSE_DEMONSTRATION } from '../src/lib/mocks/auth-grand-bassam'
+import { COMPTE_TERRAIN, COMPTES, seConnecter } from './aide'
 
 test.describe('connexion', () => {
   test('un mauvais mot de passe est refusé sans quitter l’écran', async ({ page }) => {
@@ -9,6 +10,33 @@ test.describe('connexion', () => {
     await page.getByRole('button', { name: 'Se connecter' }).click()
     await expect(page.getByRole('alert')).toBeVisible()
     await expect(page).toHaveURL(/\/connexion/)
+  })
+
+  test('un compte de terrain est renvoyé vers l’application mobile', async ({ page }) => {
+    await page.goto('/connexion')
+    await page.getByLabel('Identifiant').fill(COMPTE_TERRAIN)
+    await page.getByLabel('Mot de passe').fill(MOT_DE_PASSE_DEMONSTRATION)
+    await page.getByRole('button', { name: 'Se connecter' }).click()
+    await expect(page.getByRole('alert')).toContainText('application mobile')
+    await expect(page).toHaveURL(/\/connexion/)
+  })
+
+  test('une session refusée par le serveur ramène à la connexion, avec une explication', async ({
+    page,
+  }) => {
+    await seConnecter(page, COMPTES.direction)
+    // Le jeton de l'onglet n'est plus reconnu (session expirée côté serveur).
+    await page.evaluate(() => {
+      const cle = 'chantiersync.session'
+      const session = JSON.parse(window.sessionStorage.getItem(cle) ?? '{}') as {
+        jeton?: string
+      }
+      window.sessionStorage.setItem(cle, JSON.stringify({ ...session, jeton: 'JETON-PERIME-1' }))
+    })
+    // Les requêtes de l'écran, relancées au rechargement, sont refusées.
+    await page.reload()
+    await expect(page).toHaveURL(/\/connexion/)
+    await expect(page.getByRole('status')).toContainText('session a pris fin')
   })
 
   test('une page protégée renvoie vers la connexion', async ({ page }) => {

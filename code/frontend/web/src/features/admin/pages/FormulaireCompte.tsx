@@ -2,15 +2,18 @@
   Création et modification d'un compte nominatif (EF-AUT-01), avec son rôle et
   son périmètre (EF-AUT-02).
 
-  Un seul formulaire pour les deux cas. Le mot de passe n'est pas saisi ici :
-  EF-AUT-09 prévoit une réinitialisation dédiée, et un compte créé reçoit son
-  mot de passe par ce canal — l'administrateur ne choisit jamais le secret d'un
-  autre utilisateur.
+  Un seul formulaire pour les deux cas, et pour tous les rôles : ceux du poste
+  de pilotage comme ceux du chantier, qui utilisent l'application mobile.
+
+  Mot de passe (arbitrage Q12) : l'administrateur saisit un mot de passe
+  initial à la création et le remet à la personne en main propre ; il peut en
+  saisir un nouveau plus tard (réinitialisation). Le serveur en vérifie la
+  robustesse (12 caractères au moins) ; il n'est jamais relu ni affiché.
 */
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, FormField, Input, Modal, Select, useToast } from '@/components/ui'
-import { ROLES, type Role } from '@/app/role-context'
+import { ROLES_COMPTE, type RoleCompte } from '@/app/role-context'
 import { creerCompte, modifierCompte } from '@/features/auth/api'
 import type {
   Perimetre,
@@ -19,6 +22,7 @@ import type {
   Utilisateur,
 } from '@/features/auth/types/domaine'
 import { tr } from '@/i18n/tr'
+import { corpsErreurApi } from '@/lib/api/erreurs'
 
 export type FormulaireCompteProps = {
   ouvert: boolean
@@ -34,6 +38,7 @@ type ErreursCompte = {
   nom?: string
   prenom?: string
   perimetre?: string
+  motDePasse?: string
 }
 
 export function FormulaireCompte({
@@ -50,7 +55,8 @@ export function FormulaireCompte({
   const [nom, setNom] = useState('')
   const [prenom, setPrenom] = useState('')
   const [fonction, setFonction] = useState('')
-  const [role, setRole] = useState<Role>('responsable_technique')
+  const [role, setRole] = useState<RoleCompte>('responsable_technique')
+  const [motDePasse, setMotDePasse] = useState('')
   const [idPerimetre, setIdPerimetre] = useState('')
   const [statut, setStatut] = useState<StatutCompte>('actif')
   const [erreurs, setErreurs] = useState<ErreursCompte>({})
@@ -67,6 +73,7 @@ export function FormulaireCompte({
     setRole(compte?.role ?? 'responsable_technique')
     setIdPerimetre(compte?.idPerimetre ?? perimetres[0]?.id ?? '')
     setStatut(compte?.statut ?? 'actif')
+    setMotDePasse('')
     setErreurs({})
   }, [ouvert, compte, perimetres])
 
@@ -86,6 +93,9 @@ export function FormulaireCompte({
     if (idPerimetre === '') {
       prochaines.perimetre = tr('Choisir un périmètre.')
     }
+    if (!modeModification && motDePasse === '') {
+      prochaines.motDePasse = tr('Saisir un mot de passe initial.')
+    }
     setErreurs(prochaines)
     if (Object.keys(prochaines).length > 0) {
       return
@@ -99,6 +109,7 @@ export function FormulaireCompte({
       role,
       idPerimetre,
       statut,
+      motDePasse: motDePasse === '' ? undefined : motDePasse,
     }
 
     setEnCours(true)
@@ -116,10 +127,16 @@ export function FormulaireCompte({
       onFermer()
       onEnregistre()
     } catch (erreur) {
+      const corps = corpsErreurApi(erreur)
+      // Un mot de passe refusé (trop court, trop courant…) se signale sous son champ.
+      const refusMotDePasse = corps?.details?.mot_de_passe?.[0]
+      if (refusMotDePasse) {
+        setErreurs({ motDePasse: refusMotDePasse })
+      }
       afficherToast({
         ton: 'danger',
         titre: tr("Le compte n'a pas pu être enregistré"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: corps?.message ?? (erreur instanceof Error ? erreur.message : undefined),
       })
     } finally {
       setEnCours(false)
@@ -186,6 +203,28 @@ export function FormulaireCompte({
         </FormField>
 
         <FormField
+          libelle={modeModification ? tr('Nouveau mot de passe') : tr('Mot de passe initial')}
+          requis={!modeModification}
+          erreur={erreurs.motDePasse}
+          aide={
+            modeModification
+              ? tr('Laisser vide pour garder le mot de passe actuel.')
+              : tr('Au moins 12 caractères. À remettre à la personne en main propre.')
+          }
+        >
+          {(champ) => (
+            <Input
+              {...champ}
+              type="password"
+              autoComplete="new-password"
+              invalide={Boolean(erreurs.motDePasse)}
+              value={motDePasse}
+              onChange={(evenement) => setMotDePasse(evenement.target.value)}
+            />
+          )}
+        </FormField>
+
+        <FormField
           libelle={tr('Fonction')}
           aide={tr('Intitulé du poste, affiché dans les journaux.')}
         >
@@ -209,9 +248,9 @@ export function FormulaireCompte({
               <Select
                 {...champ}
                 value={role}
-                onChange={(evenement) => setRole(evenement.target.value as Role)}
+                onChange={(evenement) => setRole(evenement.target.value as RoleCompte)}
               >
-                {ROLES.map((item) => (
+                {ROLES_COMPTE.map((item) => (
                   <option key={item.value} value={item.value}>
                     {item.libelle}
                   </option>

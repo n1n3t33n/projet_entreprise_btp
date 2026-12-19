@@ -89,15 +89,30 @@ Réglages du fichier `.env` du web :
 
 | Variable | Rôle | Valeur actuelle |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | adresse de l'API | `http://localhost:8000/api` |
+| `VITE_API_BASE_URL` | adresse de l'API | `/api` |
+| `VITE_PROXY_API` | serveur vers lequel Vite relaie `/api` (facultatif) | `http://127.0.0.1:8000` |
 | `VITE_USE_MOCKS` | `true` : données simulées ; `false` : serveur réel | `true` |
 
-Le passage à `false` n'est utile qu'une fois les écrans branchés au serveur
-(prochaine étape du projet).
+Avec `/api`, le serveur de développement de Vite (et `npm run preview`)
+relaie les appels vers Django : le navigateur ne parle qu'à une seule
+adresse, aucun réglage CORS n'est nécessaire.
+
+État du branchement : l'authentification (connexion, session, menu selon les
+droits, comptes et matrice des droits) fonctionne avec `false`. Les autres
+écrans seront branchés aux étapes suivantes ; d'ici là, ils peuvent afficher
+des erreurs en mode serveur réel.
+
+Un compte de terrain (magasinier, gestionnaire de stock, technicien, chef de
+chantier) se connecte sur l'application mobile : le poste de pilotage le
+refuse avec un message qui l'y renvoie. La matrice des droits du web ne
+montre donc que les cinq rôles du poste de pilotage, et son enregistrement
+ne touche jamais aux droits du mobile ni de l'API.
 
 Production : `npm run build` produit le dossier `dist/`, à servir par
-n'importe quel hébergement de fichiers statiques. L'adresse du site doit
-alors figurer dans `CORS_ORIGINES_AUTORISEES` côté serveur.
+n'importe quel hébergement de fichiers statiques. Deux montages possibles :
+l'hébergement relaie `/api` vers le serveur (même principe qu'en
+développement), ou `VITE_API_BASE_URL` reçoit l'adresse complète du serveur
+et l'adresse du site doit alors figurer dans `CORS_ORIGINES_AUTORISEES`.
 
 ## 4. Installer l'application mobile
 
@@ -432,7 +447,9 @@ journal) puis relancez le script.
 | connexion refusée en **429** | trop de tentatives | attendre une minute |
 | mot de passe de démonstration refusé | base chargée avec un autre mot de passe | `python manage.py charger_demo` (remet `ChantierSync2026!`) |
 | `runserver` : port déjà utilisé | un serveur tourne déjà | arrêter l'autre serveur ou `runserver 8001` |
-| le web n'appelle pas le serveur | `VITE_USE_MOCKS=true` ou origine non autorisée | régler `VITE_USE_MOCKS` et `CORS_ORIGINES_AUTORISEES` |
+| le web n'appelle pas le serveur | `VITE_USE_MOCKS=true`, serveur arrêté, ou adresse complète sans CORS | `VITE_USE_MOCKS=false` puis relancer `npm run dev` ; lancer Django ; garder `VITE_API_BASE_URL=/api` |
+| « Ce compte s'utilise sur l'application mobile… » | compte de terrain sur le web | normal : se connecter sur le mobile |
+| « Votre session a pris fin » | durée de session écoulée ou déconnexion côté serveur | se reconnecter |
 | mobile : `IconData … final class` | paquet `phosphor_flutter` avec Flutter 3.50 | corrigé (icônes locales) ; `flutter pub get` sur `develop` |
 | mobile : « Gradle version … lower than … 9.3.1 » | outils Android trop anciens pour Flutter 3.50 | corrigé (Gradle 9.5.0) ; mettre à jour `develop` |
 | téléphone : reconnexion exigée | 14 jours sans synchronisation réussie | se reconnecter avec du réseau |
