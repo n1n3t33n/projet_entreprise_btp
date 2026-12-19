@@ -441,3 +441,77 @@ Voyez l'administrateur du chantier.
 
 **Je ne vois pas un écran dont j'ai besoin.**
 L'administrateur peut l'ouvrir à votre rôle dans la matrice des droits.
+
+**Une étape est bloquée : comment la débloquer ?**
+Quand la cause est réglée (le matériel est arrivé, l'accès est rouvert), la
+personne qui travaille sur l'étape l'ouvre dans l'application mobile et
+appuie sur **Lever le blocage** : le technicien ou le chef de chantier. L'étape reprend où elle s'était arrêtée
+(« En cours » si un technicien y est affecté, sinon « À faire ») et la levée
+est inscrite à son historique. Le poste de pilotage web montre les blocages
+mais ne les lève pas.
+
+**Un téléphone révoqué peut-il être réactivé ?**
+Non. La révocation est définitive pour ce téléphone et ce compte : à la
+connexion suivante, le téléphone efface ses données locales et le serveur le
+refuse. Si le téléphone est retrouvé, il peut servir à un autre compte
+(nouvel enrôlement à la première connexion). Pour la même personne, il faut
+un autre téléphone. Rien de ce qui avait été synchronisé n'est perdu.
+
+**Les tableaux de bord sont-ils cliquables partout ?**
+Pas partout. Sont cliquables : les chiffres clés (ils ouvrent la liste
+filtrée correspondante), les paliers du parcours des étapes et les
+« Logements à suivre », à condition que votre rôle ait accès à l'écran visé.
+Les graphiques (courbe de progression, barres par zone, radar par corps
+d'état, diagramme de Venn, niveaux de stock) sont dynamiques (survol, détail,
+vue en tableau) mais ne mènent nulle part : ils résument, la liste détaillée
+est derrière les chiffres clés.
+
+## 6. Qui fait quoi
+
+Répartition tirée du cahier des charges (profils de chaque exigence) et des
+cas d'utilisation. Une règle vaut pour tous : **personne ne valide ce qu'il
+a lui-même saisi** (séparation des tâches).
+
+### Poste de pilotage web
+
+| Profil | Ce qu'il fait | Ce qu'il doit faire | Ce qu'il ne fait pas |
+| --- | --- | --- | --- |
+| Administrateur | crée les comptes nominatifs et leur donne un rôle ; règle les écrans de chaque rôle ; supervise et révoque les téléphones ; lit le journal d'audit ; règle l'application ; importe les données de départ (CSV) ; tient magasins, catalogue et structure du chantier | un compte par personne, jamais de compte partagé ; révoquer tout téléphone perdu ; saisir un nouveau mot de passe quand on le lui demande | ne voit pas les écrans métier (stock, avancement) tant que la matrice ne les lui ouvre pas |
+| Direction | consulte l'avancement global, le détail par corps d'état, le journal d'exécution, le stock et ses alertes ; reçoit le rapport hebdomadaire et les alertes restées sans réponse | — | ne modifie rien |
+| Responsable technique | tient la structure (chantier, zones, logements), les corps d'état, les gammes (et les publie), les paramètres et les règles de validation ; suit retards, blocages et usage du pilote | publier une gamme complète (poids à 100 %) avant de lancer les logements d'un type | ne gère ni les comptes, ni les droits, ni le catalogue, ni les magasins |
+| Commercial | consulte l'avancement simplifié de chaque logement | — | ne modifie rien, ne voit ni le stock ni les équipes |
+| Acquéreur | suit l'avancement de son logement et en reçoit les nouvelles | — | ne voit aucun autre logement |
+
+### Application mobile
+
+| Profil | Ce qu'il fait | Ce qu'il doit faire | Ce qu'il ne fait pas |
+| --- | --- | --- | --- |
+| Magasinier | enregistre réceptions, sorties vers un logement, retours, pertes et casses ; compte l'inventaire ; consulte le stock même sans réseau | donner un motif pour une perte ou une casse ; laisser le téléphone synchroniser | ne valide pas ses propres sorties ni les écarts d'inventaire ; ne gère pas le catalogue |
+| Gestionnaire de stock | fixe les seuils d'alerte ; consulte l'historique ; exporte le stock ; valide les écarts d'inventaire ; annule une erreur par contre-mouvement (bouton prévu avec le branchement du stock) | répondre aux alertes de seuil (sinon la direction est prévenue) | ne valide pas ce qu'il a saisi lui-même |
+| Technicien | suit sa fiche de route ; coche les étapes terminées ; déclare une étape bloquée (avec motif) ; ajoute commentaires et photos ; clôture sa fiche | donner le motif de tout blocage ; lever le blocage quand la cause est réglée | ne valide pas les étapes à contrôle |
+| Chef de chantier | affecte les étapes aux techniciens ; valide ou rejette les étapes à contrôle ; valide les sorties importantes ; suit blocages et retards ; peut déclarer pour le compte d'un technicien | motiver tout rejet | ne valide pas une étape ou une sortie qu'il a déclarée lui-même |
+| Responsable technique | mêmes validations que le chef de chantier sur mobile | — | ne lève pas un blocage (c'est le geste de ceux qui exécutent l'étape) ; ne valide pas ce qu'il a saisi |
+
+### Comptes, base de données, équipes et transferts
+
+- **Qui crée et attribue les comptes ?** L'administrateur, seul : il crée
+  chaque compte, lui donne un rôle et saisit son mot de passe de départ
+  (12 caractères au moins). Chaque création ou modification est inscrite au
+  journal d'audit.
+- **Qui a accès à la base de données ?** Personne ne la modifie directement
+  dans l'usage normal : tout passe par l'application, qui contrôle les droits
+  à chaque demande. Le serveur s'y connecte avec un rôle qui ne peut pas
+  réécrire les journaux (mouvements de stock, exécution des étapes, audit) :
+  une erreur se corrige par une nouvelle écriture visible, jamais en effaçant.
+  L'administrateur dispose en plus d'une administration technique (lecture
+  des tables) ; l'installation de la base relève de l'hébergeur ou du service
+  informatique (guide d'administration).
+- **Qui répartit les membres des équipes ?** Le cahier confie la gestion des
+  équipes et le rattachement des techniciens à l'administrateur et au chef de
+  chantier ; l'affectation des étapes aux techniciens revient au chef de
+  chantier et au responsable technique. Dans cette version, l'écran Équipes
+  du web fonctionne encore sur des données de démonstration.
+- **Qui fait les transferts entre magasins ?** Personne dans cette version :
+  le pilote ne compte qu'un magasin, et le cahier reporte les transferts à
+  une phase ultérieure. Une erreur de saisie se corrige par contre-mouvement
+  (gestionnaire de stock), sans jamais effacer le mouvement d'origine.
