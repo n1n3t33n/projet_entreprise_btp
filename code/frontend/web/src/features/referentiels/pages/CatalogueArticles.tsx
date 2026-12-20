@@ -284,7 +284,6 @@ export function CatalogueArticles({ peutEditer }: CatalogueArticlesProps) {
           chargement={chargement}
           triInitial={{ cle: 'code', sens: 'asc' }}
           parPage={lignesParPage}
-          hauteurMax="40rem"
           messageVide={tr('Aucun article ne correspond aux filtres.')}
         />
 

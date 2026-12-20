@@ -111,7 +111,7 @@ export function LogementsASuivre({ logements, lienDetail }: LogementsASuivreProp
 
   return (
     <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-2">
+      <ul className="grid gap-2 lg:grid-cols-2">
         {logements.map((logement) => (
           <FriseLogement key={logement.idCible} logement={logement} lien={lienDetail} />
         ))}

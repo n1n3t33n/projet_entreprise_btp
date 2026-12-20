@@ -31,9 +31,13 @@ export function App() {
           <PanneauMenu ouvert={menuOuvert} onFermer={fermerMenu} />
           <div className="flex min-w-0 flex-1 flex-col">
             <TopBar menuOuvert={menuOuvert} onOuvrirMenu={() => setMenuOuvert(true)} />
+            {/* `relative` : la zone centrale contient ses éléments positionnés
+                (légendes masquées des tableaux, bulles des graphiques) ; sans
+                cela ils se placent par rapport à la page, l'allongent et
+                ajoutent une seconde barre de défilement. */}
             <main
               data-visite="contenu"
-              className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6"
+              className="relative flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6"
             >
               <Outlet />
             </main>
