@@ -307,7 +307,6 @@ export function ListeArticlesStock({
         chargement={chargement}
         triInitial={{ cle: 'niveau', sens: 'asc' }}
         parPage={lignesParPage}
-        hauteurMax="40rem"
         messageVide={tr('Aucun article ne correspond aux filtres.')}
       />
     </PageListe>

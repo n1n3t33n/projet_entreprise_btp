@@ -115,7 +115,7 @@ export function GraphiquesPilotage({
   return (
     <div className="flex flex-col gap-6">
       {(avecParcours || avecSuivi) && (
-        <section aria-labelledby="titre-parcours" className="grid items-start gap-4 xl:grid-cols-5">
+        <section aria-labelledby="titre-parcours" className="flex flex-col gap-4">
           {avecParcours && (
             <Card
               titre={<span id="titre-parcours">{tr('Parcours des étapes')}</span>}
@@ -124,7 +124,6 @@ export function GraphiquesPilotage({
               )}
               icone={Path}
               niveauTitre={2}
-              className={avecSuivi ? 'xl:col-span-3' : 'xl:col-span-5'}
             >
               <ContenuAsynchrone
                 etat={chantier}
@@ -154,7 +153,6 @@ export function GraphiquesPilotage({
               )}
               icone={Rows}
               niveauTitre={2}
-              className={avecParcours ? 'xl:col-span-2' : 'xl:col-span-5'}
             >
               <ContenuAsynchrone etat={logements} compact estVide={() => false}>
                 {(donnees) => (
