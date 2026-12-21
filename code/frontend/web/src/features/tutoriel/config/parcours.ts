@@ -230,7 +230,7 @@ const PARCOURS: Record<Role, ParcoursRole> = {
         texte: tr(
           'Créez, modifiez ou désactivez un compte. Son rôle et son périmètre décident de ce qu’il voit.',
         ),
-        lieu: { ecran: 'administration' },
+        lieu: { ecran: 'administration', section: 'comptes' },
         repere: 'contenu',
       },
       {
@@ -276,7 +276,7 @@ const PARCOURS: Record<Role, ParcoursRole> = {
         id: 'trouver-compte',
         titre: tr('Retrouver un compte et son périmètre'),
         aide: tr('Ouvrez un compte pour lire son rôle et le chantier auquel il a accès.'),
-        lieu: { ecran: 'administration' },
+        lieu: { ecran: 'administration', section: 'comptes' },
       },
       {
         id: 'lire-matrice',

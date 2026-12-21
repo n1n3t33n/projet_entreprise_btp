@@ -12,9 +12,15 @@ import { tr } from '@/i18n/tr'
 
 /** Actions d'administration tracées (forme domaine, minuscule). */
 export const LIBELLE_ACTION_AUDIT: Record<string, string> = {
+  // Actions tracées par le serveur (identite/constantes.py, RG-D9).
+  connexion: tr('Connexion'),
+  echec_connexion: tr('Échec de connexion'),
+  deconnexion: tr('Déconnexion'),
+  enrolement_appareil: tr("Enrôlement d'appareil"),
   revocation_appareil: tr("Révocation d'appareil"),
   creation_compte: tr('Création de compte'),
   modification_compte: tr('Modification de compte'),
+  desactivation_compte: tr('Désactivation de compte'),
   modification_droits: tr('Modification des droits'),
   modification_reglage: tr("Modification d'un réglage"),
   import_csv: tr('Import CSV'),
@@ -22,6 +28,11 @@ export const LIBELLE_ACTION_AUDIT: Record<string, string> = {
 
 /** Tonalité de la pastille d'action : la révocation est signalée en danger. */
 export const TON_ACTION_AUDIT: Record<string, TonStatut> = {
+  connexion: 'neutre',
+  echec_connexion: 'alerte',
+  deconnexion: 'neutre',
+  enrolement_appareil: 'succes',
+  desactivation_compte: 'alerte',
   revocation_appareil: 'danger',
   creation_compte: 'succes',
   modification_compte: 'information',

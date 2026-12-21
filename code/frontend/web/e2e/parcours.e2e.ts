@@ -214,6 +214,7 @@ test.describe('petit écran (360 px)', () => {
     ],
     [COMPTES.administrateur]: [
       '/administration',
+      '/administration/comptes',
       '/administration/droits',
       '/administration/appareils',
       '/administration/reglages',
@@ -361,7 +362,7 @@ test.describe('pilotage : notifications, rapport et usage (F-15)', () => {
 test.describe('acquéreur : rattachement et lecture (F-16)', () => {
   test('l’administrateur rattache un nouveau compte à un acquéreur libre', async ({ page }) => {
     await seConnecter(page, COMPTES.administrateur)
-    await page.goto('/administration')
+    await page.goto('/administration/comptes')
     await page.getByRole('button', { name: 'Nouveau compte' }).click()
     const modale = page.getByRole('dialog', { name: 'Nouveau compte' })
     await modale.getByLabel('Prénom').fill('Awa')
@@ -389,5 +390,25 @@ test.describe('acquéreur : rattachement et lecture (F-16)', () => {
     await page.getByRole('button', { name: 'Marquer comme lue' }).click()
     await expect(page.getByRole('button', { name: 'Marquer comme lue' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible()
+  })
+})
+
+test.describe('administration : vue d’ensemble (accès, pas métier)', () => {
+  test('l’administrateur arrive sur un résumé des accès, sans donnée métier', async ({ page }) => {
+    await seConnecter(page, COMPTES.administrateur)
+    await page.goto('/administration')
+    await expect(page.getByRole('tab', { name: "Vue d'ensemble" })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await expect(page.getByText('Comptes actifs')).toBeVisible()
+    await expect(page.getByText(/^Échecs de connexion \(7\sj\)$/)).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Dernières actions' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Téléphones à relancer' })).toBeVisible()
+    // Aucune donnée de stock ni d’avancement (cahier § 5.1, matrice 5.2).
+    await expect(page.getByText(/stock critique|avancement du chantier/i)).toHaveCount(0)
+    await page.getByRole('link', { name: 'Gérer les comptes' }).click()
+    await expect(page).toHaveURL(/\/administration\/comptes$/)
+    await expect(page.getByRole('button', { name: 'Nouveau compte' })).toBeVisible()
   })
 })
