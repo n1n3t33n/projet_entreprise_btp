@@ -1,11 +1,13 @@
 """Fixtures du domaine avancement : un logement de type villa, une gamme
 ACTIVE de trois étapes (dont une « à contrôle »), un technicien."""
 
+from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
 
 import pytest
 
+from domaines.identite.tests.roles_metier import role_par_defaut
 from domaines.organisation.models import Logement, TypeLogement, Zone
 from domaines.referentiels.models import CorpsEtat, EtapeModele, Gamme, MotifBlocage
 
@@ -57,3 +59,23 @@ def logement(chantier_avancement: dict[str, Any]) -> Logement:
     return Logement.objects.create(
         numero="A01", zone=chantier_avancement["zone"], type_logement=chantier_avancement["villa"]
     )
+
+
+# --- Compte métier par défaut (matrice 5.2, identité 0008) -----------------------
+# Le chef de chantier affecte, déclare pour un technicien et contrôle les étapes.
+ROLE_PAR_DEFAUT = "CHEF_CHANTIER"
+
+
+@pytest.fixture
+def fabrique_utilisateur(fabrique_utilisateur: Callable[..., Any]) -> Callable[..., Any]:
+    return role_par_defaut(fabrique_utilisateur, ROLE_PAR_DEFAUT)
+
+
+@pytest.fixture
+def client_authentifie(client_authentifie: Callable[..., Any]) -> Callable[..., Any]:
+    return role_par_defaut(client_authentifie, ROLE_PAR_DEFAUT)
+
+
+@pytest.fixture
+def client_mobile(client_mobile: Callable[..., Any]) -> Callable[..., Any]:
+    return role_par_defaut(client_mobile, ROLE_PAR_DEFAUT, position=1)

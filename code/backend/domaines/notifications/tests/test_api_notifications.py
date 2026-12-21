@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from rest_framework.test import APIClient
 
+from domaines.identite.demo import accorder_droits_demo
 from domaines.notifications.models import Notification
 
 pytestmark = pytest.mark.django_db
@@ -64,7 +65,10 @@ def test_la_limite_est_bornee(client_authentifie: Client) -> None:
 
 
 def test_le_mobile_recoit_ses_notifications_non_lues(client_mobile: Client) -> None:
-    client = client_mobile()
+    # Un téléphone de terrain (magasinier) : l'administrateur ne synchronise
+    # pas de données métier (matrice 5.2).
+    accorder_droits_demo("MAGASINIER")
+    client = client_mobile(role="MAGASINIER")
     _notifier(client.appareil.utilisateur, "À lire hors ligne.")  # type: ignore[attr-defined]
     reponse = client.get("/api/synchronisation/references")
     jeux = {jeu["type_donnee"]: jeu["donnees"] for jeu in reponse.json()["jeux"]}

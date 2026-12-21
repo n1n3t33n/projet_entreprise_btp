@@ -34,7 +34,11 @@ def test_le_premier_telechargement_rend_tous_les_jeux(client_mobile: Client, uni
     client = client_mobile()
     reponse = client.get(URL_REFERENCES)
     assert reponse.status_code == 200
-    assert {"articles", "unites", "stock", "fiches_route"} <= set(_versions(reponse))
+    # Compte par défaut : gestionnaire de stock (conftest, matrice 5.2). Il
+    # reçoit tous ses jeux, mais pas les fiches de route, qu'il ne consulte pas.
+    jeux = set(_versions(reponse))
+    assert {"articles", "unites", "stock"} <= jeux
+    assert "fiches_route" not in jeux
     assert reponse.data["inchanges"] == []
     assert CurseurReference.objects.filter(appareil=client.appareil).count() == len(  # type: ignore[attr-defined]
         reponse.data["jeux"]

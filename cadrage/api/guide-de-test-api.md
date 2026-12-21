@@ -92,7 +92,7 @@ Tous ont le même mot de passe : `ChantierSync2026!`.
 
 | Variable du guide | Identifiant | Rôle | Ce qu'il peut faire |
 | --- | --- | --- | --- |
-| `$Admin` | `y.bamba` | ADMINISTRATEUR | tout, dont comptes, droits, appareils, audit |
+| `$Admin` | `y.bamba` | ADMINISTRATEUR | les accès (comptes, droits, appareils), l'audit, le référentiel ; aucune donnée métier (matrice 5.2) |
 | `$Direction` | `a.kouassi` | DIRECTION | lectures, audit, rapport hebdomadaire |
 | `$Commercial` | `s.traore` | COMMERCIAL | lectures de référentiels et d'avancement |
 | `$Acquereuse` | `m.diallo` | ACQUEREUR | son logement (A01) et ses notifications |
@@ -429,7 +429,7 @@ $Logement = @{ numero = "T$Suffixe"; statut = "A_VENIR"; zone_id_zone = $ZoneCre
 $LogementCree = Invoke-Api POST /api/referentiels/logements $Logement -Jeton $Admin -Attendu 201
 $Logement.date_livraison_prevue = "2027-06-30"
 Invoke-Api PUT "/api/referentiels/logements/$($LogementCree.id_logement)" $Logement -Jeton $Admin | Out-Null
-(Invoke-Api GET "/api/logements/$($LogementCree.id_logement)/etapes" -Jeton $Admin).Count
+(Invoke-Api GET "/api/logements/$($LogementCree.id_logement)/etapes" -Jeton $Responsable).Count
 ```
 
 Attendu : `201`, `200`, `201`, `200`, `200`, puis `10` : les dix étapes de
@@ -629,7 +629,7 @@ $Sortie = @{ uuid = [guid]::NewGuid().ToString(); magasin_id_magasin = $IdMagasi
 Invoke-Api GET /api/mouvements/a-valider -Jeton $Gestionnaire | Format-Table uuid, quantite_saisie, statut_validation -AutoSize
 Invoke-Api POST "/api/mouvements/$($Sortie.uuid)/validation" @{ decision = "ACCEPTE" } -Jeton $Magasinier -Attendu 403
 Invoke-Api POST "/api/mouvements/$($Sortie.uuid)/validation" @{ decision = "ACCEPTE" } -Jeton $Gestionnaire | Out-Null
-Invoke-Api POST "/api/mouvements/$($Sortie.uuid)/validation" @{ decision = "REFUSE"; motif = "trop tard" } -Jeton $Admin -Attendu 409 -Motif DECISION_IMPOSSIBLE
+Invoke-Api POST "/api/mouvements/$($Sortie.uuid)/validation" @{ decision = "REFUSE"; motif = "trop tard" } -Jeton $Responsable -Attendu 409 -Motif DECISION_IMPOSSIBLE
 ```
 
 Attendu : statut `A_VALIDER` ; la sortie apparaît dans la liste à valider ;
@@ -642,13 +642,13 @@ $SaPropreSortie = @{ uuid = [guid]::NewGuid().ToString(); magasin_id_magasin = $
                      beneficiaire = "Équipe gros œuvre A"; corps_etat = "GO" }
 Invoke-Api POST /api/mouvements $SaPropreSortie -Jeton $Gestionnaire -Attendu 201 | Out-Null
 Invoke-Api POST "/api/mouvements/$($SaPropreSortie.uuid)/validation" @{ decision = "ACCEPTE" } -Jeton $Gestionnaire -Attendu 403 -Motif SEPARATION_DES_TACHES
-Invoke-Api POST "/api/mouvements/$($SaPropreSortie.uuid)/validation" @{ decision = "REFUSE" } -Jeton $Admin -Attendu 400 -Motif DONNEES_INVALIDES
-Invoke-Api POST "/api/mouvements/$($SaPropreSortie.uuid)/validation" @{ decision = "REFUSE"; motif = "Quantité non justifiée" } -Jeton $Admin | Out-Null
+Invoke-Api POST "/api/mouvements/$($SaPropreSortie.uuid)/validation" @{ decision = "REFUSE" } -Jeton $Responsable -Attendu 400 -Motif DONNEES_INVALIDES
+Invoke-Api POST "/api/mouvements/$($SaPropreSortie.uuid)/validation" @{ decision = "REFUSE"; motif = "Quantité non justifiée" } -Jeton $Responsable | Out-Null
 ```
 
 Attendu : `403 SEPARATION_DES_TACHES` quand la gestionnaire valide sa
 propre sortie ; un refus sans motif est invalide (`400`) ; le refus motivé
-par l'administrateur passe (`200`).
+par le responsable technique passe (`200`).
 
 À savoir : une sortie refusée **reste déduite du stock** tant qu'elle n'est
 pas annulée (le registre des mouvements ne s'efface pas, RG-S8). C'est
@@ -664,7 +664,7 @@ $Annulation = Invoke-Api POST "/api/mouvements/$($Reception.uuid)/annulation" @{
 $Annulation | Format-List type_mouvement_code_type_mouvement, quantite_saisie, mouvement_annule_uuid
 Invoke-Api POST "/api/mouvements/$($Reception.uuid)/annulation" @{ motif = "encore" } -Jeton $Gestionnaire -Attendu 409 -Motif DEJA_ANNULE
 Invoke-Api POST "/api/mouvements/$([guid]::NewGuid())/annulation" @{ motif = "x" } -Jeton $Gestionnaire -Attendu 404
-Invoke-Api POST "/api/mouvements/$($SaPropreSortie.uuid)/annulation" @{ motif = "Sortie refusée : remise en stock" } -Jeton $Admin -Attendu 201 | Format-List type_mouvement_code_type_mouvement, quantite_saisie
+Invoke-Api POST "/api/mouvements/$($SaPropreSortie.uuid)/annulation" @{ motif = "Sortie refusée : remise en stock" } -Jeton $Magasinier -Attendu 201 | Format-List type_mouvement_code_type_mouvement, quantite_saisie
 (Invoke-Api GET "/api/magasins/$IdMagasin/stock" -Jeton $Gestionnaire | Where-Object { $_.article.code -eq "A0001" }).stock | Format-List quantite, niveau_alerte
 ```
 
@@ -750,7 +750,7 @@ $Fin = Invoke-Api GET $UrlInventaire -Jeton $Gestionnaire
 "Inventaire : $($Fin.statut)"
 $Ajustement = ($Fin.lignes | Where-Object article_id_article -eq $Ciment).uuid_ajustement
 Invoke-Api POST "/api/mouvements/$Ajustement/validation" @{ decision = "ACCEPTE" } -Jeton $Gestionnaire -Attendu 403 -Motif SEPARATION_DES_TACHES
-Invoke-Api POST "/api/mouvements/$Ajustement/validation" @{ decision = "ACCEPTE" } -Jeton $Admin | Out-Null
+Invoke-Api POST "/api/mouvements/$Ajustement/validation" @{ decision = "ACCEPTE" } -Jeton $Responsable | Out-Null
 ```
 
 Attendu : le magasinier n'a pas le droit de valider (`403`) ; la
@@ -759,7 +759,7 @@ refusée (`409 LIGNE_DEJA_TRAITEE`) ; une fois toutes les lignes acceptées,
 l'inventaire passe à `VALIDE`. L'ajustement de +10 du ciment (écart
 supérieur à 5 %) attend une seconde validation : la gestionnaire, qui l'a
 provoqué, ne peut pas la donner (`403 SEPARATION_DES_TACHES`) ;
-l'administrateur la donne (`200`).
+le responsable technique la donne (`200`).
 
 ---
 
