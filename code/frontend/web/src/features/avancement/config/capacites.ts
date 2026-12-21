@@ -1,28 +1,23 @@
 /*
-  Capacités du module avancement par rôle, et identité de l'utilisateur courant.
+  Capacités du module avancement — filtrage des actions d'écriture.
 
-  Même constat que pour le stock : les acteurs de terrain de la modélisation
-  (Technicien, Chef d'équipe, Chef de chantier) n'existent pas dans le jeu de
-  rôles du poste de pilotage web. Sur le web, le contrôle des étapes et la
-  déclaration de blocage sont donc portés par les rôles bureau. L'acquéreur
-  n'accède pas à ce module : il suit son logement dans l'espace acquéreur.
+  L'accès à l'écran est décidé par la matrice des droits (écrans). Ce fichier
+  ne règle que les actions, d'après les permissions d'API que le serveur
+  accorde au compte (droits effectifs de la session) : un bouton n'apparaît
+  que si le serveur acceptera l'action. Droits exigés par le serveur
+  (`domaines/avancement/api/vues.py`) :
+  - consulter le suivi, les étapes, l'historique : `api.avancement.lire` ;
+  - valider ou rejeter une étape à contrôle (EF-AVA-06) : `api.etapes.valider` ;
+  - déclarer une étape bloquée (EF-AVA-05) : `api.etapes.modifier`.
+  Sur le poste de pilotage, le responsable technique valide et déclare ; la
+  direction et le commercial consultent ; l'administrateur n'y a pas accès
+  (matrice 5.2).
 
-  Table déclarative, modifiable sans toucher aux écrans — préserve la modularité
-  et prépare des droits servis par l'API. L'accès à l'écran est décidé par la
-  matrice de `config/navigation` ; les valeurs ci-dessous suivent le tableau des
-  profils du cahier des charges.
+  Le contrôle « auteur ≠ validateur » (RG-D11) s'ajoute à ces capacités étape
+  par étape, à partir du compte connecté : le serveur le refuse aussi (403).
 */
 
-import type { Role } from '@/app/role-context'
-
-/**
- * Identité de l'utilisateur courant du poste de pilotage.
- *
- * En production, elle viendrait de la session authentifiée. Ici, une constante
- * de démonstration : elle sert au contrôle « auteur ≠ validateur » (RG-D11),
- * qui interdit de valider une étape qu'on a soi-même déclarée terminée.
- */
-export const ID_UTILISATEUR_COURANT = 'U-PILOTE'
+import { toutesAccordees, type VerifierPermission } from '@/features/auth/calculs/droits-session'
 
 export type CapacitesAvancement = {
   /** Consulter le suivi, les étapes, l'historique. */
@@ -33,29 +28,19 @@ export type CapacitesAvancement = {
   peutDeclarerBlocage: boolean
 }
 
-const AUCUNE: CapacitesAvancement = {
-  peutConsulter: false,
-  peutValider: false,
-  peutDeclarerBlocage: false,
-}
+/** Permissions exigées par le serveur pour chaque groupe d'actions. */
+export const PERMISSIONS_AVANCEMENT = {
+  consulter: ['api.avancement.lire'],
+  valider: ['api.etapes.valider'],
+  bloquer: ['api.etapes.modifier'],
+} as const
 
-const CAPACITES_AVANCEMENT_PAR_ROLE: Record<Role, CapacitesAvancement> = {
-  // Cahier des charges : gammes, affectation, validation, suivi des retards.
-  responsable_technique: { peutConsulter: true, peutValider: true, peutDeclarerBlocage: true },
-  // « Voir l'avancement et le stock, sans modifier » : corrigé, la direction ne
-  // valide plus d'étape (lecture seule stricte).
-  direction: { peutConsulter: true, peutValider: false, peutDeclarerBlocage: false },
-  // « Connaître l'avancement simplifié d'un logement » : corrigé, le commercial
-  // consulte (il n'avait aucun accès alors que le menu lui proposait l'écran).
-  commercial: { peutConsulter: true, peutValider: false, peutDeclarerBlocage: false },
-  // « Pas d'accès aux données métier » : corrigé, plus aucun accès.
-  administrateur: AUCUNE,
-  // Phase 2 : l'acquéreur suit son seul logement dans l'espace acquéreur.
-  acquereur: AUCUNE,
-}
-
-export function capacitesAvancementPourRole(role: Role): CapacitesAvancement {
-  return CAPACITES_AVANCEMENT_PAR_ROLE[role]
+export function capacitesAvancement(peut: VerifierPermission): CapacitesAvancement {
+  return {
+    peutConsulter: toutesAccordees(peut, PERMISSIONS_AVANCEMENT.consulter),
+    peutValider: toutesAccordees(peut, PERMISSIONS_AVANCEMENT.valider),
+    peutDeclarerBlocage: toutesAccordees(peut, PERMISSIONS_AVANCEMENT.bloquer),
+  }
 }
 
 export function estLectureSeuleAvancement(capacites: CapacitesAvancement): boolean {

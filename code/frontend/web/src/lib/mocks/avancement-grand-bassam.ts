@@ -14,7 +14,6 @@
   modélisation ne portant pas de lien stable vers la portée agrégée (§ 6.4).
 */
 
-import { ID_UTILISATEUR_COURANT } from '@/features/avancement/config/capacites'
 import {
   corpsEtatDemo,
   etapesModeleDemo,
@@ -158,6 +157,7 @@ function ajouterEvenement(
      * valeur positive simule une saisie mobile remontée en différé (RG-Y3).
      */
     delaiSynchroMinutes?: number
+    article?: string | null
   } = {},
 ): void {
   compteurEvenement += 1
@@ -180,8 +180,16 @@ function ajouterEvenement(
     nom_auteur: auteur.nom,
     est_delegation: options.delegation ?? false,
     motif_blocage_code_motif: options.motif ?? null,
+    article_id_article: options.article ?? null,
   })
 }
+
+/**
+ * Compte du responsable technique de démonstration (`k.n-guessan`,
+ * auth-grand-bassam) : il a déclaré une étape du premier logement, qu'il ne
+ * peut donc pas valider lui-même (RG-D11).
+ */
+const RESPONSABLE_DEMO = { id: 'USR-003', nom: "Koffi N'Guessan" }
 
 // Construction déterministe des douze logements et de leurs étapes.
 for (let i = 0; i < 12; i += 1) {
@@ -246,12 +254,12 @@ for (let i = 0; i < 12; i += 1) {
         delaiSynchroMinutes: 20,
       })
       if (variante === 0 && modele.controleRequis) {
-        // Déclarée terminée, en attente de contrôle. Corrigé : seul le premier
-        // logement est déclaré par l'utilisateur courant (illustration de
-        // RG-D11, validation refusée) ; les autres le sont par un technicien et
+        // Déclarée terminée, en attente de contrôle. Seul le premier logement
+        // est déclaré par le responsable technique de démonstration
+        // (illustration de RG-D11 : il ne peut pas la valider) ; les autres le sont par un technicien et
         // restent validables. Avant, toutes les étapes à valider étaient
         // auto-déclarées : aucune validation n'était possible dans la démo.
-        const declarant = i === 0 ? { id: ID_UTILISATEUR_COURANT, nom: 'Vous' } : tech
+        const declarant = i === 0 ? RESPONSABLE_DEMO : tech
         const dDecl = ajouterJours(horodateBase, 1)
         base.statut = 'TERMINEE_DECLAREE'
         base.dateFinDeclaree = dateSeule(dDecl)
@@ -430,19 +438,47 @@ function trouverEtape(idEtape: string): EtapeRecord | undefined {
   return toutesLesEtapes().find((record) => record.idEtape === idEtape)
 }
 
-/** Valide ou rejette une étape (EF-AVA-06) et journalise la transition. */
+/** Auteur d'une écriture simulée : le compte de la session. */
+export type ActeurAvancement = { id: string; nom: string }
+
+/** Issue d'une écriture : l'événement créé, ou le refus au format du serveur. */
+export type ResultatAvancement =
+  | { ok: true; evenement: EvenementExecutionDto }
+  | { ok: false; statut: number; corps: { motif: string; message: string } }
+
+function refus(statut: number, motif: string, message: string): ResultatAvancement {
+  return { ok: false, statut, corps: { motif, message } }
+}
+
+function dernierEvenement(idEtape: string): ResultatAvancement {
+  const evenement = listerEvenementsEtape(idEtape)[0]
+  return evenement ? { ok: true, evenement } : refus(404, 'INTROUVABLE', 'Étape introuvable.')
+}
+
+/**
+ * Valide (ACCEPTE) ou rejette (REFUSE) une étape à contrôle (EF-AVA-06), avec
+ * les refus du serveur : 409 si l'étape n'attend pas de contrôle, 403 si le
+ * valideur l'a déclarée lui-même (RG-D11).
+ */
 export function appliquerValidation(
   idEtape: string,
-  decision: 'valider' | 'rejeter',
+  decision: string,
   motif: string | null,
-): EvenementExecutionDto | null {
+  valideur: ActeurAvancement,
+): ResultatAvancement {
   const record = trouverEtape(idEtape)
   if (!record || record.statut !== 'TERMINEE_DECLAREE') {
-    return null
+    return refus(409, 'DECISION_IMPOSSIBLE', "Cette étape n'attend pas de contrôle.")
+  }
+  if (record.idAuteurDeclaration === valideur.id) {
+    return refus(
+      403,
+      'SEPARATION_DES_TACHES',
+      'Vous avez déclaré cette étape : une autre personne doit la contrôler.',
+    )
   }
   const horodatage = new Date()
-  const valideur = { id: ID_UTILISATEUR_COURANT, nom: 'Vous' }
-  if (decision === 'valider') {
+  if (decision === 'ACCEPTE') {
     record.statut = 'VALIDEE'
     record.dateValidation = horodatage.toISOString()
     ajouterEvenement(idEtape, 'TERMINEE_DECLAREE', 'VALIDEE', horodatage, valideur)
@@ -455,32 +491,39 @@ export function appliquerValidation(
       commentaire: motif,
     })
   }
-  return listerEvenementsEtape(idEtape)[0] ?? null
+  return dernierEvenement(idEtape)
 }
 
-/** Déclare une étape bloquée (EF-AVA-05) et journalise la transition. */
+/**
+ * Déclare une étape bloquée (EF-AVA-05) : 409 hors « à faire » / « en cours »,
+ * 400 si le motif exige l'article manquant et qu'il n'est pas indiqué (RG-A10).
+ */
 export function appliquerBlocage(
   idEtape: string,
   codeMotif: string,
   commentaire: string | null,
-): EvenementExecutionDto | null {
+  idArticle: string | null,
+  auteur: ActeurAvancement,
+): ResultatAvancement {
   const record = trouverEtape(idEtape)
   if (!record || (record.statut !== 'EN_COURS' && record.statut !== 'A_FAIRE')) {
-    return null
+    return refus(409, 'TRANSITION_IMPOSSIBLE', 'Impossible de bloquer une étape à ce statut.')
   }
-  const horodatage = new Date()
+  const motif = MOTIFS_BLOCAGE.find(
+    (candidat) => candidat.code_motif === codeMotif && candidat.actif,
+  )
+  if (!motif) {
+    return refus(400, 'DONNEE_INVALIDE', "Ce motif de blocage n'existe pas.")
+  }
+  if (motif.requiert_article && !idArticle) {
+    return refus(400, 'DONNEE_INVALIDE', "Indiquez l'article qui manque.")
+  }
   const avant = record.statut
   record.statut = 'BLOQUEE'
-  ajouterEvenement(
-    idEtape,
-    avant,
-    'BLOQUEE',
-    horodatage,
-    { id: ID_UTILISATEUR_COURANT, nom: 'Vous' },
-    {
-      motif: codeMotif,
-      commentaire,
-    },
-  )
-  return listerEvenementsEtape(idEtape)[0] ?? null
+  ajouterEvenement(idEtape, avant, 'BLOQUEE', new Date(), auteur, {
+    motif: codeMotif,
+    commentaire,
+    article: idArticle,
+  })
+  return dernierEvenement(idEtape)
 }

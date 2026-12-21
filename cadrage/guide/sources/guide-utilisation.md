@@ -141,6 +141,19 @@ bloquées et en retard. L'onglet **Suivi par logement** se filtre par zone
 ses étapes. L'onglet **À valider** liste les étapes déclarées terminées qui
 attendent un contrôle.
 
+Dans la fiche d'une étape, le responsable technique peut :
+- **Valider l'étape** ou la **Rejeter** avec un motif (elle repart « en
+  cours »). Celui qui a déclaré l'étape terminée ne peut pas la valider
+  lui-même : l'écran l'indique et le serveur le refuse aussi.
+- **Déclarer cette étape bloquée** (étape à faire ou en cours), avec un motif.
+  Pour un **manque de matériel**, l'article manquant est obligatoire : le
+  gestionnaire de stock est prévenu.
+
+L'historique de l'étape indique, pour une déclaration faite par un chef pour
+le compte d'un technicien, « *auteur* pour *technicien* ». Si le serveur
+refuse une action (étape déjà traitée, séparation des tâches), son message
+s'affiche tel quel.
+
 <figure><img src="images/web/03-avancement.png"><figcaption>Avancement des travaux.</figcaption></figure>
 
 ### 3.5 Journal d'exécution

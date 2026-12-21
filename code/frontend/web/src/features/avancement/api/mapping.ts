@@ -3,6 +3,7 @@
 */
 
 import type {
+  DecisionControle,
   EvenementExecution,
   LigneEtape,
   LigneLogement,
@@ -13,6 +14,7 @@ import type {
   Zone,
 } from '@/features/avancement/types'
 import type {
+  DecisionEtapeDb,
   EvenementExecutionDto,
   LigneEtapeDto,
   LigneLogementDto,
@@ -101,8 +103,20 @@ export function mapperEvenement(dto: EvenementExecutionDto): EvenementExecution 
     idAuteur: dto.utilisateur_id_utilisateur,
     nomAuteur: dto.nom_auteur,
     estDelegation: dto.est_delegation,
+    nomPourLeCompteDe: dto.nom_pour_le_compte_de ?? null,
     codeMotifBlocage: dto.motif_blocage_code_motif,
+    idArticle: dto.article_id_article ?? null,
   }
+}
+
+const DECISION_VERS_DB: Record<DecisionControle, DecisionEtapeDb> = {
+  valider: 'ACCEPTE',
+  rejeter: 'REFUSE',
+}
+
+/** Décision du domaine vers la valeur attendue par le serveur (I-30). */
+export function decisionEtapeVersDb(decision: DecisionControle): DecisionEtapeDb {
+  return DECISION_VERS_DB[decision]
 }
 
 export function mapperMotifBlocage(dto: MotifBlocageDto): MotifBlocage {

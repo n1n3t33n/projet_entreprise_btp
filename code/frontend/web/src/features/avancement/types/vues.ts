@@ -70,6 +70,8 @@ export type DeclarationBlocage = {
   idEtape: string
   codeMotif: string
   commentaire: string | null
+  /** Article manquant, exigé par un motif qui le requiert (RG-A10). */
+  idArticle: string | null
 }
 
 /** Critères de filtrage du suivi par logement. */

@@ -107,7 +107,10 @@ export type EvenementExecution = {
   idAuteur: string
   nomAuteur: string
   estDelegation: boolean
+  /** Nom du technicien pour qui le chef a déclaré (RG-A9), sinon `null`. */
+  nomPourLeCompteDe: string | null
   codeMotifBlocage: string | null
+  idArticle: string | null
 }
 
 /** Motif de blocage (CL-3b `MotifBlocage`). */

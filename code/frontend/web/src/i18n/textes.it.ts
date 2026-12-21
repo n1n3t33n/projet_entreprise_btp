@@ -828,4 +828,10 @@ export const TEXTES_IT: Record<string, string> = {
     'Approvare rettifica la giacenza; rifiutare rimanda la riga al conteggio. Chi ha contato non approva.',
   'Toutes les lignes de cet inventaire sont traitées.':
     'Tutte le righe di questo inventario sono state trattate.',
+  // Avancement branché (F-13)
+  'Choisir l’article manquant.': 'Scegliere l’articolo mancante.',
+  'Article manquant': 'Articolo mancante',
+  '— Choisir un article —': '— Scegliere un articolo —',
+  'Facultatif.': 'Facoltativo.',
+  ' pour {0}': ' per {0}',
 }

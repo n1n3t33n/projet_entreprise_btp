@@ -270,3 +270,52 @@ test.describe('stock : écarts d’inventaire (matrice 5.2)', () => {
     await expect(page.getByRole('tab', { name: 'Écarts d’inventaire' })).toHaveCount(0)
   })
 })
+
+test.describe('avancement : contrôle et blocage (F-13)', () => {
+  test('le responsable technique valide une étape, mais pas celle qu’il a déclarée', async ({
+    page,
+  }) => {
+    await seConnecter(page, COMPTES.responsableTechnique)
+    await page.goto('/avancement/a-valider')
+
+    // Sa propre déclaration : la séparation des tâches lui interdit de valider (RG-D11).
+    const sienne = page.getByRole('row').filter({ hasText: "Koffi N'Guessan" })
+    await sienne.getByRole('button', { name: 'Examiner' }).click()
+    await expect(page.getByText(/vous ne pouvez pas la valider vous-même/)).toBeVisible()
+    await expect(page.getByRole('button', { name: "Valider l'étape" })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Fermer' }).first().click()
+
+    const autre = page
+      .getByRole('row')
+      .filter({ hasNotText: "Koffi N'Guessan" })
+      .filter({ has: page.getByRole('button', { name: 'Examiner' }) })
+      .first()
+    await autre.getByRole('button', { name: 'Examiner' }).click()
+    await page.getByRole('button', { name: "Valider l'étape" }).click()
+    await expect(page.getByText('Étape validée')).toBeVisible()
+  })
+
+  test('un blocage « manque de matériel » exige l’article manquant (RG-A10)', async ({ page }) => {
+    await seConnecter(page, COMPTES.responsableTechnique)
+    await page.goto('/avancement')
+    await page.getByRole('button', { name: 'Détail' }).first().click()
+
+    const tiroir = page.getByRole('dialog')
+    // Une étape « à faire » ou « en cours » peut être déclarée bloquée.
+    const enCours = tiroir
+      .getByRole('row')
+      .filter({ hasText: /À faire|En cours/ })
+      .first()
+    await enCours.getByRole('button', { name: 'Détail' }).click()
+    await tiroir.getByRole('button', { name: 'Déclarer cette étape bloquée' }).click()
+    await tiroir.getByLabel('Motif du blocage').selectOption('MANQUE_MATERIEL')
+    await tiroir.getByRole('button', { name: 'Déclarer bloquée' }).click()
+    await expect(tiroir.getByText('Choisir l’article manquant.')).toBeVisible()
+
+    const article = tiroir.getByLabel('Article manquant')
+    await expect(article.locator('option')).not.toHaveCount(1)
+    await article.selectOption({ index: 1 })
+    await tiroir.getByRole('button', { name: 'Déclarer bloquée' }).click()
+    await expect(page.getByText('Étape déclarée bloquée')).toBeVisible()
+  })
+})
