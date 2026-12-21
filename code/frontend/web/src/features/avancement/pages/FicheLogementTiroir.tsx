@@ -8,9 +8,11 @@
   son détail, avec un retour. Les formulaires de rejet et de blocage sont en
   ligne dans le détail — pas de fenêtre empilée sur le tiroir.
 
-  Le contrôle auteur ≠ validateur (RG-D11) est appliqué ici : on ne peut pas
-  valider une étape qu'on a soi-même déclarée terminée, même avec le rôle
-  validateur.
+  Le contrôle auteur ≠ validateur (RG-D11) est appliqué ici, à partir du
+  compte connecté : on ne peut pas valider une étape qu'on a soi-même déclarée
+  terminée, même avec le droit de valider (le serveur le refuse aussi, 403).
+  Un blocage « manque de matériel » exige l'article manquant (RG-A10).
+  Les refus du serveur (403, 409) s'affichent avec leur message.
 */
 
 import { useMemo, useState, type FormEvent } from 'react'
@@ -35,10 +37,11 @@ import {
   validerEtape,
 } from '@/features/avancement/api'
 import { useRequete, type EtatRequete } from '@/lib/hooks/useRequete'
-import {
-  ID_UTILISATEUR_COURANT,
-  type CapacitesAvancement,
-} from '@/features/avancement/config/capacites'
+import { useSession } from '@/app/session-context'
+import type { CapacitesAvancement } from '@/features/avancement/config/capacites'
+import { listerArticles } from '@/features/referentiels/api'
+import type { ArticleVue } from '@/features/referentiels/types'
+import { messageErreurApi } from '@/lib/api/erreurs'
 import { formatDate, formatDateHeure } from '@/lib/format'
 import { LIBELLE_STATUT_ETAPE, TON_STATUT_ETAPE } from '@/features/avancement/presentation/libelles'
 import type { EvenementExecution, LigneEtape, MotifBlocage } from '@/features/avancement/types'
@@ -250,10 +253,21 @@ function DetailEtape({ etape, capacites, motifs, onRetour, onAction }: DetailEta
   const [motifRejet, setMotifRejet] = useState('')
   const [codeBlocage, setCodeBlocage] = useState('')
   const [commentaireBlocage, setCommentaireBlocage] = useState('')
+  const [idArticle, setIdArticle] = useState('')
   const [erreur, setErreur] = useState<string | null>(null)
   const [enCours, setEnCours] = useState(false)
+  const { session } = useSession()
 
-  const estAuteur = etape.idAuteurDeclaration === ID_UTILISATEUR_COURANT
+  const motifChoisi = motifs.find((motif) => motif.codeMotif === codeBlocage)
+  const articleRequis = motifChoisi?.requiertArticle ?? false
+  // Le catalogue n'est demandé que si le motif choisi exige un article.
+  const articlesEtat = useRequete(
+    () => (articleRequis ? listerArticles() : Promise.resolve<ArticleVue[]>([])),
+    [articleRequis],
+  )
+
+  const estAuteur =
+    etape.idAuteurDeclaration !== null && etape.idAuteurDeclaration === session?.utilisateur.id
   const peutEtreValidee = etape.statut === 'terminee_declaree' && etape.controleRequis
   const peutEtreBloquee = etape.statut === 'en_cours' || etape.statut === 'a_faire'
   const motifsActifs = motifs.filter((motif) => motif.actif)
@@ -268,7 +282,7 @@ function DetailEtape({ etape, capacites, motifs, onRetour, onAction }: DetailEta
       afficherToast({
         ton: 'danger',
         titre: tr('La validation a échoué'),
-        message: erreurAppel instanceof Error ? erreurAppel.message : undefined,
+        message: messageErreurApi(erreurAppel),
       })
     } finally {
       setEnCours(false)
@@ -295,7 +309,7 @@ function DetailEtape({ etape, capacites, motifs, onRetour, onAction }: DetailEta
       afficherToast({
         ton: 'danger',
         titre: tr('Le rejet a échoué'),
-        message: erreurAppel instanceof Error ? erreurAppel.message : undefined,
+        message: messageErreurApi(erreurAppel),
       })
     } finally {
       setEnCours(false)
@@ -308,6 +322,10 @@ function DetailEtape({ etape, capacites, motifs, onRetour, onAction }: DetailEta
       setErreur(tr('Choisir un motif de blocage.'))
       return
     }
+    if (articleRequis && idArticle === '') {
+      setErreur(tr('Choisir l’article manquant.'))
+      return
+    }
     setErreur(null)
     setEnCours(true)
     try {
@@ -315,6 +333,7 @@ function DetailEtape({ etape, capacites, motifs, onRetour, onAction }: DetailEta
         idEtape: etape.idEtape,
         codeMotif: codeBlocage,
         commentaire: commentaireBlocage.trim() === '' ? null : commentaireBlocage.trim(),
+        idArticle: articleRequis ? idArticle : null,
       })
       afficherToast({ ton: 'succes', titre: tr('Étape déclarée bloquée') })
       onAction()
@@ -322,7 +341,7 @@ function DetailEtape({ etape, capacites, motifs, onRetour, onAction }: DetailEta
       afficherToast({
         ton: 'danger',
         titre: tr('La déclaration a échoué'),
-        message: erreurAppel instanceof Error ? erreurAppel.message : undefined,
+        message: messageErreurApi(erreurAppel),
       })
     } finally {
       setEnCours(false)
@@ -435,7 +454,28 @@ function DetailEtape({ etape, capacites, motifs, onRetour, onAction }: DetailEta
                   </Select>
                 )}
               </FormField>
-              <FormField libelle={tr('Commentaire')} aide="Facultatif.">
+              {articleRequis && (
+                <FormField libelle={tr('Article manquant')} requis>
+                  {(champ) => (
+                    <Select
+                      {...champ}
+                      value={idArticle}
+                      disabled={articlesEtat.statut === 'chargement'}
+                      onChange={(e) => setIdArticle(e.target.value)}
+                    >
+                      <option value="">{tr('— Choisir un article —')}</option>
+                      {(articlesEtat.donnees ?? [])
+                        .filter((article) => article.actif)
+                        .map((article) => (
+                          <option key={article.id} value={article.id}>
+                            {article.code} · {article.designation}
+                          </option>
+                        ))}
+                    </Select>
+                  )}
+                </FormField>
+              )}
+              <FormField libelle={tr('Commentaire')} aide={tr('Facultatif.')}>
                 {(champ) => (
                   <Input
                     {...champ}
@@ -510,6 +550,7 @@ function HistoriqueEtape({
               </p>
               <p className="text-xs text-texte-secondaire">
                 {formatDateHeure(evenement.horodatageServeur)} · {evenement.nomAuteur}
+                {evenement.nomPourLeCompteDe && tr(' pour {0}', { 0: evenement.nomPourLeCompteDe })}
               </p>
               {evenement.commentaire && (
                 <p className="mt-0.5 text-xs text-texte">« {evenement.commentaire} »</p>

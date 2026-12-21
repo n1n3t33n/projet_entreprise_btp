@@ -14,6 +14,10 @@ import { capacitesGammes } from '@/features/gammes/config/capacites'
 import { capacitesParametrage } from '@/features/parametrage/config/capacites'
 import { capacitesReferentiels } from '@/features/referentiels/config/capacites'
 import { capacitesStock, estLectureSeule } from '@/features/stock/config/capacites'
+import {
+  capacitesAvancement,
+  estLectureSeuleAvancement,
+} from '@/features/avancement/config/capacites'
 import { PERMISSIONS_API_PAR_ROLE } from '@/lib/mocks/permissions-api-grand-bassam'
 
 const peut = (role: string) => verificateurPermissions(PERMISSIONS_API_PAR_ROLE[role] ?? [])
@@ -139,5 +143,28 @@ describe('capacités du stock (F-12)', () => {
     const stock = capacitesStock(peut('CHEF_CHANTIER'))
     expect(stock.peutValider).toBe(true)
     expect(stock.peutValiderEcarts).toBe(false)
+  })
+})
+
+describe('capacités de l’avancement (F-13)', () => {
+  it('le responsable technique valide les étapes et déclare un blocage', () => {
+    expect(capacitesAvancement(peut('RESPONSABLE_TECHNIQUE'))).toEqual({
+      peutConsulter: true,
+      peutValider: true,
+      peutDeclarerBlocage: true,
+    })
+  })
+
+  it('la direction et le commercial consultent sans agir', () => {
+    for (const role of ['DIRECTION', 'COMMERCIAL']) {
+      const capacites = capacitesAvancement(peut(role))
+      expect(capacites.peutConsulter).toBe(true)
+      expect(estLectureSeuleAvancement(capacites)).toBe(true)
+    }
+  })
+
+  it('l’administrateur et l’acquéreur n’ont pas l’avancement (matrice 5.2)', () => {
+    expect(capacitesAvancement(peut('ADMINISTRATEUR')).peutConsulter).toBe(false)
+    expect(capacitesAvancement(peut('ACQUEREUR')).peutConsulter).toBe(false)
   })
 })

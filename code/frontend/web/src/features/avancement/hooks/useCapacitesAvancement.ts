@@ -1,14 +1,14 @@
 /*
-  Capacités du module avancement pour le rôle actuellement sélectionné.
+  Capacités du module avancement pour le compte connecté. Les écrans appellent
+  ce crochet et ne lisent jamais les permissions brutes.
 */
 
-import { useRole } from '@/app/role-context'
+import { usePeut } from '@/features/auth/hooks/usePeut'
 import {
-  capacitesAvancementPourRole,
+  capacitesAvancement,
   type CapacitesAvancement,
 } from '@/features/avancement/config/capacites'
 
 export function useCapacitesAvancement(): CapacitesAvancement {
-  const { role } = useRole()
-  return capacitesAvancementPourRole(role)
+  return capacitesAvancement(usePeut())
 }

@@ -62,8 +62,16 @@ export type EvenementExecutionDto = {
   utilisateur_id_utilisateur: string
   nom_auteur: string
   est_delegation: boolean
+  /** Technicien pour le compte duquel le chef a déclaré (RG-A9), sinon `null`. */
+  pour_le_compte_de_id_utilisateur?: string | null
+  nom_pour_le_compte_de?: string | null
   motif_blocage_code_motif: string | null
+  /** Article manquant d'un blocage « manque de matériel » (RG-A10). */
+  article_id_article?: string | null
 }
+
+/** Décision servie au serveur (`DECISIONS` du domaine avancement). */
+export type DecisionEtapeDb = 'ACCEPTE' | 'REFUSE'
 
 export type MotifBlocageDto = {
   code_motif: string

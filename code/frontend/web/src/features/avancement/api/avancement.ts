@@ -24,6 +24,7 @@ import type {
   ZoneDto,
 } from '@/features/avancement/api/dto'
 import {
+  decisionEtapeVersDb,
   mapperEvenement,
   mapperLigneEtape,
   mapperLigneLogement,
@@ -77,7 +78,7 @@ export async function listerMotifsBlocage(): Promise<MotifBlocage[]> {
 /** Valide ou rejette une étape à contrôle (EF-AVA-06). Renvoie l'événement créé. */
 export async function validerEtape(decision: DecisionValidationEtape): Promise<EvenementExecution> {
   const reponse = await http.post<EvenementExecutionDto>(`/etapes/${decision.idEtape}/validation`, {
-    decision: decision.decision,
+    decision: decisionEtapeVersDb(decision.decision),
     motif: decision.motif,
   })
   return mapperEvenement(reponse.data)
@@ -90,6 +91,7 @@ export async function declarerBlocage(
   const reponse = await http.post<EvenementExecutionDto>(`/etapes/${declaration.idEtape}/blocage`, {
     code_motif: declaration.codeMotif,
     commentaire: declaration.commentaire,
+    article_id_article: declaration.idArticle,
   })
   return mapperEvenement(reponse.data)
 }

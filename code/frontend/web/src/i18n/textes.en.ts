@@ -817,4 +817,10 @@ export const TEXTES_EN: Record<string, string> = {
     'Approving adjusts the stock; rejecting sends the line back to counting. The person who counted does not approve.',
   'Toutes les lignes de cet inventaire sont traitées.':
     'All lines of this inventory are processed.',
+  // Avancement branché (F-13)
+  'Choisir l’article manquant.': 'Choose the missing item.',
+  'Article manquant': 'Missing item',
+  '— Choisir un article —': '— Choose an item —',
+  'Facultatif.': 'Optional.',
+  ' pour {0}': ' for {0}',
 }
