@@ -7,7 +7,13 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chargerDroits, enregistrerDroits } from '@/features/admin/api'
-import { ErreurConnexion, creerCompte, lireMesDroits, seConnecter } from '@/features/auth/api'
+import {
+  ErreurConnexion,
+  creerCompte,
+  listerAcquereurs,
+  lireMesDroits,
+  seConnecter,
+} from '@/features/auth/api'
 import { corpsErreurApi } from '@/lib/api/erreurs'
 import { http } from '@/lib/api/http'
 import { definirJeton, siSessionExpiree } from '@/lib/api/jeton'
@@ -136,8 +142,36 @@ describe('matrice et comptes', () => {
         role: 'technicien',
         idPerimetre: 'PER-CH-GB',
         statut: 'actif',
+        idAcquereur: null,
       }),
     )
     expect(corpsErreurApi(echec)?.details?.mot_de_passe).toHaveLength(1)
+  })
+
+  it('refuse de rattacher un acquéreur qui a déjà un compte (RG-D10)', async () => {
+    const echec = await echecDe(
+      creerCompte({
+        identifiant: 'second.compte',
+        nom: 'Diallo',
+        prenom: 'Mariam',
+        fonction: '',
+        role: 'acquereur',
+        idPerimetre: 'PER-CH-GB',
+        statut: 'actif',
+        idAcquereur: 'ACQ-A01',
+        motDePasse: 'Logement-A01-2026',
+      }),
+    )
+    expect(corpsErreurApi(echec)?.details?.acquereur_id_acquereur).toEqual([
+      'Cet acquéreur a déjà un compte.',
+    ])
+  })
+
+  it('liste les acquéreurs avec le compte qui leur est rattaché', async () => {
+    const acquereurs = await listerAcquereurs()
+    expect(acquereurs.map((a) => [a.numeroLogement, a.idCompte])).toEqual([
+      ['A01', 'USR-005'],
+      ['B02', null],
+    ])
   })
 })

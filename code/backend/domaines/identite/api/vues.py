@@ -161,6 +161,19 @@ class VuePerimetres(APIView):
         return Response(s.PerimetreSerializer(perimetres, many=True).data)
 
 
+class VueAcquereurs(APIView):
+    """GET /api/auth/acquereurs : acquéreurs auxquels rattacher un compte
+    acquéreur (F-16), avec le compte déjà rattaché. Même droit que la liste
+    des comptes : c'est un choix du formulaire de compte."""
+
+    permission_classes = [IsAuthenticated, ADroit(MODULE_API, "comptes", ACTION_LIRE)]
+
+    @extend_schema(responses={200: s.AcquereurARattacherSerializer(many=True), **ERREURS})
+    def get(self, request: Request) -> Response:
+        acquereurs = selecteur_comptes.acquereurs_a_rattacher()
+        return Response(s.AcquereurARattacherSerializer(acquereurs, many=True).data)
+
+
 def _saisie(donnees: dict[str, Any]) -> service_comptes.SaisieCompte:
     return service_comptes.SaisieCompte(
         identifiant=donnees["identifiant"],

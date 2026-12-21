@@ -40,13 +40,25 @@ export async function listerNotifications(): Promise<Notification[]> {
   return reponse.data.map(mapperNotification)
 }
 
+/**
+ * Événement de fenêtre émis après chaque lecture : la cloche se remet à jour
+ * aussitôt, même quand la lecture vient d'un autre écran (espace acquéreur).
+ */
+export const EVENEMENT_LECTURE_NOTIFICATIONS = 'chantiersync:notifications-lues'
+
+function signalerLecture(): void {
+  window.dispatchEvent(new Event(EVENEMENT_LECTURE_NOTIFICATIONS))
+}
+
 /** Marque une notification comme lue. */
 export async function marquerLue(idNotification: string): Promise<void> {
   await http.post(`/notifications/${idNotification}/lecture`)
+  signalerLecture()
 }
 
 /** Marque toutes les notifications comme lues ; renvoie le nombre traité. */
 export async function marquerToutesLues(): Promise<number> {
   const reponse = await http.post<LectureGroupeeDto>('/notifications/lecture')
+  signalerLecture()
   return reponse.data.nombre
 }

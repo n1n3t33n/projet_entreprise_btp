@@ -160,6 +160,16 @@ class PerimetreSerializer(serializers.Serializer):  # type: ignore[type-arg]
     libelle = serializers.CharField()
 
 
+class AcquereurARattacherSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    """Choix d'acquéreur pour un compte acquéreur (F-16)."""
+
+    id_acquereur = serializers.UUIDField()
+    nom = serializers.CharField()
+    prenom = serializers.CharField()
+    numero_logement = serializers.CharField(source="logement.numero")
+    id_compte = serializers.UUIDField(allow_null=True)
+
+
 class CompteEntreeSerializer(serializers.Serializer):  # type: ignore[type-arg]
     """Corps de POST/PUT /auth/comptes. ``mot_de_passe`` est un ajout
     (arbitrage Q12) : obligatoire à la création, facultatif ensuite."""

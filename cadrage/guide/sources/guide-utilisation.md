@@ -290,7 +290,10 @@ Réservé à l'administrateur, en sept onglets.
 
 **Comptes utilisateurs** — créer un compte (**Nouveau compte**), le
 modifier ou le désactiver. Chaque compte a un rôle et un périmètre (tout le
-programme, un chantier, un magasin, ou un logement pour un acquéreur).
+programme, un chantier ou un magasin). Un compte **acquéreur** se rattache
+en plus à son acquéreur (champ **Acquéreur rattaché**) : c'est ce lien qui
+lui ouvre le logement acheté, et lui seul. Un acquéreur n'a qu'un compte :
+la liste ne propose que les acquéreurs qui n'en ont pas encore.
 
 <figure><img src="images/web/10-administration.png"><figcaption>Comptes utilisateurs.</figcaption></figure>
 
@@ -336,8 +339,9 @@ donnée de stock ou d'avancement détaillée n'y apparaît.
 
 L'acquéreur ne voit que **son logement** : l'avancement global (validé et
 annoncé), la livraison prévue et la liste des grandes étapes avec la date à
-laquelle chacune a été franchie. Il est prévenu à chaque étape validée. Il
-ne voit jamais les noms des ouvriers, les commentaires internes ni les
+laquelle chacune a été franchie. Il est prévenu à chaque étape validée
+(carte **Étapes franchies** et cloche) ; **Marquer comme lue** retire la
+mention « Nouveau ». Il ne voit jamais les noms des ouvriers, les commentaires internes ni les
 motifs de blocage.
 
 <figure><img src="images/web/15-espace-acquereur.png"><figcaption>Espace acquéreur de Mariam Diallo (logement A01).</figcaption></figure>

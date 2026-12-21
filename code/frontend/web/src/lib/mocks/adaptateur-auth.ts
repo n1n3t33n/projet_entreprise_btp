@@ -6,7 +6,9 @@
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import {
   creerCompteMock,
+  listerAcquereursMock,
   listerComptes,
+  refusRattachement,
   listerPerimetres,
   modifierCompteMock,
   profilMock,
@@ -77,19 +79,25 @@ export function routerAuth(config: InternalAxiosRequestConfig): AxiosResponse<un
     return reponse(config, listerPerimetres())
   }
 
+  if (methode === 'get' && url === '/auth/acquereurs') {
+    return reponse(config, listerAcquereursMock())
+  }
+
   if (methode === 'get' && url === '/auth/comptes') {
     return reponse(config, listerComptes())
   }
 
   if (methode === 'post' && url === '/auth/comptes') {
     const corps = corpsJson(config)
-    const refus = refusMotDePasse(corps, true)
+    const refus = refusMotDePasse(corps, true) ?? refusRattachement(corps, null)
     return refus ? echec(config, refus, 400) : reponse(config, creerCompteMock(corps), 201)
   }
 
   const compteMatch = url.match(/^\/auth\/comptes\/([^/]+)$/)
   if (methode === 'put' && compteMatch) {
-    const refus = refusMotDePasse(corpsJson(config), false)
+    const refus =
+      refusMotDePasse(corpsJson(config), false) ??
+      refusRattachement(corpsJson(config), compteMatch[1] ?? null)
     if (refus) {
       return echec(config, refus, 400)
     }

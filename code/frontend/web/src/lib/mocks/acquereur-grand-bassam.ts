@@ -4,8 +4,8 @@
   Le logement A01 du chantier de Grand-Bassam, tel qu'un acquéreur le verrait :
   quelques étapes à différents stades, un avancement global, et les
   notifications d'étapes franchies. Le serveur scope normalement ces données au
-  logement du compte connecté (périmètre PER-LOG-A01 du compte acquéreur du jeu
-  d'essai) ; la simulation renvoie directement ce logement, sans paramètre.
+  logement de l'acquéreur rattaché au compte connecté (Q-AY) ; la simulation
+  renvoie directement ce logement, sans paramètre.
 
   Les statuts et couleurs reprennent le vocabulaire du module avancement, pour
   que l'acquéreur voie les mêmes états que le pilotage, en version simplifiée.
@@ -89,4 +89,20 @@ export function logementAcquereur(): AvancementLogementDto {
 
 export function notificationsAcquereur(): NotificationAcquereurDto[] {
   return NOTIFICATIONS
+}
+
+/**
+ * Marque lue une notification d'étape franchie (ou toutes si `null`) :
+ * POST /notifications/…/lecture, partagé avec la cloche. Rend le nombre traité.
+ */
+export function marquerNotificationsAcquereurLues(idNotification: string | null): number {
+  let nombre = 0
+  NOTIFICATIONS.forEach((notification, index) => {
+    const visee = idNotification === null || notification.id_notification === idNotification
+    if (visee && !notification.lue) {
+      NOTIFICATIONS[index] = { ...notification, lue: true }
+      nombre += 1
+    }
+  })
+  return nombre
 }

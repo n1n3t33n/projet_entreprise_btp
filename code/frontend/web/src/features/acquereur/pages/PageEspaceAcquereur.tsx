@@ -11,9 +11,10 @@
   (EF-AUT-02). L'écran ne propose donc aucun choix de logement.
 */
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { BellRinging, HouseLine } from '@phosphor-icons/react'
 import {
+  Button,
   Card,
   type ColonneTable,
   EtatErreur,
@@ -21,11 +22,14 @@ import {
   JaugeProgression,
   StatusPill,
   Table,
+  useToast,
 } from '@/components/ui'
 import { EnTetePage } from '@/components/templates'
 import { chargerAvancementLogement, chargerNotificationsAcquereur } from '@/features/acquereur/api'
 import { ParcoursLogement } from '@/features/acquereur/components/ParcoursLogement'
 import { LIBELLE_STATUT_ETAPE, TON_STATUT_ETAPE } from '@/features/avancement/presentation/libelles'
+import { marquerLue } from '@/features/notifications'
+import { messageErreurApi } from '@/lib/api/erreurs'
 import { formatDate } from '@/lib/format'
 import { useRequete } from '@/lib/hooks/useRequete'
 import type { EtapeAcquereur } from '@/features/acquereur/types/domaine'
@@ -35,6 +39,25 @@ import { IllustrationChantier } from '@/components/illustrations'
 export function PageEspaceAcquereur() {
   const logementEtat = useRequete(chargerAvancementLogement, [])
   const notificationsEtat = useRequete(chargerNotificationsAcquereur, [])
+  const { afficherToast } = useToast()
+  const [lectureEnCours, setLectureEnCours] = useState<string | null>(null)
+
+  // Lue par POST /notifications/{id}/lecture, comme dans la cloche (F-16).
+  async function marquerCommeLue(idNotification: string) {
+    setLectureEnCours(idNotification)
+    try {
+      await marquerLue(idNotification)
+      notificationsEtat.recharger()
+    } catch (erreur) {
+      afficherToast({
+        ton: 'danger',
+        titre: tr('La notification n’a pas pu être marquée lue'),
+        message: messageErreurApi(erreur),
+      })
+    } finally {
+      setLectureEnCours(null)
+    }
+  }
 
   const logement = logementEtat.donnees
   const notifications = useMemo(() => notificationsEtat.donnees ?? [], [notificationsEtat.donnees])
@@ -172,11 +195,21 @@ export function PageEspaceAcquereur() {
                     {notification.libelleEtape}
                   </p>
                   <p className="text-xs text-texte-secondaire">
-                    Franchie le {formatDate(notification.dateFranchissement)}
+                    {tr('Franchie le {0}', { 0: formatDate(notification.dateFranchissement) })}
                   </p>
                 </div>
                 {!notification.lue && (
-                  <StatusPill ton="information" taille="sm" libelle={tr('Nouveau')} />
+                  <div className="flex shrink-0 items-center gap-2">
+                    <StatusPill ton="information" taille="sm" libelle={tr('Nouveau')} />
+                    <Button
+                      variante="discret"
+                      taille="sm"
+                      enChargement={lectureEnCours === notification.id}
+                      onClick={() => void marquerCommeLue(notification.id)}
+                    >
+                      {tr('Marquer comme lue')}
+                    </Button>
+                  </div>
                 )}
               </li>
             ))}

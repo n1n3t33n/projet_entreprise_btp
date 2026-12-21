@@ -12,6 +12,7 @@ urlpatterns = [
     path("auth/moi", vues.VueMoi.as_view(), name="auth-moi"),
     path("auth/perimetres", vues.VuePerimetres.as_view(), name="auth-perimetres"),
     path("auth/comptes", vues.VueComptes.as_view(), name="auth-comptes"),
+    path("auth/acquereurs", vues.VueAcquereurs.as_view(), name="auth-acquereurs"),
     path("auth/comptes/<uuid:id_utilisateur>", vues.VueCompte.as_view(), name="auth-compte"),
     path("droits/roles", vues.VueRoles.as_view(), name="droits-roles"),
     path("droits/permissions", vues.VuePermissions.as_view(), name="droits-permissions"),

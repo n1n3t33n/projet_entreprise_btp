@@ -18,6 +18,7 @@
 */
 
 import type {
+  AcquereurARattacherDto,
   EchecConnexionDto,
   PerimetreDto,
   ProfilDto,
@@ -38,7 +39,6 @@ const PERIMETRES: PerimetreDto[] = [
   { id_perimetre: 'PER-PROG', libelle: 'Tout le programme' },
   { id_perimetre: 'PER-CH-GB', libelle: 'Chantier de Grand-Bassam' },
   { id_perimetre: 'PER-MAG-GB', libelle: 'Magasin central de Grand-Bassam' },
-  { id_perimetre: 'PER-LOG-A01', libelle: 'Logement A01' },
 ]
 
 const COMPTES: UtilisateurDto[] = [
@@ -99,8 +99,11 @@ const COMPTES: UtilisateurDto[] = [
     statut: 'ACTIF',
     date_creation: '2026-10-02',
     role_code_role: 'ACQUEREUR',
-    perimetre_id_perimetre: 'PER-LOG-A01',
-    libelle_perimetre: 'Logement A01',
+    // Comme sur le serveur : périmètre du chantier ; le logement vient de
+    // l'acquéreur rattaché (Q-AY, I-20).
+    perimetre_id_perimetre: 'PER-CH-GB',
+    libelle_perimetre: 'Chantier de Grand-Bassam',
+    acquereur_id_acquereur: 'ACQ-A01',
   },
   {
     id_utilisateur: 'USR-006',
@@ -250,6 +253,57 @@ export function profilMock(entete: string): ProfilDto | undefined {
     : undefined
 }
 
+/** Acquéreurs du programme simulé : Mariam Diallo (A01) a un compte ; B02 est libre. */
+const ACQUEREURS = [
+  { id_acquereur: 'ACQ-A01', nom: 'Diallo', prenom: 'Mariam', numero_logement: 'A01' },
+  { id_acquereur: 'ACQ-B02', nom: 'Traoré', prenom: 'Awa', numero_logement: 'B02' },
+]
+
+function acquereurSaisi(corps: Record<string, unknown>): string | null {
+  const id = corps.acquereur_id_acquereur
+  return typeof id === 'string' && id !== '' ? id : null
+}
+
+/** `GET /auth/acquereurs` : chaque acquéreur avec le compte qui lui est rattaché. */
+export function listerAcquereursMock(): AcquereurARattacherDto[] {
+  return ACQUEREURS.map((acquereur) => ({
+    ...acquereur,
+    id_compte:
+      COMPTES.find((compte) => compte.acquereur_id_acquereur === acquereur.id_acquereur)
+        ?.id_utilisateur ?? null,
+  }))
+}
+
+/**
+ * Refus du serveur pour un rattachement (RG-D10, Q-AY), ou `undefined`.
+ * `idCompte` : compte modifié, exclu du contrôle d'unicité.
+ */
+export function refusRattachement(
+  corps: Record<string, unknown>,
+  idCompte: string | null,
+): ErreurApiDto | null {
+  const idAcquereur = acquereurSaisi(corps)
+  if (idAcquereur === null) {
+    return null
+  }
+  const dejaPris = COMPTES.some(
+    (compte) => compte.acquereur_id_acquereur === idAcquereur && compte.id_utilisateur !== idCompte,
+  )
+  const raison =
+    corps.role_code_role !== 'ACQUEREUR'
+      ? 'Seul un compte acquéreur peut être rattaché à un logement.'
+      : dejaPris
+        ? 'Cet acquéreur a déjà un compte.'
+        : null
+  return raison
+    ? {
+        motif: 'DONNEES_INVALIDES',
+        message: 'Certaines informations sont manquantes ou incorrectes.',
+        details: { acquereur_id_acquereur: [raison] },
+      }
+    : null
+}
+
 export function creerCompteMock(corps: Record<string, unknown>): UtilisateurDto {
   compteurId += 1
   const idPerimetre = texte(corps.perimetre_id_perimetre)
@@ -264,6 +318,7 @@ export function creerCompteMock(corps: Record<string, unknown>): UtilisateurDto 
     role_code_role: texte(corps.role_code_role),
     perimetre_id_perimetre: idPerimetre,
     libelle_perimetre: libellePerimetre(idPerimetre),
+    acquereur_id_acquereur: acquereurSaisi(corps),
   }
   COMPTES.push(compte)
   return compte
@@ -285,5 +340,8 @@ export function modifierCompteMock(
   compte.role_code_role = texte(corps.role_code_role)
   compte.perimetre_id_perimetre = texte(corps.perimetre_id_perimetre)
   compte.libelle_perimetre = libellePerimetre(compte.perimetre_id_perimetre)
+  if ('acquereur_id_acquereur' in corps) {
+    compte.acquereur_id_acquereur = acquereurSaisi(corps)
+  }
   return compte
 }

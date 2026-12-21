@@ -219,11 +219,15 @@ test.describe('petit écran (360 px)', () => {
       '/administration/reglages',
       '/administration/audit',
       '/administration/import',
+      '/administration/usage',
     ],
   }
 
   for (const [compte, adresses] of Object.entries(ADRESSES_PAR_COMPTE)) {
     test(`aucune page ne déborde en largeur (${compte})`, async ({ page }) => {
+      // Une quinzaine de pages à la suite : le délai par défaut (30 s) ne suffit
+      // pas quand toute la suite tourne en parallèle sur une machine lente.
+      test.setTimeout(90_000)
       await seConnecter(page, compte)
       for (const adresse of adresses) {
         await page.goto(adresse)
@@ -351,5 +355,39 @@ test.describe('pilotage : notifications, rapport et usage (F-15)', () => {
     await expect(page.getByText('Mouvements saisis')).toBeVisible()
     await page.getByRole('button', { name: '30 jours' }).click()
     await expect(page.getByRole('cell', { name: '227' })).toBeVisible()
+  })
+})
+
+test.describe('acquéreur : rattachement et lecture (F-16)', () => {
+  test('l’administrateur rattache un nouveau compte à un acquéreur libre', async ({ page }) => {
+    await seConnecter(page, COMPTES.administrateur)
+    await page.goto('/administration')
+    await page.getByRole('button', { name: 'Nouveau compte' }).click()
+    const modale = page.getByRole('dialog', { name: 'Nouveau compte' })
+    await modale.getByLabel('Prénom').fill('Awa')
+    await modale.getByRole('textbox', { name: 'Nom (obligatoire)', exact: true }).fill('Traoré')
+    await modale.getByLabel('Identifiant de connexion').fill('a.traore')
+    await modale.getByLabel('Mot de passe initial').fill('Logement-B02-2026')
+    await modale.getByLabel('Rôle').selectOption({ label: 'Acquéreur' })
+    const acquereur = modale.getByLabel('Acquéreur rattaché')
+    // Mariam Diallo a déjà un compte : seul l’acquéreur libre est proposé (RG-D10).
+    await expect(acquereur.locator('option')).toHaveText([
+      '— Choisir —',
+      'Awa Traoré — logement B02',
+    ])
+    await modale.getByRole('button', { name: 'Créer le compte' }).click()
+    await expect(modale.getByText("Choisir l'acquéreur de ce compte.")).toBeVisible()
+    await acquereur.selectOption({ label: 'Awa Traoré — logement B02' })
+    await modale.getByRole('button', { name: 'Créer le compte' }).click()
+    await expect(page.getByText('Compte créé')).toBeVisible()
+  })
+
+  test('l’acquéreur marque lue une étape franchie de son logement', async ({ page }) => {
+    await seConnecter(page, COMPTES.acquereur)
+    await page.goto('/espace-acquereur')
+    await expect(page.getByRole('button', { name: /^Notifications \(1\)$/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Marquer comme lue' }).click()
+    await expect(page.getByRole('button', { name: 'Marquer comme lue' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible()
   })
 })
