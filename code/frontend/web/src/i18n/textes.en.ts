@@ -823,4 +823,11 @@ export const TEXTES_EN: Record<string, string> = {
   '— Choisir un article —': '— Choose an item —',
   'Facultatif.': 'Optional.',
   ' pour {0}': ' for {0}',
+  // Notifications (F-15)
+  'Les plus récentes d’abord.': 'Most recent first.',
+  'Tout marquer lu': 'Mark all as read',
+  'Aucune notification.': 'No notifications.',
+  'Non lue': 'Unread',
+  'La notification n’a pas pu être marquée lue': 'The notification could not be marked as read',
+  'Les notifications n’ont pas pu être marquées lues': 'Notifications could not be marked as read',
 }

@@ -1,4 +1,5 @@
 import { Bell, CaretRight, List, MagnifyingGlass, MapPin, Question } from '@phosphor-icons/react'
+import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useT } from '@/app/preferences-context'
 import { Reglages } from '@/app/Reglages'
@@ -6,6 +7,7 @@ import { useRole } from '@/app/role-context'
 import { ECRANS } from '@/config/navigation'
 import { decouperChemin, sousSectionActive } from '@/config/sous-sections'
 import { usePeut } from '@/features/auth/hooks/usePeut'
+import { PanneauNotifications, useCompteurNotifications } from '@/features/notifications'
 import { useTutoriel } from '@/features/tutoriel'
 
 type TopBarProps = {
@@ -22,6 +24,12 @@ export function TopBar({ menuOuvert, onOuvrirMenu }: TopBarProps) {
   const { base, segment } = decouperChemin(location.pathname)
   const entreeCourante = ECRANS.find((entree) => entree.chemin === base)
   const sousSection = entreeCourante ? sousSectionActive(entreeCourante.id, segment, peut) : null
+  // Cloche (EF-NOT-01) : active pour un compte qui lit ses notifications.
+  const peutLireNotifications = peut('api.notifications.lire')
+  const { nonLues, actualiser } = useCompteurNotifications(peutLireNotifications)
+  const [panneauOuvert, setPanneauOuvert] = useState(false)
+  const libelleCloche =
+    nonLues && nonLues > 0 ? `${t.coquille.notifications} (${nonLues})` : t.coquille.notifications
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 border-b border-bordure bg-surface/85 px-3 backdrop-blur sm:gap-4 sm:px-6">
@@ -96,13 +104,30 @@ export function TopBar({ menuOuvert, onOuvrirMenu }: TopBarProps) {
 
         <button
           type="button"
-          aria-label={t.coquille.notifications}
-          title={t.coquille.notifications}
-          disabled
-          className="rounded-controle p-2 disabled:cursor-not-allowed disabled:opacity-50 text-texte-secondaire transition-colors duration-150 hover:bg-fond focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sarcelle"
+          aria-label={libelleCloche}
+          title={libelleCloche}
+          aria-haspopup="dialog"
+          disabled={!peutLireNotifications}
+          onClick={() => setPanneauOuvert(true)}
+          className="relative rounded-controle p-2 disabled:cursor-not-allowed disabled:opacity-50 text-texte-secondaire transition-colors duration-150 hover:bg-fond focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sarcelle"
         >
           <Bell size={20} weight="regular" aria-hidden />
+          {nonLues !== null && nonLues > 0 && (
+            <span
+              aria-hidden
+              className="absolute -right-0.5 -top-0.5 min-w-[1.125rem] rounded-full bg-danger px-1 text-center text-[0.6875rem] font-semibold leading-[1.125rem] text-white"
+            >
+              {nonLues > 99 ? '99+' : nonLues}
+            </span>
+          )}
         </button>
+        {peutLireNotifications && (
+          <PanneauNotifications
+            ouvert={panneauOuvert}
+            onFermer={() => setPanneauOuvert(false)}
+            onLecture={actualiser}
+          />
+        )}
 
         <button
           type="button"

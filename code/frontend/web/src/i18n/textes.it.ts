@@ -834,4 +834,12 @@ export const TEXTES_IT: Record<string, string> = {
   '— Choisir un article —': '— Scegliere un articolo —',
   'Facultatif.': 'Facoltativo.',
   ' pour {0}': ' per {0}',
+  // Notifications (F-15)
+  'Les plus récentes d’abord.': 'Le più recenti prima.',
+  'Tout marquer lu': 'Segna tutto come letto',
+  'Aucune notification.': 'Nessuna notifica.',
+  'Non lue': 'Non letta',
+  'La notification n’a pas pu être marquée lue': 'Impossibile segnare la notifica come letta',
+  'Les notifications n’ont pas pu être marquées lues':
+    'Impossibile segnare le notifiche come lette',
 }

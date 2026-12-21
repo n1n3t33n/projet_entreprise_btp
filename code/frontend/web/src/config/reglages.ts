@@ -14,11 +14,14 @@ export type Reglages = {
   dureeToastMs: number
   /** Nombre de lignes par page dans les listes principales. */
   lignesParPage: number
+  /** Intervalle d'actualisation du compteur de notifications, en millisecondes. */
+  intervalleNotificationsMs: number
 }
 
 export const REGLAGES_PAR_DEFAUT: Reglages = {
   dureeToastMs: 5000,
   lignesParPage: 12,
+  intervalleNotificationsMs: 60_000,
 }
 
 /** Entier strictement positif, ou la valeur de repli si le texte est inutilisable. */
@@ -32,5 +35,10 @@ export function mapperReglages(dto: ValeursReglagesDto): Reglages {
   return {
     dureeToastMs: entierPositif(dto.message_bref_s, repliSecondes) * 1000,
     lignesParPage: entierPositif(dto.lignes_par_page, REGLAGES_PAR_DEFAUT.lignesParPage),
+    intervalleNotificationsMs:
+      entierPositif(
+        dto.compteur_notifications_s,
+        REGLAGES_PAR_DEFAUT.intervalleNotificationsMs / 1000,
+      ) * 1000,
   }
 }

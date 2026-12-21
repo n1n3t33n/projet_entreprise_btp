@@ -14,7 +14,7 @@ const S = 'SESSIONS'
 const C = 'CONSERVATION'
 
 const LIGNES: Ligne[] = [
-  ['compteur_notifications_s', R, '60', 15, 900, 's', 'Actualisation des notifications', true],
+  ['compteur_notifications_s', R, '60', 15, 900, 's', 'Actualisation des notifications', false],
   [
     'synchro_auto_mobile_min',
     R,
