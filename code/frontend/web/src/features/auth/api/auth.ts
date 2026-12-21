@@ -15,6 +15,7 @@ import { http } from '@/lib/api/http'
 import { estRoleWeb, roleDepuisApi, roleVersApi } from '@/app/role-context'
 import { droitsDeSession, type DroitsSession } from '@/features/auth/calculs/droits-session'
 import type {
+  AcquereurARattacher,
   EchecConnexion,
   IdentifiantsConnexion,
   Perimetre,
@@ -25,6 +26,7 @@ import type {
 } from '@/features/auth/types/domaine'
 import type {
   EchecConnexionDto,
+  AcquereurARattacherDto,
   PerimetreDto,
   ProfilDto,
   SessionDto,
@@ -61,6 +63,7 @@ export function mapperUtilisateur(dto: UtilisateurDto): Utilisateur {
     role: roleDepuisApi(dto.role_code_role) ?? 'acquereur',
     idPerimetre: dto.perimetre_id_perimetre,
     libellePerimetre: dto.libelle_perimetre,
+    idAcquereur: dto.acquereur_id_acquereur ?? null,
   }
 }
 
@@ -73,6 +76,8 @@ function corpsSaisie(saisie: SaisieCompte): Record<string, unknown> {
     statut: saisie.statut.toUpperCase(),
     role_code_role: roleVersApi(saisie.role),
     perimetre_id_perimetre: saisie.idPerimetre,
+    // Seul un compte acquéreur se rattache ; tout autre rôle est détaché (Q-AY).
+    acquereur_id_acquereur: saisie.role === 'acquereur' ? saisie.idAcquereur : null,
     // Absent quand il est vide : le serveur garde alors le mot de passe actuel.
     ...(saisie.motDePasse ? { mot_de_passe: saisie.motDePasse } : {}),
   }
@@ -162,6 +167,18 @@ export async function listerComptes(): Promise<Utilisateur[]> {
 export async function listerPerimetres(): Promise<Perimetre[]> {
   const reponse = await http.get<PerimetreDto[]>('/auth/perimetres')
   return reponse.data.map((dto) => ({ id: dto.id_perimetre, libelle: dto.libelle }))
+}
+
+/** Acquéreurs proposés au rattachement d'un compte acquéreur (F-16). */
+export async function listerAcquereurs(): Promise<AcquereurARattacher[]> {
+  const reponse = await http.get<AcquereurARattacherDto[]>('/auth/acquereurs')
+  return reponse.data.map((dto) => ({
+    id: dto.id_acquereur,
+    nom: dto.nom,
+    prenom: dto.prenom,
+    numeroLogement: dto.numero_logement,
+    idCompte: dto.id_compte,
+  }))
 }
 
 export async function creerCompte(saisie: SaisieCompte): Promise<void> {

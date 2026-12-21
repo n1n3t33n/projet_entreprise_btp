@@ -28,6 +28,18 @@ export type UtilisateurDto = {
   perimetre_id_perimetre: string
   /** Libellé du périmètre, joint par le serveur. */
   libelle_perimetre: string
+  /** Acquéreur rattaché (compte ACQUEREUR seulement, Q-AY), ou `null`. */
+  acquereur_id_acquereur?: string | null
+}
+
+/** Acquéreur proposé au rattachement d'un compte (`GET /auth/acquereurs`, F-16). */
+export type AcquereurARattacherDto = {
+  id_acquereur: string
+  nom: string
+  prenom: string
+  numero_logement: string
+  /** Compte déjà rattaché, ou `null` si l'acquéreur est libre. */
+  id_compte: string | null
 }
 
 /** Droit effectif du compte (permission accordée à son rôle, avec sa portée). */

@@ -857,4 +857,13 @@ export const TEXTES_IT: Record<string, string> = {
     'Inserimenti e sincronizzazioni nel periodo scelto.',
   Période: 'Periodo',
   '{0} jours': '{0} giorni',
+  // Rattachement acquéreur (F-16)
+  "Choisir l'acquéreur de ce compte.": 'Scegliere l’acquirente di questo account.',
+  'Acquéreur rattaché': 'Acquirente collegato',
+  'Le compte ne verra que le logement de cet acquéreur.':
+    'L’account vedrà solo l’alloggio di questo acquirente.',
+  '— Choisir —': '— Scegliere —',
+  '{0} {1} — logement {2}': '{0} {1} — alloggio {2}',
+  'Franchie le {0}': 'Raggiunta il {0}',
+  'Marquer comme lue': 'Segna come letta',
 }

@@ -19,6 +19,7 @@ const LIENS_PAR_TYPE: Record<string, () => string> = {
   MANQUE_MATERIEL: () => '/stock',
   ANOMALIE_SYNCHRONISATION: () => '/synchronisation',
   RAPPORT_HEBDOMADAIRE: () => '/tableau-de-bord',
+  ETAPE_FRANCHIE: () => '/espace-acquereur',
 }
 
 /** Chemin de l'écran en cause, ou `null` si aucun écran ne s'y rapporte. */

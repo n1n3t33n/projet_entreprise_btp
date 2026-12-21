@@ -54,6 +54,18 @@ export type Utilisateur = {
   /** Périmètre de cette affectation (EF-AUT-02). */
   idPerimetre: string
   libellePerimetre: string
+  /** Acquéreur rattaché (compte acquéreur seulement), ou `null`. */
+  idAcquereur: string | null
+}
+
+/** Acquéreur auquel rattacher un compte acquéreur (RG-D10 : un compte au plus). */
+export type AcquereurARattacher = {
+  id: string
+  nom: string
+  prenom: string
+  numeroLogement: string
+  /** Compte déjà rattaché, ou `null`. */
+  idCompte: string | null
 }
 
 /** Session ouverte sur le poste de pilotage, avec les droits effectifs du compte. */
@@ -91,6 +103,8 @@ export type SaisieCompte = {
   role: RoleCompte
   idPerimetre: string
   statut: StatutCompte
+  /** Acquéreur rattaché ; ignoré (détaché) pour un autre rôle que l'acquéreur. */
+  idAcquereur: string | null
   /**
    * Mot de passe saisi par l'administrateur (arbitrage Q12) : obligatoire à la
    * création, facultatif ensuite (vide = inchangé). Jamais relu ni affiché.

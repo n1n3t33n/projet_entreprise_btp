@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useReglages } from '@/app/reglages-context'
-import { compterNonLues } from '@/features/notifications/api'
+import { compterNonLues, EVENEMENT_LECTURE_NOTIFICATIONS } from '@/features/notifications/api'
 
 export type CompteurNotifications = {
   /** Nombre de non lues, `null` tant qu'il est inconnu (chargement, erreur). */
@@ -36,9 +36,11 @@ export function useCompteurNotifications(actif: boolean): CompteurNotifications 
     actualiser()
     const minuterie = window.setInterval(actualiser, intervalleNotificationsMs)
     document.addEventListener('visibilitychange', actualiser)
+    window.addEventListener(EVENEMENT_LECTURE_NOTIFICATIONS, actualiser)
     return () => {
       window.clearInterval(minuterie)
       document.removeEventListener('visibilitychange', actualiser)
+      window.removeEventListener(EVENEMENT_LECTURE_NOTIFICATIONS, actualiser)
     }
   }, [actif, actualiser, intervalleNotificationsMs])
 

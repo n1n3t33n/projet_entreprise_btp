@@ -87,3 +87,33 @@ def test_un_put_sans_le_champ_conserve_le_rattachement(
 def test_un_logement_n_a_qu_un_acquereur(acquereur: Acquereur) -> None:
     with pytest.raises(IntegrityError), transaction.atomic():
         Acquereur.objects.create(nom="Autre", prenom="Personne", logement=acquereur.logement)
+
+
+# --- Liste des acquéreurs à rattacher (F-16) ---------------------------------
+URL_ACQUEREURS = "/api/auth/acquereurs"
+
+
+def test_la_liste_des_acquereurs_indique_le_logement_et_le_compte_rattache(
+    client_authentifie: Any, perimetre_global: Any, acquereur: Acquereur
+) -> None:
+    client = client_authentifie()
+    libre = client.get(URL_ACQUEREURS).json()
+    assert libre == [
+        {
+            "id_acquereur": str(acquereur.pk),
+            "nom": "Diallo",
+            "prenom": "Mariam",
+            "numero_logement": "A01",
+            "id_compte": None,
+        }
+    ]
+    cree = client.post(
+        URL, _compte(perimetre_global, acquereur_id_acquereur=str(acquereur.pk)), format="json"
+    ).json()
+    assert client.get(URL_ACQUEREURS).json()[0]["id_compte"] == cree["id_utilisateur"]
+
+
+def test_la_liste_des_acquereurs_exige_le_droit_de_lire_les_comptes(
+    client_authentifie: Any, acquereur: Acquereur
+) -> None:
+    assert client_authentifie(role="MAGASINIER").get(URL_ACQUEREURS).status_code == 403

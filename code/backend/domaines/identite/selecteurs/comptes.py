@@ -2,10 +2,11 @@
 
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import OuterRef, QuerySet, Subquery
 
 from domaines.identite.models import AffectationRole, Utilisateur
 from domaines.identite.services.droits import affectations_actives
+from domaines.organisation.models import Acquereur
 
 
 def lister() -> QuerySet[Utilisateur]:
@@ -23,3 +24,15 @@ def affectation_principale(utilisateur: Any) -> AffectationRole | None:
 def par_identifiant(identifiant: str) -> Utilisateur | None:
     """Un compte par son identifiant de connexion (démonstration, import)."""
     return Utilisateur.objects.filter(identifiant=identifiant).first()
+
+
+def acquereurs_a_rattacher() -> QuerySet[Acquereur]:
+    """Acquéreurs, par numéro de logement, avec le compte qui leur est
+    rattaché (``id_compte``, nul s'il n'y en a pas) : liste de choix de
+    l'écran « Comptes » pour un compte acquéreur (Q-AY, RG-D10)."""
+    compte = Utilisateur.objects.filter(acquereur=OuterRef("pk")).values("pk")[:1]
+    return (
+        Acquereur.objects.select_related("logement")
+        .annotate(id_compte=Subquery(compte))
+        .order_by("logement__numero")
+    )

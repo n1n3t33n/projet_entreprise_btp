@@ -21,7 +21,7 @@ import {
 } from '@/components/ui'
 import { libelleRoleCompte } from '@/app/role-context'
 import { useSession } from '@/app/session-context'
-import { listerComptes, listerPerimetres } from '@/features/auth/api'
+import { listerAcquereurs, listerComptes, listerPerimetres } from '@/features/auth/api'
 import { FormulaireCompte } from '@/features/admin/pages/FormulaireCompte'
 import { formatDate } from '@/lib/format'
 import { useRequete } from '@/lib/hooks/useRequete'
@@ -36,6 +36,11 @@ export function ComptesUtilisateurs({ peutModifier }: ComptesUtilisateursProps) 
   const { lignesParPage } = useReglages()
   const comptesEtat = useRequete(listerComptes, [])
   const perimetresEtat = useRequete(listerPerimetres, [])
+  // Liste de choix du formulaire, chargée seulement pour qui peut modifier.
+  const acquereursEtat = useRequete(
+    () => (peutModifier ? listerAcquereurs() : Promise.resolve([])),
+    [peutModifier],
+  )
   const { session } = useSession()
 
   const [modaleOuverte, setModaleOuverte] = useState(false)
@@ -43,6 +48,7 @@ export function ComptesUtilisateurs({ peutModifier }: ComptesUtilisateursProps) 
 
   const comptes = useMemo(() => comptesEtat.donnees ?? [], [comptesEtat.donnees])
   const perimetres = useMemo(() => perimetresEtat.donnees ?? [], [perimetresEtat.donnees])
+  const acquereurs = useMemo(() => acquereursEtat.donnees ?? [], [acquereursEtat.donnees])
 
   const indicateurs = useMemo(() => {
     const actifs = comptes.filter((compte) => compte.statut === 'actif').length
@@ -207,7 +213,11 @@ export function ComptesUtilisateurs({ peutModifier }: ComptesUtilisateursProps) 
           onFermer={() => setModaleOuverte(false)}
           compte={compteEdite}
           perimetres={perimetres}
-          onEnregistre={() => comptesEtat.recharger()}
+          acquereurs={acquereurs}
+          onEnregistre={() => {
+            comptesEtat.recharger()
+            acquereursEtat.recharger()
+          }}
         />
       )}
     </>

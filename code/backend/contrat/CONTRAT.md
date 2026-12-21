@@ -264,6 +264,11 @@ colonnes possibles dans `details.contenu`.
 - Comptes : `acquereur_id_acquereur` en entrée et en sortie de
   `/api/auth/comptes`. Seul un compte ACQUEREUR peut être rattaché ; absent
   d'un PUT, le rattachement est conservé ; `null` le retire.
+- `GET /api/auth/acquereurs` (droit `api.comptes.lire`, F-16) : liste de
+  choix du formulaire de compte — `id_acquereur`, `nom`, `prenom`,
+  `numero_logement`, `id_compte` (compte déjà rattaché, ou `null`). Un
+  acquéreur n'a qu'un compte (RG-D10) : le web ne propose que les
+  acquéreurs libres et celui du compte modifié.
 
 ## Écarts avec le contrat simulé des fronts (à reprendre en phase F-06)
 

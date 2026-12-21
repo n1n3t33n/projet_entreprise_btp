@@ -6,6 +6,27 @@
 */
 
 import type { NotificationDto } from '@/features/notifications/api/dto'
+import {
+  marquerNotificationsAcquereurLues,
+  notificationsAcquereur,
+} from '@/lib/mocks/acquereur-grand-bassam'
+
+const ACQUEREUR = 'ACQUEREUR'
+
+/** L'acquéreur reçoit les étapes franchies de son logement (ETAPE_FRANCHIE). */
+function notificationsDeLAcquereur(): NotificationDto[] {
+  return notificationsAcquereur().map((notification) => ({
+    id_notification: notification.id_notification,
+    code_type: 'ETAPE_FRANCHIE',
+    libelle_type: 'Étape franchie',
+    message: `Étape franchie : ${notification.libelle_etape}.`,
+    canal: 'APPLICATION',
+    date_creation: notification.date_franchissement,
+    date_lecture: notification.lue ? notification.date_franchissement : null,
+    est_lue: notification.lue,
+    id_objet: null,
+  }))
+}
 
 type Modele = Pick<NotificationDto, 'code_type' | 'libelle_type' | 'message'> & {
   /** Ancienneté, en minutes. */
@@ -53,6 +74,9 @@ const PAR_ROLE: Record<string, Modele[]> = {
 const parCompte = new Map<string, NotificationDto[]>()
 
 function notificationsDe(idUtilisateur: string, role: string): NotificationDto[] {
+  if (role === ACQUEREUR) {
+    return notificationsDeLAcquereur()
+  }
   const existantes = parCompte.get(idUtilisateur)
   if (existantes) {
     return existantes
@@ -93,6 +117,9 @@ export function marquerLuesMock(
   role: string,
   idNotification: string | null,
 ): number {
+  if (role === ACQUEREUR) {
+    return marquerNotificationsAcquereurLues(idNotification)
+  }
   const maintenant = new Date().toISOString()
   let nombre = 0
   const misesAJour = notificationsDe(idUtilisateur, role).map((notification) => {

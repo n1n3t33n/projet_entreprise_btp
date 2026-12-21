@@ -9,15 +9,20 @@
   initial à la création et le remet à la personne en main propre ; il peut en
   saisir un nouveau plus tard (réinitialisation). Le serveur en vérifie la
   robustesse (12 caractères au moins) ; il n'est jamais relu ni affiché.
+
+  Compte acquéreur (F-16, Q-AY) : il est rattaché à son acquéreur, qui porte
+  le logement ; c'est ce rattachement, et non le périmètre, qui borne
+  l'espace acquéreur au logement acheté.
 */
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, FormField, Input, Modal, Select, useToast } from '@/components/ui'
 import { ROLES_COMPTE, type RoleCompte } from '@/app/role-context'
 import { useSession } from '@/app/session-context'
-import { peutChangerStatut } from '@/features/admin/calculs/comptes'
+import { acquereursProposes, peutChangerStatut } from '@/features/admin/calculs/comptes'
 import { creerCompte, modifierCompte } from '@/features/auth/api'
 import type {
+  AcquereurARattacher,
   Perimetre,
   SaisieCompte,
   StatutCompte,
@@ -32,6 +37,8 @@ export type FormulaireCompteProps = {
   /** Compte à modifier, ou `null` pour une création. */
   compte: Utilisateur | null
   perimetres: Perimetre[]
+  /** Acquéreurs connus, pour rattacher un compte acquéreur. */
+  acquereurs: AcquereurARattacher[]
   onEnregistre: () => void
 }
 
@@ -40,6 +47,7 @@ type ErreursCompte = {
   nom?: string
   prenom?: string
   perimetre?: string
+  acquereur?: string
   motDePasse?: string
 }
 
@@ -48,6 +56,7 @@ export function FormulaireCompte({
   onFermer,
   compte,
   perimetres,
+  acquereurs,
   onEnregistre,
 }: FormulaireCompteProps) {
   const { afficherToast } = useToast()
@@ -62,6 +71,7 @@ export function FormulaireCompte({
   const [role, setRole] = useState<RoleCompte>('responsable_technique')
   const [motDePasse, setMotDePasse] = useState('')
   const [idPerimetre, setIdPerimetre] = useState('')
+  const [idAcquereur, setIdAcquereur] = useState('')
   const [statut, setStatut] = useState<StatutCompte>('actif')
   const [erreurs, setErreurs] = useState<ErreursCompte>({})
   const [enCours, setEnCours] = useState(false)
@@ -76,6 +86,7 @@ export function FormulaireCompte({
     setFonction(compte?.fonction ?? '')
     setRole(compte?.role ?? 'responsable_technique')
     setIdPerimetre(compte?.idPerimetre ?? perimetres[0]?.id ?? '')
+    setIdAcquereur(compte?.idAcquereur ?? '')
     setStatut(compte?.statut ?? 'actif')
     setMotDePasse('')
     setErreurs({})
@@ -97,6 +108,9 @@ export function FormulaireCompte({
     if (idPerimetre === '') {
       prochaines.perimetre = tr('Choisir un périmètre.')
     }
+    if (role === 'acquereur' && idAcquereur === '') {
+      prochaines.acquereur = tr("Choisir l'acquéreur de ce compte.")
+    }
     if (!modeModification && motDePasse === '') {
       prochaines.motDePasse = tr('Saisir un mot de passe initial.')
     }
@@ -113,6 +127,7 @@ export function FormulaireCompte({
       role,
       idPerimetre,
       statut,
+      idAcquereur: idAcquereur === '' ? null : idAcquereur,
       motDePasse: motDePasse === '' ? undefined : motDePasse,
     }
 
@@ -281,6 +296,35 @@ export function FormulaireCompte({
             )}
           </FormField>
         </div>
+
+        {role === 'acquereur' && (
+          <FormField
+            libelle={tr('Acquéreur rattaché')}
+            requis
+            erreur={erreurs.acquereur}
+            aide={tr('Le compte ne verra que le logement de cet acquéreur.')}
+          >
+            {(champ) => (
+              <Select
+                {...champ}
+                invalide={Boolean(erreurs.acquereur)}
+                value={idAcquereur}
+                onChange={(evenement) => setIdAcquereur(evenement.target.value)}
+              >
+                <option value="">{tr('— Choisir —')}</option>
+                {acquereursProposes(acquereurs, compte?.id ?? null).map((acquereur) => (
+                  <option key={acquereur.id} value={acquereur.id}>
+                    {tr('{0} {1} — logement {2}', {
+                      0: acquereur.prenom,
+                      1: acquereur.nom,
+                      2: acquereur.numeroLogement,
+                    })}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </FormField>
+        )}
 
         <div className="flex flex-col gap-1">
           <label className="flex items-center gap-2 text-sm text-texte">

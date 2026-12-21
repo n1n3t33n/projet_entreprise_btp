@@ -175,6 +175,45 @@ paths:
                 $ref: '#/components/schemas/Erreur'
           description: ''
       summary: Lire · audit
+  /api/auth/acquereurs:
+    get:
+      operationId: auth_acquereurs_list
+      description: |-
+        GET /api/auth/acquereurs : acquéreurs auxquels rattacher un compte
+        acquéreur (F-16), avec le compte déjà rattaché. Même droit que la liste
+        des comptes : c'est un choix du formulaire de compte.
+      tags:
+      - auth
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AcquereurARattacher'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+      summary: Lire · auth › acquereurs
   /api/auth/comptes:
     get:
       operationId: auth_comptes_list
@@ -2994,6 +3033,29 @@ paths:
       summary: Lire · types-mouvement
 components:
   schemas:
+    AcquereurARattacher:
+      type: object
+      description: Choix d'acquéreur pour un compte acquéreur (F-16).
+      properties:
+        id_acquereur:
+          type: string
+          format: uuid
+        nom:
+          type: string
+        prenom:
+          type: string
+        numero_logement:
+          type: string
+        id_compte:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - id_acquereur
+      - id_compte
+      - nom
+      - numero_logement
+      - prenom
     Affectation:
       type: object
       properties:

@@ -845,4 +845,13 @@ export const TEXTES_EN: Record<string, string> = {
     'Entries and synchronisations over the chosen period.',
   Période: 'Period',
   '{0} jours': '{0} days',
+  // Rattachement acquéreur (F-16)
+  "Choisir l'acquéreur de ce compte.": "Choose this account's buyer.",
+  'Acquéreur rattaché': 'Linked buyer',
+  'Le compte ne verra que le logement de cet acquéreur.':
+    "The account will only see this buyer's home.",
+  '— Choisir —': '— Choose —',
+  '{0} {1} — logement {2}': '{0} {1} — home {2}',
+  'Franchie le {0}': 'Reached on {0}',
+  'Marquer comme lue': 'Mark as read',
 }

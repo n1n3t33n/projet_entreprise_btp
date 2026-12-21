@@ -20,6 +20,7 @@ describe('lien d’une notification', () => {
     expect(lienNotification(notification('ETAPE_BLOQUEE'))).toBe('/avancement?logements=bloques')
     expect(lienNotification(notification('SORTIE_A_VALIDER'))).toBe('/stock/a-valider')
     expect(lienNotification(notification('ANOMALIE_SYNCHRONISATION'))).toBe('/synchronisation')
+    expect(lienNotification(notification('ETAPE_FRANCHIE'))).toBe('/espace-acquereur')
   })
 
   it('un type inconnu se lit sans lien', () => {
