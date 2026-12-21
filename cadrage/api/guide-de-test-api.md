@@ -1056,10 +1056,11 @@ Attendu : métriques et documentation réservées à l'administrateur.
 
 **Tester à la souris** : la page Swagger (`http://127.0.0.1:8000/api/docs/swagger/`)
 liste toutes les routes et permet de les essayer. Elle est protégée :
-ouverte directement dans un navigateur, sans jeton, elle répond `401`.
-Pour l'utiliser, il faut une extension de navigateur qui ajoute l'en-tête
-`Authorization: Bearer <jeton>` (le jeton s'obtient avec
-`$Admin` dans la console). Le présent guide n'en dépend pas.
+ouverte dans un navigateur sans être connecté, elle affiche la page de
+connexion de l'administration, puis revient sur Swagger une fois connecté
+avec un compte qui a le droit « technique / documentation » (`y.bamba` en
+démo). Les adresses `/`, `/api/` et `/api/docs/` y mènent aussi. Le présent
+guide n'en dépend pas.
 
 ### 13.2 Déconnexion
 

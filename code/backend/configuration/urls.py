@@ -7,12 +7,15 @@ Aucune version dans l'URL : le contrat simulé des fronts n'en a pas.
 La documentation (schéma OpenAPI, Swagger, ReDoc — exigence 6.9) est servie
 en production mais protégée : il faut le droit « technique / documentation /
 LIRE » de la matrice. Elle accepte le jeton porteur ou la session de
-l'administration (ouvrir /admin/ d'abord, puis /api/docs/swagger/).
+l'administration. Dans un navigateur, « / », « /api/ » et « /api/docs/ »
+mènent à Swagger ; sans connexion, Swagger et ReDoc renvoient vers la
+connexion de l'administration (voir socle.pages_documentation).
 """
 
 from django.contrib import admin
-from django.urls import URLPattern, URLResolver, include, path
-from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from django.urls import URLPattern, URLResolver, include, path, reverse_lazy
+from django.views.generic import RedirectView
+from drf_spectacular.views import SpectacularAPIView
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
 
@@ -20,6 +23,7 @@ from domaines.identite.authentification import AuthentificationParJeton
 from domaines.identite.constantes import ACTION_LIRE, MODULE_TECHNIQUE
 from domaines.identite.permissions import ADroit
 from socle import metriques, sante
+from socle.pages_documentation import PageRedoc, PageSwagger
 
 PROTECTION_DOCUMENTATION = {
     "authentication_classes": [AuthentificationParJeton, SessionAuthentication],
@@ -32,6 +36,10 @@ PROTECTION_DOCUMENTATION = {
 PROTECTION_METRIQUES = {
     "permission_classes": [IsAuthenticated, ADroit(MODULE_TECHNIQUE, "metriques", ACTION_LIRE)],
 }
+
+# Adresses qu'on tape naturellement pour trouver la documentation : sans
+# elles, Django répondait par sa page d'erreur 404 (jaune en développement).
+VERS_DOCUMENTATION = RedirectView.as_view(url=reverse_lazy("docs-swagger"))
 
 routes_api: list[URLPattern | URLResolver] = [
     path("sante/vivacite", sante.vivacite, name="sante-vivacite"),
@@ -49,19 +57,22 @@ routes_api: list[URLPattern | URLResolver] = [
     path("schema/", SpectacularAPIView.as_view(**PROTECTION_DOCUMENTATION), name="schema"),
     path(
         "docs/swagger/",
-        SpectacularSwaggerView.as_view(url_name="schema", **PROTECTION_DOCUMENTATION),
+        PageSwagger.as_view(url_name="schema", **PROTECTION_DOCUMENTATION),
         name="docs-swagger",
     ),
     path(
         "docs/redoc/",
-        SpectacularRedocView.as_view(url_name="schema", **PROTECTION_DOCUMENTATION),
+        PageRedoc.as_view(url_name="schema", **PROTECTION_DOCUMENTATION),
         name="docs-redoc",
     ),
+    path("docs/", VERS_DOCUMENTATION),
+    path("", VERS_DOCUMENTATION),
 ]
 
 urlpatterns = [
     path("api/", include(routes_api)),
     path("admin/", admin.site.urls),
+    path("", VERS_DOCUMENTATION),
 ]
 
 # Erreurs hors des vues de l'API : même format JSON que l'API.

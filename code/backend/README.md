@@ -83,7 +83,8 @@ Deux pages, générées depuis le code et servies par le serveur lui-même
 ReDoc est une documentation en lecture seule : il n'envoie pas de requête.
 L'essai se fait dans Swagger, sur le même schéma.
 
-1. Ouvrir `/admin/` et se connecter avec un compte qui a le droit
+1. Ouvrir `/` (ou `/api/docs/`) : sans session, la page de connexion de
+   l'administration s'affiche ; se connecter avec un compte qui a le droit
    « technique / documentation / LIRE » (administrateur `y.bamba` en démo).
 2. Ouvrir `/api/docs/swagger/`, déplier `POST /api/auth/connexion`, « Try it
    out », envoyer l'identifiant et le mot de passe du compte **dont on veut
