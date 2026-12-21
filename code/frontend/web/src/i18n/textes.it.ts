@@ -834,4 +834,27 @@ export const TEXTES_IT: Record<string, string> = {
   '— Choisir un article —': '— Scegliere un articolo —',
   'Facultatif.': 'Facoltativo.',
   ' pour {0}': ' per {0}',
+  // Notifications (F-15)
+  'Les plus récentes d’abord.': 'Le più recenti prima.',
+  'Tout marquer lu': 'Segna tutto come letto',
+  'Aucune notification.': 'Nessuna notifica.',
+  'Non lue': 'Non letta',
+  'La notification n’a pas pu être marquée lue': 'Impossibile segnare la notifica come letta',
+  'Les notifications n’ont pas pu être marquées lues':
+    'Impossibile segnare le notifiche come lette',
+  // Rapport et usage (F-15)
+  Rubrique: 'Sezione',
+  Indicateur: 'Indicatore',
+  'Aucun indicateur pour cette période.': 'Nessun indicatore per questo periodo.',
+  'Rapport hebdomadaire': 'Rapporto settimanale',
+  'Semaine {0} : du {1} au {2}.': 'Settimana {0}: dal {1} al {2}.',
+  'Dernière semaine complète.': 'Ultima settimana completa.',
+  'Exporter (CSV)': 'Esporta (CSV)',
+  "L'export n'a pas pu être téléchargé": 'Impossibile scaricare l’esportazione',
+  'Usage du pilote': 'Utilizzo del pilota',
+  'Du {0} au {1}.': 'Dal {0} al {1}.',
+  'Saisies et synchronisations sur la période choisie.':
+    'Inserimenti e sincronizzazioni nel periodo scelto.',
+  Période: 'Periodo',
+  '{0} jours': '{0} giorni',
 }

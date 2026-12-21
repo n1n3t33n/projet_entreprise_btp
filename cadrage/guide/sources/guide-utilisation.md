@@ -104,6 +104,12 @@ Saisissez votre identifiant et votre mot de passe, puis **Se connecter**.
   à la visite suivante.
 - **En haut**, la langue (**FR**, **EN**, **IT**), le thème (clair,
   automatique, sombre), votre rôle et le chantier.
+- **La cloche**, en haut à droite, porte le nombre de notifications non
+  lues (étape à contrôler, étape bloquée, rapport disponible, alerte de
+  stock…). Elle ouvre la liste, les plus récentes d'abord : cliquer une
+  notification la marque lue et ouvre l'écran concerné ; **Tout marquer lu**
+  remet le compteur à zéro. Le compteur se met à jour tout seul, au rythme
+  fixé par l'administrateur (réglage « Actualisation des notifications »).
 - Les tableaux se trient en cliquant sur le titre d'une colonne, et se
   filtrent avec le champ de recherche et les boutons de filtre placés
   au-dessus.
@@ -128,6 +134,13 @@ reste à contrôler, étapes en retard et bloquées, puis l'avancement détaill�
 par zone, par corps d'état et par logement.
 
 <figure><img src="images/web/02-tableau-de-bord.png"><figcaption>Tableau de bord du responsable technique.</figcaption></figure>
+
+**Rapport hebdomadaire** (direction et responsable technique) — en bas du
+tableau de bord, les chiffres de la dernière semaine complète, du lundi au
+dimanche : étapes validées, bloquées, en retard ; entrées, sorties et
+alertes de stock ; appareils actifs. **Exporter (CSV)** télécharge le même
+tableau, qui s'ouvre directement dans un tableur. Chaque lundi, une
+notification annonce le rapport de la semaine écoulée.
 
 > L'avancement est **pondéré** : chaque étape a un poids dans sa gamme, et le
 > pourcentage est la somme des poids des étapes terminées sur la somme des
@@ -273,7 +286,7 @@ technicien, par fiche de route.
 
 ### 3.11 Administration
 
-Réservé à l'administrateur, en six onglets.
+Réservé à l'administrateur, en sept onglets.
 
 **Comptes utilisateurs** — créer un compte (**Nouveau compte**), le
 modifier ou le désactiver. Chaque compte a un rôle et un périmètre (tout le
@@ -313,6 +326,11 @@ les lignes valides. Un fichier dont l'en-tête est faux est refusé en entier,
 avec la raison (colonne inconnue ou manquante).
 
 <figure><img src="images/web/14-import-csv.png"><figcaption>Import CSV : analyse ligne par ligne avant import.</figcaption></figure>
+
+**Usage du pilote** — mesure l'adoption de l'outil sur 7, 30 ou 90 jours :
+mouvements de stock saisis, étapes déclarées (dont celles déclarées pour le
+compte d'un autre), appareils actifs. Ce ne sont que des totaux : aucune
+donnée de stock ou d'avancement détaillée n'y apparaît.
 
 ### 3.12 Espace acquéreur
 
@@ -523,9 +541,9 @@ a lui-même saisi** (séparation des tâches).
 
 | Profil | Ce qu'il fait | Ce qu'il doit faire | Ce qu'il ne fait pas |
 | --- | --- | --- | --- |
-| Administrateur | crée les comptes nominatifs et leur donne un rôle ; règle les écrans de chaque rôle ; supervise et révoque les téléphones ; lit le journal d'audit ; règle l'application ; importe les données de départ (CSV) ; tient magasins, catalogue et structure du chantier | un compte par personne, jamais de compte partagé ; révoquer tout téléphone perdu ; saisir un nouveau mot de passe quand on le lui demande | n'accède ni aux écrans ni aux données métier (stock, inventaires, avancement, fiches de route, tableaux de bord) : il gère les accès, pas le métier (cahier § 5.1, matrice 5.2) ; la matrice des droits peut les lui ouvrir au besoin |
+| Administrateur | crée les comptes nominatifs et leur donne un rôle ; règle les écrans de chaque rôle ; supervise et révoque les téléphones ; lit le journal d'audit ; règle l'application ; importe les données de départ (CSV) ; suit l'usage du pilote ; tient magasins, catalogue et structure du chantier | un compte par personne, jamais de compte partagé ; révoquer tout téléphone perdu ; saisir un nouveau mot de passe quand on le lui demande | n'accède ni aux écrans ni aux données métier (stock, inventaires, avancement, fiches de route, tableaux de bord) : il gère les accès, pas le métier (cahier § 5.1, matrice 5.2) ; la matrice des droits peut les lui ouvrir au besoin |
 | Direction | consulte l'avancement global, le détail par corps d'état, le journal d'exécution, le stock et ses alertes ; reçoit le rapport hebdomadaire et les alertes restées sans réponse | — | ne modifie rien |
-| Responsable technique | tient la structure (chantier, zones, logements), les corps d'état, les gammes (et les publie), les paramètres et les règles de validation ; valide ou refuse les sorties de stock en attente et les écarts d'inventaire, au bureau comme sur son téléphone ; suit retards, blocages et usage du pilote | publier une gamme complète (poids à 100 %) avant de lancer les logements d'un type ; motiver chaque refus de sortie | ne gère ni les comptes, ni les droits, ni le catalogue, ni les magasins ; ne saisit pas de mouvement de stock ni de seuil |
+| Responsable technique | tient la structure (chantier, zones, logements), les corps d'état, les gammes (et les publie), les paramètres et les règles de validation ; valide ou refuse les sorties de stock en attente et les écarts d'inventaire, au bureau comme sur son téléphone ; suit retards et blocages ; lit le rapport hebdomadaire | publier une gamme complète (poids à 100 %) avant de lancer les logements d'un type ; motiver chaque refus de sortie | ne gère ni les comptes, ni les droits, ni le catalogue, ni les magasins ; ne saisit pas de mouvement de stock ni de seuil |
 | Commercial | consulte l'avancement simplifié de chaque logement | — | ne modifie rien, ne voit ni le stock ni les équipes |
 | Acquéreur | suit l'avancement de son logement et en reçoit les nouvelles | — | ne voit aucun autre logement |
 

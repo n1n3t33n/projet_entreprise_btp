@@ -65,12 +65,7 @@ DEFAUTS: Mapping[str, Callable[[], str]] = {
 
 # Réglages déjà enregistrables mais que rien ne lit encore : l'écran le dit à
 # l'administrateur. Retirer la clé d'ici quand la fonction est branchée.
-SANS_EFFET: frozenset[str] = frozenset(
-    {
-        COMPTEUR_NOTIFICATIONS_S,
-        SYNCHRO_AUTO_MOBILE_MIN,
-    }
-)
+SANS_EFFET: frozenset[str] = frozenset({SYNCHRO_AUTO_MOBILE_MIN})
 
 # Réglages transmis au web et au mobile. Les autres (limite de tentatives,
 # conservation…) ne regardent que le serveur et l'administrateur.

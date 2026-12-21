@@ -41,6 +41,7 @@ import { routerImport } from '@/lib/mocks/adaptateur-import'
 import { routerEquipes } from '@/lib/mocks/adaptateur-equipes'
 import { routerAcquereur } from '@/lib/mocks/adaptateur-acquereur'
 import { routerInventaires } from '@/lib/mocks/adaptateur-inventaires'
+import { routerNotifications } from '@/lib/mocks/adaptateur-notifications'
 
 /**
  * Latence simulée par défaut : aucune. Une réponse rapide reste rapide ; on
@@ -241,7 +242,7 @@ function refusSansSession(config: InternalAxiosRequestConfig): AxiosResponse | u
 
 export const adaptateurMock: AxiosAdapter = async (config) => {
   await attendre(LATENCE_MS)
-  // On essaie successivement les routes du stock, des inventaires, de l'avancement, du
+  // On essaie successivement les routes du stock, des inventaires, des notifications, de l'avancement, du
   // pilotage, des référentiels, des gammes, du paramétrage, des réglages, des
   // appareils, du journal d'audit, de l'import CSV, des équipes, de l'espace acquéreur, des
   // droits puis de l'authentification : chaque module apporte sa table de
@@ -250,6 +251,7 @@ export const adaptateurMock: AxiosAdapter = async (config) => {
     refusSansSession(config) ??
     router(config) ??
     routerInventaires(config) ??
+    routerNotifications(config) ??
     routerAvancement(config) ??
     routerPilotage(config) ??
     routerReferentiels(config) ??

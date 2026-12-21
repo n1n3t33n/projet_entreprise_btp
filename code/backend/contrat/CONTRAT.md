@@ -135,9 +135,11 @@ colonnes possibles dans `details.contenu`.
   (`POST /api/mouvements/{uuid}/annulation`) ; chaque saisie porte un `uuid`
   client. Le web ne propose pas à la saisie les types réservés au serveur
   (`ENT_STOCK_INITIAL`, `AJU_INVENTAIRE_*`, `ANN_*`).
-- Routes sans écran web à ce jour : toutes les routes `/api/inventaires`
-  (l'inventaire se fait sur le mobile, F-14 ; sur le web, seul
-  l'administrateur détient `inventaires.valider`).
+- Inventaires : le comptage se fait sur le mobile (F-14) ; le web ne fait
+  que décider des écarts (sous-section Stock « Écarts d'inventaire »,
+  `GET /api/inventaires`, décision par ligne) pour qui détient
+  `inventaires.lire` et `inventaires.valider` (responsable technique,
+  gestionnaire de stock — matrice 5.2).
 
 ## Avancement (B4)
 
@@ -335,8 +337,12 @@ colonnes possibles dans `details.contenu`.
 
 - `notification.alerte` facultative et `notification.id_objet` ajouté
   (Q-AN) : le MCD imposait qu'une notification vienne d'une alerte de stock.
-- Le web n'a ni écran de notifications ni export du rapport : la cloche
-  reste à brancher (F-15).
+- Web (F-15) : la cloche lit `GET /api/notifications/compteur` au rythme
+  du réglage `compteur_notifications_s` et ouvre la liste
+  (`GET /api/notifications?limite=30`, lecture unitaire ou groupée) ; le
+  rapport hebdomadaire (carte du tableau de bord, export
+  `?export=csv`) et l'usage du pilote (onglet de l'Administration,
+  `GET /api/pilotage/usage?jours=7|30|90`) sont branchés.
 - Le paramètre d'export est `export=csv` : `format` est réservé par le
   cadre de l'API au choix du rendu.
 

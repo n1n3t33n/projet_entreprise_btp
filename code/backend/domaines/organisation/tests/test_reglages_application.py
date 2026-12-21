@@ -91,7 +91,10 @@ def test_la_liste_decrit_chaque_reglage(client_authentifie: Client) -> None:
         "libelle": "Durée d'une session web",
         "sans_effet": False,
     }
-    assert lignes["compteur_notifications_s"]["sans_effet"] is True
+    # Le poste de pilotage actualise sa cloche à ce rythme (F-15) ; la
+    # synchronisation automatique du mobile attend F-14.
+    assert lignes["compteur_notifications_s"]["sans_effet"] is False
+    assert lignes["synchro_auto_mobile_min"]["sans_effet"] is True
 
 
 def test_une_modification_est_appliquee_et_inscrite_au_journal(regler: Any) -> None:

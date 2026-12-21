@@ -19,6 +19,7 @@
 
 import {
   Buildings,
+  ChartBar,
   ClipboardText,
   ListChecks,
   DeviceMobile,
@@ -95,6 +96,13 @@ const SOUS_SECTIONS: Partial<Record<IdEcran, readonly SousSection[]>> = {
     { id: 'reglages', libelle: tr('Réglages'), icone: Gear },
     { id: 'audit', libelle: tr("Journal d'audit"), icone: ListMagnifyingGlass },
     { id: 'import', libelle: tr('Import CSV'), icone: FileArrowUp },
+    // EF-DSH-07 : adoption de l'outil, en comptes agrégés (F-15).
+    {
+      id: 'usage',
+      libelle: tr('Usage du pilote'),
+      icone: ChartBar,
+      permissions: ['api.usage.lire'],
+    },
   ],
 }
 

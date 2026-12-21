@@ -319,3 +319,37 @@ test.describe('avancement : contrôle et blocage (F-13)', () => {
     await expect(page.getByText('Étape déclarée bloquée')).toBeVisible()
   })
 })
+
+test.describe('pilotage : notifications, rapport et usage (F-15)', () => {
+  test('la cloche montre les non lues, et « tout marquer lu » les solde', async ({ page }) => {
+    await seConnecter(page, COMPTES.responsableTechnique)
+    const cloche = page.getByRole('button', { name: /^Notifications \(2\)$/ })
+    await expect(cloche).toBeVisible()
+    await cloche.click()
+    const panneau = page.getByRole('dialog', { name: 'Notifications' })
+    await expect(panneau.getByText('Étape à contrôler')).toBeVisible()
+    await panneau.getByRole('button', { name: 'Tout marquer lu' }).click()
+    await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible()
+  })
+
+  test('la direction lit le rapport hebdomadaire et l’exporte en CSV', async ({ page }) => {
+    await seConnecter(page, COMPTES.direction)
+    await page.goto('/tableau-de-bord')
+    await expect(page.getByText('Semaine 2026-W51', { exact: false })).toBeVisible()
+    const telechargement = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Exporter (CSV)' }).click()
+    expect((await telechargement).suggestedFilename()).toBe('rapport-2026-W51.csv')
+  })
+
+  test('l’administrateur suit l’usage du pilote sur la période choisie', async ({ page }) => {
+    await seConnecter(page, COMPTES.administrateur)
+    await page.goto('/administration/usage')
+    await expect(page.getByRole('tab', { name: 'Usage du pilote' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await expect(page.getByText('Mouvements saisis')).toBeVisible()
+    await page.getByRole('button', { name: '30 jours' }).click()
+    await expect(page.getByRole('cell', { name: '227' })).toBeVisible()
+  })
+})
