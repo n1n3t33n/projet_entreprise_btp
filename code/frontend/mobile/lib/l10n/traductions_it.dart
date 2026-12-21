@@ -291,7 +291,7 @@ class TraductionsIt extends Traductions {
 
   @override
   String profilAPropos(String appareil) {
-    return 'Schiavone Group · Italia Construction\nDispositivo $appareil · versione 1.0';
+    return 'Italia Construction S.A.R.L · Schiavone Group\nDispositivo $appareil · versione 1.0';
   }
 
   @override

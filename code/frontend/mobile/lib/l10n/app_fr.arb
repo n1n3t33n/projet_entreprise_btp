@@ -124,7 +124,7 @@
   "profilVerrouiller": "Verrouiller",
   "profilVerrouillerAide": "Revenir à l'écran du code PIN",
   "profilRetirerAide": "Efface les données de cet appareil",
-  "profilAPropos": "Schiavone Group · Italia Construction\nAppareil {appareil} · version 1.0",
+  "profilAPropos": "Italia Construction S.A.R.L · Schiavone Group\nAppareil {appareil} · version 1.0",
   "@profilAPropos": {
     "placeholders": {
       "appareil": {

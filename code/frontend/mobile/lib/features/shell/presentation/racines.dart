@@ -73,4 +73,4 @@ void ouvrirSynchronisation(BuildContext context) {
 
 /// Texte de contexte commun aux en-têtes : marque et chantier.
 String surTitreChantier(ProfilUtilisateur profil) =>
-    'SCHIAVONE GROUP · ${profil.perimetre}';
+    'ITALIA CONSTRUCTION · ${profil.perimetre}';

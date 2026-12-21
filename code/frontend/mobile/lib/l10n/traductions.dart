@@ -577,7 +577,7 @@ abstract class Traductions {
   /// No description provided for @profilAPropos.
   ///
   /// In fr, this message translates to:
-  /// **'Schiavone Group · Italia Construction\nAppareil {appareil} · version 1.0'**
+  /// **'Italia Construction S.A.R.L · Schiavone Group\nAppareil {appareil} · version 1.0'**
   String profilAPropos(String appareil);
 
   /// No description provided for @niveauVide.

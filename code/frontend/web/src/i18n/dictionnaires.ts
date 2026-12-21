@@ -52,7 +52,7 @@ const fr = {
   },
   connexion: {
     titre: 'Poste de pilotage',
-    entite: 'Schiavone Group · Italia Construction',
+    entite: 'Italia Construction S.A.R.L · Schiavone Group',
     sousTitre: 'ChantierSync — accès réservé aux comptes nominatifs.',
     aideAcces: 'Identifiants oubliés ? Voyez l’administrateur du chantier.',
     identifiant: 'Identifiant',
@@ -117,7 +117,7 @@ const en: Dictionnaire = {
   },
   connexion: {
     titre: 'Control desk',
-    entite: 'Schiavone Group · Italia Construction',
+    entite: 'Italia Construction S.A.R.L · Schiavone Group',
     sousTitre: 'ChantierSync — access limited to named accounts.',
     aideAcces: 'Forgot your sign-in details? Ask the site administrator.',
     identifiant: 'Username',
@@ -180,7 +180,7 @@ const it: Dictionnaire = {
   },
   connexion: {
     titre: 'Postazione di controllo',
-    entite: 'Schiavone Group · Italia Construction',
+    entite: 'Italia Construction S.A.R.L · Schiavone Group',
     sousTitre: 'ChantierSync — accesso riservato agli account nominativi.',
     aideAcces: 'Credenziali dimenticate? Rivolgiti all’amministratore del cantiere.',
     identifiant: 'Nome utente',
