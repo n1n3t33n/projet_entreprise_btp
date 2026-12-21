@@ -166,6 +166,8 @@ export const TEXTES_IT: Record<string, string> = {
     'Composizione delle squadre e assegnazione delle fasi per scheda',
   'Compte actif (un compte désactivé ne peut plus se connecter)':
     'Account attivo (un account disattivato non può più accedere)',
+  'Vous ne pouvez pas désactiver votre propre compte : demandez-le à un autre administrateur.':
+    'Non puoi disattivare il tuo account: chiedilo a un altro amministratore.',
   'Compte créé': 'Account creato',
   'Compte modifié': 'Account modificato',
   'Compte nominatif, rôle et périmètre': 'Account nominativo, ruolo e perimetro',

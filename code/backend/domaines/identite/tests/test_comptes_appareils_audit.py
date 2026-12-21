@@ -75,6 +75,44 @@ def test_desactivation_revoque_les_appareils(
     assert JournalAudit.objects.filter(action="DESACTIVATION_COMPTE").count() == 1
 
 
+def test_un_administrateur_ne_se_desactive_pas_lui_meme(
+    client_authentifie: Any, perimetre_global: Any
+) -> None:
+    """Se désactiver couperait l'accès sans retour : un autre compte doit le faire."""
+    client = client_authentifie(role="ADMINISTRATEUR", identifiant="admin.seul")
+    moi = client.utilisateur  # type: ignore[attr-defined]
+    corps = _compte(
+        perimetre_global,
+        identifiant="admin.seul",
+        role_code_role="ADMINISTRATEUR",
+        statut="INACTIF",
+        mot_de_passe=None,
+    )
+    reponse = client.put(f"/api/auth/comptes/{moi.pk}", corps, format="json")
+    assert reponse.status_code == 409
+    assert reponse.json()["motif"] == "AUTO_DESACTIVATION"
+    moi.refresh_from_db()
+    assert moi.statut == "ACTIF"
+    assert not JournalAudit.objects.filter(action="DESACTIVATION_COMPTE").exists()
+
+
+def test_un_administrateur_modifie_son_propre_compte_sans_le_desactiver(
+    client_authentifie: Any, perimetre_global: Any
+) -> None:
+    client = client_authentifie(role="ADMINISTRATEUR", identifiant="admin.seul")
+    moi = client.utilisateur  # type: ignore[attr-defined]
+    corps = _compte(
+        perimetre_global,
+        identifiant="admin.seul",
+        role_code_role="ADMINISTRATEUR",
+        fonction="Administrateur système",
+        mot_de_passe=None,
+    )
+    reponse = client.put(f"/api/auth/comptes/{moi.pk}", corps, format="json")
+    assert reponse.status_code == 200
+    assert reponse.json()["fonction"] == "Administrateur système"
+
+
 def test_changer_de_role_cloture_l_ancienne_affectation(
     client_authentifie: Any, fabrique_utilisateur: Any, perimetre_global: Any
 ) -> None:

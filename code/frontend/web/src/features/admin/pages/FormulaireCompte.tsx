@@ -14,6 +14,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, FormField, Input, Modal, Select, useToast } from '@/components/ui'
 import { ROLES_COMPTE, type RoleCompte } from '@/app/role-context'
+import { useSession } from '@/app/session-context'
+import { peutChangerStatut } from '@/features/admin/calculs/comptes'
 import { creerCompte, modifierCompte } from '@/features/auth/api'
 import type {
   Perimetre,
@@ -50,6 +52,8 @@ export function FormulaireCompte({
 }: FormulaireCompteProps) {
   const { afficherToast } = useToast()
   const modeModification = compte !== null
+  const { session } = useSession()
+  const statutModifiable = peutChangerStatut(compte, session?.utilisateur.id)
 
   const [identifiant, setIdentifiant] = useState('')
   const [nom, setNom] = useState('')
@@ -278,15 +282,26 @@ export function FormulaireCompte({
           </FormField>
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-texte">
-          <input
-            type="checkbox"
-            checked={statut === 'actif'}
-            onChange={(evenement) => setStatut(evenement.target.checked ? 'actif' : 'inactif')}
-            className="size-4 rounded border-bordure text-marine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sarcelle"
-          />
-          {tr('Compte actif (un compte désactivé ne peut plus se connecter)')}
-        </label>
+        <div className="flex flex-col gap-1">
+          <label className="flex items-center gap-2 text-sm text-texte">
+            <input
+              type="checkbox"
+              checked={statut === 'actif'}
+              disabled={!statutModifiable}
+              aria-describedby={statutModifiable ? undefined : 'statut-propre-compte'}
+              onChange={(evenement) => setStatut(evenement.target.checked ? 'actif' : 'inactif')}
+              className="size-4 rounded border-bordure text-marine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sarcelle disabled:opacity-50"
+            />
+            {tr('Compte actif (un compte désactivé ne peut plus se connecter)')}
+          </label>
+          {!statutModifiable && (
+            <p id="statut-propre-compte" className="text-xs text-texte-secondaire">
+              {tr(
+                'Vous ne pouvez pas désactiver votre propre compte : demandez-le à un autre administrateur.',
+              )}
+            </p>
+          )}
+        </div>
       </form>
     </Modal>
   )
