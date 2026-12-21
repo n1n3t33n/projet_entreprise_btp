@@ -36,7 +36,11 @@ export function routerAudit(
     if (auteurFiltre) {
       entrees = entrees.filter((entree) => entree.utilisateur_id_utilisateur === auteurFiltre)
     }
-    return reponse(config, entrees)
+    const limite = Number(params.limite)
+    return reponse(
+      config,
+      Number.isInteger(limite) && limite > 0 ? entrees.slice(0, limite) : entrees,
+    )
   }
 
   return undefined

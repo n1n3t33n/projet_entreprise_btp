@@ -40,7 +40,40 @@ function nouvelId(): string {
 }
 
 /** Entrées de départ, antérieures à la session, pour que l'écran ne soit pas vide. */
+const RESPONSABLE = { id: 'USR-003', identifiant: 'k.n-guessan', nom: "Koffi N'Guessan" }
+const DIRECTION = { id: 'USR-001', identifiant: 'a.kouassi', nom: 'Affoué Kouassi' }
+const COMMERCIAL = { id: 'USR-004', identifiant: 's.traore', nom: 'Salimata Traoré' }
+
+/** Connexions au poste de pilotage (RG-D9), tracées comme sur le serveur. */
+function connexion(
+  action: string,
+  compte: { id: string; identifiant: string; nom: string },
+  heures: number,
+): EntreeAuditDto {
+  const { id, identifiant, nom } = compte
+  return {
+    id_entree: nouvelId(),
+    action,
+    type_objet: 'utilisateur',
+    id_objet: null,
+    resume:
+      action === 'ECHEC_CONNEXION'
+        ? `Échec de connexion pour ${identifiant}`
+        : `Connexion de ${identifiant} (${nom})`,
+    horodatage: ilYa(heures),
+    adresse_ip: ADRESSE_IP_DEMO,
+    utilisateur_id_utilisateur: id,
+    identifiant_utilisateur: identifiant,
+    nom_utilisateur: nom,
+  }
+}
+
 let entrees: EntreeAuditDto[] = [
+  connexion('CONNEXION', RESPONSABLE, 3),
+  connexion('CONNEXION', DIRECTION, 20),
+  connexion('ECHEC_CONNEXION', COMMERCIAL, 30.1),
+  connexion('ECHEC_CONNEXION', COMMERCIAL, 30),
+  connexion('CONNEXION', COMMERCIAL, 29.9),
   {
     id_entree: nouvelId(),
     action: 'CREATION_COMPTE',

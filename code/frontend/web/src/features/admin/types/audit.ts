@@ -40,6 +40,8 @@ export type FiltresAudit = {
   action: string | null
   /** Identifiant d'un auteur, ou `null` pour tous. */
   idAuteur: string | null
+  /** Nombre maximal d'entrées (1 à 1000 côté serveur) ; défaut du serveur sinon. */
+  limite?: number
 }
 
 export const FILTRES_AUDIT_VIDES: FiltresAudit = {

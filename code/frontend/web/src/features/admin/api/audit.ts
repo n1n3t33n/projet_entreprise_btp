@@ -43,6 +43,7 @@ export async function chargerAudit(filtres: FiltresAudit): Promise<EntreeAudit[]
   const params: Record<string, string> = {}
   if (filtres.action) params.action = filtres.action.toUpperCase()
   if (filtres.idAuteur) params.auteur = filtres.idAuteur
+  if (filtres.limite) params.limite = String(filtres.limite)
 
   const reponse = await http.get<EntreeAuditDto[]>('/audit', { params })
   return reponse.data.map(mapperEntree)

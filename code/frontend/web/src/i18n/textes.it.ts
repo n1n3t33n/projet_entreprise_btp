@@ -866,4 +866,36 @@ export const TEXTES_IT: Record<string, string> = {
   '{0} {1} — logement {2}': '{0} {1} — alloggio {2}',
   'Franchie le {0}': 'Raggiunta il {0}',
   'Marquer comme lue': 'Segna come letta',
+  // Tableau d'administration
+  "Vue d'ensemble": 'Panoramica',
+  "Vue d'ensemble, comptes, droits, appareils, réglages, journal d'audit, import des référentiels et usage du pilote":
+    'Panoramica, account, diritti, dispositivi, impostazioni, registro di audit, importazione dei riferimenti e utilizzo del pilota',
+  'Comptes actifs': 'Account attivi',
+  'sur {0}': 'su {0}',
+  'Voir les comptes': 'Vedi gli account',
+  'Téléphones actifs': 'Telefoni attivi',
+  '{0} révoqué(s)': '{0} revocato/i',
+  'Voir les appareils': 'Vedi i dispositivi',
+  'Téléphones à relancer': 'Telefoni da sollecitare',
+  'Échecs de connexion ({0}\u00a0j)': 'Accessi falliti ({0}\u00a0g)',
+  '{0} connexion(s)': '{0} accesso/i',
+  'Actifs, mais sans synchronisation depuis plus de 24 heures.':
+    'Attivi, ma senza sincronizzazione da più di 24 ore.',
+  'Tous les appareils': 'Tutti i dispositivi',
+  'Tous les téléphones actifs sont à jour.': 'Tutti i telefoni attivi sono aggiornati.',
+  'Dernières actions': 'Ultime azioni',
+  "Connexions et actions d'administration, les plus récentes d'abord.":
+    'Accessi e azioni di amministrazione, le più recenti prima.',
+  'Comptes par rôle': 'Account per ruolo',
+  '{0} actif(s), {1} désactivé(s).': '{0} attivo/i, {1} disattivato/i.',
+  'Gérer les comptes': 'Gestisci gli account',
+  'Usage du pilote ({0} jours)': 'Utilizzo del pilota ({0} giorni)',
+  'Saisies et synchronisations, en totaux seulement.':
+    'Inserimenti e sincronizzazioni, solo totali.',
+  'Autres périodes': 'Altri periodi',
+  Connexion: 'Accesso',
+  'Échec de connexion': 'Accesso fallito',
+  Déconnexion: 'Disconnessione',
+  "Enrôlement d'appareil": 'Registrazione del dispositivo',
+  'Désactivation de compte': 'Disattivazione dell’account',
 }
