@@ -213,6 +213,7 @@ test.describe('petit écran (360 px)', () => {
       '/parametrage/regles',
     ],
     [COMPTES.administrateur]: [
+      '/tableau-de-bord',
       '/administration',
       '/administration/comptes',
       '/administration/droits',
@@ -393,14 +394,14 @@ test.describe('acquéreur : rattachement et lecture (F-16)', () => {
   })
 })
 
-test.describe('administration : vue d’ensemble (accès, pas métier)', () => {
-  test('l’administrateur arrive sur un résumé des accès, sans donnée métier', async ({ page }) => {
+test.describe('administration : tableau de bord (accès, pas métier)', () => {
+  test('dès la connexion, l’administrateur voit le résumé des accès, sans donnée métier', async ({
+    page,
+  }) => {
     await seConnecter(page, COMPTES.administrateur)
-    await page.goto('/administration')
-    await expect(page.getByRole('tab', { name: "Vue d'ensemble" })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
+    // Page d'accueil : le tableau de bord, premier écran ouvert à son rôle.
+    await expect(page).toHaveURL(/\/tableau-de-bord$/)
+    await expect(page.getByText('Accès non autorisé')).toHaveCount(0)
     await expect(page.getByText('Comptes actifs')).toBeVisible()
     await expect(page.getByText(/^Échecs de connexion \(7\sj\)$/)).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Dernières actions' })).toBeVisible()

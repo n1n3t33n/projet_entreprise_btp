@@ -712,8 +712,8 @@ export const TEXTES_IT: Record<string, string> = {
   'Formats acceptés : JPEG, PNG ou WebP.': 'Formati accettati: JPEG, PNG o WebP.',
   'Ce fichier est vide.': 'Questo file è vuoto.',
   "L'image dépasse 5 Mo.": "L'immagine supera i 5 MB.",
-  "Comptes, droits, appareils, réglages, journal d'audit et import des référentiels":
-    'Account, permessi, dispositivi, impostazioni, registro di audit e importazione dei dati di riferimento',
+  "Comptes, droits, appareils, réglages, journal d'audit, import des référentiels et usage du pilote":
+    'Account, permessi, dispositivi, impostazioni, registro di audit, importazione dei dati di riferimento e utilizzo del pilota',
   "Modification d'un réglage": "Modifica di un'impostazione",
   Réglages: "Impostazioni dell'app",
   "Journal d'audit": 'Registro di audit',
@@ -867,9 +867,6 @@ export const TEXTES_IT: Record<string, string> = {
   'Franchie le {0}': 'Raggiunta il {0}',
   'Marquer comme lue': 'Segna come letta',
   // Tableau d'administration
-  "Vue d'ensemble": 'Panoramica',
-  "Vue d'ensemble, comptes, droits, appareils, réglages, journal d'audit, import des référentiels et usage du pilote":
-    'Panoramica, account, diritti, dispositivi, impostazioni, registro di audit, importazione dei riferimenti e utilizzo del pilota',
   'Comptes actifs': 'Account attivi',
   'sur {0}': 'su {0}',
   'Voir les comptes': 'Vedi gli account',

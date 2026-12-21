@@ -3,6 +3,7 @@ import {
   syntheseAppareils,
   syntheseComptes,
   syntheseConnexions,
+  voitTableauAdministration,
 } from '@/features/admin/calculs/tableau-administration'
 
 const REFERENCE = new Date('2026-12-21T12:00:00Z')
@@ -73,5 +74,12 @@ describe('synthèse des connexions', () => {
       REFERENCE,
     )
     expect(synthese).toEqual({ connexions: 1, echecs: 2 })
+  })
+})
+
+describe('choix du tableau d’administration', () => {
+  it('s’affiche dès qu’une permission d’accès est détenue, jamais sans', () => {
+    expect(voitTableauAdministration((code) => code === 'api.audit.lire')).toBe(true)
+    expect(voitTableauAdministration((code) => code === 'api.stock.lire')).toBe(false)
   })
 })

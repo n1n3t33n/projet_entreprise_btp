@@ -31,7 +31,6 @@ import {
   Package,
   ShieldCheck,
   SlidersHorizontal,
-  SquaresFour,
   Stack,
   TreeStructure,
   UserSwitch,
@@ -91,8 +90,6 @@ const SOUS_SECTIONS: Partial<Record<IdEcran, readonly SousSection[]>> = {
     { id: 'regles', libelle: tr('Règles de validation'), icone: ShieldCheck },
   ],
   administration: [
-    // Accueil de l'administrateur (arbitrage du 2026-12-20) : accès, pas métier.
-    { id: 'apercu', libelle: tr("Vue d'ensemble"), icone: SquaresFour },
     { id: 'comptes', libelle: tr('Comptes utilisateurs'), icone: UsersThree },
     { id: 'droits', libelle: tr('Matrice des droits'), icone: ShieldCheck },
     { id: 'appareils', libelle: tr('Appareils'), icone: DeviceMobile },
