@@ -305,10 +305,11 @@ Les paramètres propres à **un chantier** restent dans **Paramétrage**.
 2. Dans le **même navigateur**, ouvrez `http://127.0.0.1:8000/api/docs/redoc/`
    ou `…/api/docs/swagger/`.
 
-> Une réponse **401** sur `/api/docs/…` signifie simplement « pas
-> connecté » : la documentation est protégée. Connectez-vous d'abord à
-> `/admin/` (étape 1). Les adresses `/` et `/api/` répondent 404 : aucune
-> page n'y est prévue.
+> Plus simple : ouvrez directement `http://127.0.0.1:8000/` (ou `/api/`,
+> `/api/docs/`). Ces adresses mènent à Swagger ; sans connexion, la page de
+> connexion de l'administration s'affiche, puis Swagger dès que vous êtes
+> connecté. Un compte connecté **sans** le droit « technique /
+> documentation » reçoit un refus (403).
 
 ## 8. Traitements planifiés
 
@@ -440,9 +441,9 @@ journal) puis relancez le script.
 
 | Symptôme | Cause | Solution |
 | --- | --- | --- |
-| `/api/docs/redoc/` ou `/api/docs/swagger/` répond **401** | pas de session ouverte | se connecter d'abord à `/admin/` avec `y.bamba` (§ 7) |
+| `/api/docs/…` renvoie vers la page de connexion | pas de session ouverte | se connecter avec `y.bamba` (§ 7) : la documentation s'ouvre ensuite |
 | `/admin/login/` répond **500** | ancienne version : stockage des fichiers statiques réservé à la production | corrigé le 2 décembre 2026 ; mettre à jour `develop` et redémarrer le serveur |
-| `/` ou `/api/` répond **404** | aucune page à ces adresses | normal |
+| page d'erreur jaune « Page not found » | adresse inexistante, serveur en mode développement (DEBUG) | vérifier l'adresse ; `/`, `/api/` et `/api/docs/` mènent à la documentation |
 | `migrate` échoue (droits refusés) | lancé sans `--database migration` | `python manage.py migrate --database migration` |
 | connexion refusée en **429** | trop de tentatives | attendre une minute |
 | mot de passe de démonstration refusé | base chargée avec un autre mot de passe | `python manage.py charger_demo` (remet `ChantierSync2026!`) |
