@@ -145,7 +145,14 @@ EQUIPES = [
 # Matrice initiale du web (droits-grand-bassam.ts), codes de rôle en UPPER_SNAKE.
 ECRANS_PAR_ROLE = {
     "DIRECTION": ["tableau-de-bord", "avancement", "journal", "stock"],
-    "ADMINISTRATEUR": ["referentiels", "parametrage", "administration", "synchronisation"],
+    # Tableau de bord de l'administrateur = accès seulement (arbitrage du 2026-12-20).
+    "ADMINISTRATEUR": [
+        "tableau-de-bord",
+        "referentiels",
+        "parametrage",
+        "administration",
+        "synchronisation",
+    ],
     "COMMERCIAL": ["avancement"],
     "RESPONSABLE_TECHNIQUE": [
         "tableau-de-bord",

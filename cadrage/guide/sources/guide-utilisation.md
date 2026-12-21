@@ -135,6 +135,21 @@ par zone, par corps d'état et par logement.
 
 <figure><img src="images/web/02-tableau-de-bord.png"><figcaption>Tableau de bord du responsable technique.</figcaption></figure>
 
+**Tableau de bord de l'administrateur.** C'est la page qui s'ouvre à sa
+connexion. Il ne montre que les accès :
+- les comptes actifs ;
+- les téléphones actifs et révoqués ;
+- les téléphones **à relancer**, sans synchronisation depuis plus de
+  24 heures ;
+- les échecs de connexion de la semaine ;
+- les dernières actions du journal d'audit ;
+- les comptes par rôle ;
+- l'usage du pilote sur 7 jours.
+
+Chaque carte mène à l'onglet détaillé de l'Administration. On n'y voit
+aucune donnée de stock ni d'avancement : l'administrateur gère les accès,
+pas le métier.
+
 **Rapport hebdomadaire** (direction et responsable technique) — en bas du
 tableau de bord, les chiffres de la dernière semaine complète, du lundi au
 dimanche : étapes validées, bloquées, en retard ; entrées, sorties et
@@ -286,15 +301,7 @@ technicien, par fiche de route.
 
 ### 3.11 Administration
 
-Réservé à l'administrateur, en huit onglets.
-
-**Vue d'ensemble** — l'accueil de l'administrateur : comptes actifs,
-téléphones actifs et révoqués, téléphones **à relancer** (sans
-synchronisation depuis plus de 24 heures), échecs de connexion de la
-semaine, dernières actions du journal d'audit, comptes par rôle et usage du
-pilote sur 7 jours. Chaque carte mène à l'onglet détaillé. On n'y voit
-aucune donnée de stock ni d'avancement : l'administrateur gère les accès,
-pas le métier.
+Réservé à l'administrateur, en sept onglets.
 
 **Comptes utilisateurs** — créer un compte (**Nouveau compte**), le
 modifier ou le désactiver. Chaque compte a un rôle et un périmètre (tout le
@@ -553,7 +560,7 @@ a lui-même saisi** (séparation des tâches).
 
 | Profil | Ce qu'il fait | Ce qu'il doit faire | Ce qu'il ne fait pas |
 | --- | --- | --- | --- |
-| Administrateur | crée les comptes nominatifs et leur donne un rôle ; règle les écrans de chaque rôle ; supervise et révoque les téléphones ; lit le journal d'audit ; règle l'application ; importe les données de départ (CSV) ; suit les accès et l'usage du pilote depuis sa vue d'ensemble ; tient magasins, catalogue et structure du chantier | un compte par personne, jamais de compte partagé ; révoquer tout téléphone perdu ; saisir un nouveau mot de passe quand on le lui demande | n'accède ni aux écrans ni aux données métier (stock, inventaires, avancement, fiches de route, tableaux de bord) : il gère les accès, pas le métier (cahier § 5.1, matrice 5.2) ; la matrice des droits peut les lui ouvrir au besoin |
+| Administrateur | crée les comptes nominatifs et leur donne un rôle ; règle les écrans de chaque rôle ; supervise et révoque les téléphones ; lit le journal d'audit ; règle l'application ; importe les données de départ (CSV) ; suit les accès et l'usage du pilote depuis son tableau de bord ; tient magasins, catalogue et structure du chantier | un compte par personne, jamais de compte partagé ; révoquer tout téléphone perdu ; saisir un nouveau mot de passe quand on le lui demande | n'accède ni aux écrans ni aux données métier (stock, inventaires, avancement, fiches de route, tableaux de bord métier) : il gère les accès, pas le métier (cahier § 5.1, matrice 5.2) ; la matrice des droits peut les lui ouvrir au besoin |
 | Direction | consulte l'avancement global, le détail par corps d'état, le journal d'exécution, le stock et ses alertes ; reçoit le rapport hebdomadaire et les alertes restées sans réponse | — | ne modifie rien |
 | Responsable technique | tient la structure (chantier, zones, logements), les corps d'état, les gammes (et les publie), les paramètres et les règles de validation ; valide ou refuse les sorties de stock en attente et les écarts d'inventaire, au bureau comme sur son téléphone ; suit retards et blocages ; lit le rapport hebdomadaire | publier une gamme complète (poids à 100 %) avant de lancer les logements d'un type ; motiver chaque refus de sortie | ne gère ni les comptes, ni les droits, ni le catalogue, ni les magasins ; ne saisit pas de mouvement de stock ni de seuil |
 | Commercial | consulte l'avancement simplifié de chaque logement | — | ne modifie rien, ne voit ni le stock ni les équipes |

@@ -70,6 +70,8 @@ import {
   TON_NIVEAU_STOCK,
   TON_STATUT_ETAPE,
 } from '@/features/pilotage/presentation/libelles'
+import { voitTableauAdministration } from '@/features/admin/calculs/tableau-administration'
+import { TableauAdministration } from '@/features/admin/pages/TableauAdministration'
 import type { AlerteEtape, MouvementRecent } from '@/features/pilotage/types'
 import { useRequete } from '@/lib/hooks/useRequete'
 import { formatDate, formatDateHeure, formatQuantite } from '@/lib/format'
@@ -132,6 +134,9 @@ export function PageTableauDeBord() {
   const alertes = alertesEtat.donnees ?? []
 
   if (!capacites.peutVoirAvancement) {
+    // L'administrateur n'a pas de données métier : son tableau de bord résume
+    // les accès (arbitrage du 2026-12-20).
+    if (voitTableauAdministration(peut)) return <TableauAdministration />
     return (
       <Card titre={tr('Accès non autorisé')}>
         <p className="text-sm text-texte-secondaire">

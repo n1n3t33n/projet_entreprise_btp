@@ -28,7 +28,6 @@ import { SupervisionAppareils } from '@/features/admin/pages/SupervisionAppareil
 import { JournalAudit } from '@/features/admin/pages/JournalAudit'
 import { ImportReferentiels } from '@/features/admin/pages/ImportReferentiels'
 import { ReglagesApplication } from '@/features/admin/pages/ReglagesApplication'
-import { TableauAdministration } from '@/features/admin/pages/TableauAdministration'
 import { UsagePilote } from '@/features/admin/pages/UsagePilote'
 import { tr } from '@/i18n/tr'
 import { useSousSection } from '@/lib/hooks/useSousSection'
@@ -43,14 +42,12 @@ export function PageAdministration() {
       <EnTetePage
         titre={tr('Administration')}
         description={tr(
-          "Vue d'ensemble, comptes, droits, appareils, réglages, journal d'audit, import des référentiels et usage du pilote",
+          "Comptes, droits, appareils, réglages, journal d'audit, import des référentiels et usage du pilote",
         )}
         niveauTitre={2}
       />
 
       <Tabs intitule={tr('Administration')} actif={onglet} onChanger={setOnglet} onglets={onglets}>
-        {onglet === 'apercu' && <TableauAdministration />}
-
         {onglet === 'comptes' && (
           <ComptesUtilisateurs peutModifier={capacites.peutModifierDroits} />
         )}

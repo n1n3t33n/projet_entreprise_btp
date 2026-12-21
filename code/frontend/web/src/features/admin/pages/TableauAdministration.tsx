@@ -1,6 +1,6 @@
 /*
-  Tableau d'administration (arbitrage du 2026-12-20) : l'accueil de
-  l'administrateur. Il résume les ACCÈS — comptes, téléphones, connexions,
+  Tableau d'administration (arbitrage du 2026-12-20) : ce que l'écran
+  « Tableau de bord » montre à l'administrateur, sa page d'accueil. Il résume les ACCÈS — comptes, téléphones, connexions,
   actions d'administration, usage de l'outil — et jamais les données métier
   (cahier § 5.1 « l'administrateur gère les accès, pas le métier »,
   matrice 5.2).
@@ -34,7 +34,10 @@ import {
 import { libelleAction, tonAction } from '@/features/admin/presentation/audit-libelles'
 import { usePeut } from '@/features/auth/hooks/usePeut'
 import { listerComptes } from '@/features/auth/api'
-import { chargerUsage, PERIODES_USAGE, TableauIndicateurs } from '@/features/pilotage'
+// Chemins directs (et non l'index du module) : le tableau de bord du pilotage
+// affiche cet écran, l'index créerait une dépendance circulaire.
+import { chargerUsage, PERIODES_USAGE } from '@/features/pilotage/api/indicateurs'
+import { TableauIndicateurs } from '@/features/pilotage/components/TableauIndicateurs'
 import { tr } from '@/i18n/tr'
 import { formatDateHeure } from '@/lib/format'
 import { useRequete } from '@/lib/hooks/useRequete'

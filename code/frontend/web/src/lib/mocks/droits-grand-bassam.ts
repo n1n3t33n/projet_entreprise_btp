@@ -72,7 +72,14 @@ const PERMISSIONS: PermissionDto[] = ECRANS.map((ecran) => ({
 
 const MATRICE_INITIALE: Record<string, string[]> = {
   DIRECTION: ['tableau-de-bord', 'avancement', 'journal', 'stock'],
-  ADMINISTRATEUR: ['referentiels', 'parametrage', 'administration', 'synchronisation'],
+  // Son tableau de bord ne montre que les accès (arbitrage du 2026-12-20).
+  ADMINISTRATEUR: [
+    'tableau-de-bord',
+    'referentiels',
+    'parametrage',
+    'administration',
+    'synchronisation',
+  ],
   COMMERCIAL: ['avancement'],
   RESPONSABLE_TECHNIQUE: [
     'tableau-de-bord',

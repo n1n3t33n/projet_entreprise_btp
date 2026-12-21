@@ -12,6 +12,22 @@ import type { Appareil } from '@/features/admin/types/appareils'
 import type { EntreeAudit } from '@/features/admin/types/audit'
 import type { Utilisateur } from '@/features/auth/types/domaine'
 
+/**
+ * Permissions qui alimentent le tableau d'administration : il suffit d'en
+ * détenir une pour qu'il remplace, à l'écran « Tableau de bord », le tableau
+ * métier refusé à l'administrateur (cahier § 5.1, matrice 5.2).
+ */
+export const PERMISSIONS_TABLEAU_ADMINISTRATION = [
+  'api.comptes.lire',
+  'api.appareils.lire',
+  'api.audit.lire',
+  'api.usage.lire',
+] as const
+
+export function voitTableauAdministration(peut: (code: string) => boolean): boolean {
+  return PERMISSIONS_TABLEAU_ADMINISTRATION.some((code) => peut(code))
+}
+
 /** Fenêtre de lecture des connexions, en jours. */
 export const JOURS_CONNEXIONS = 7
 
