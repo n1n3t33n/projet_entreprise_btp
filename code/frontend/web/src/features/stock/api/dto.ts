@@ -129,3 +129,30 @@ export type LogementDestinationDto = {
   libelle_zone: string
   libelle_type: string
 }
+
+/** Ligne d'inventaire servie (`/inventaires/{id}`, EF-STK-08). */
+export type LigneInventaireDto = {
+  id_ligne: string
+  article_id_article: string
+  code_article: string
+  designation: string
+  code_unite: string
+  quantite_theorique: string
+  quantite_comptee: string | null
+  ecart: string | null
+  statut: 'A_COMPTER' | 'COMPTEE' | 'VALIDEE'
+  uuid_ajustement: string | null
+}
+
+/** Inventaire servi (`/inventaires`) ; `lignes` dans le détail seulement. */
+export type InventaireDto = {
+  id_inventaire: string
+  date_debut: string
+  date_fin: string | null
+  statut: 'EN_COURS' | 'A_VALIDER' | 'VALIDE'
+  magasin_id_magasin: string
+  libelle_magasin: string
+  nombre_lignes: number
+  nombre_comptees: number
+  lignes?: LigneInventaireDto[]
+}

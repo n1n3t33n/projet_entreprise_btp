@@ -761,7 +761,7 @@ class TraductionsFr extends Traductions {
 
   @override
   String get inventaireEnAttenteValidation =>
-      'Comptage terminé. L\'inventaire attend la validation du gestionnaire de stock.';
+      'Comptage terminé. L\'inventaire attend la validation du gestionnaire de stock ou du responsable technique.';
 
   @override
   String get inventaireArticles => 'Articles de la zone';
@@ -818,6 +818,9 @@ class TraductionsFr extends Traductions {
 
   @override
   String get mouvements24h => 'mouv. sur 24 h';
+
+  @override
+  String get decisionsStock => 'Décisions de stock';
 
   @override
   String get sortiesAValider => 'Sorties à valider';

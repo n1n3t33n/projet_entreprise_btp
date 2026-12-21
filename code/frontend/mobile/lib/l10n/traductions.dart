@@ -1411,7 +1411,7 @@ abstract class Traductions {
   /// No description provided for @inventaireEnAttenteValidation.
   ///
   /// In fr, this message translates to:
-  /// **'Comptage terminé. L\'inventaire attend la validation du gestionnaire de stock.'**
+  /// **'Comptage terminé. L\'inventaire attend la validation du gestionnaire de stock ou du responsable technique.'**
   String get inventaireEnAttenteValidation;
 
   /// No description provided for @inventaireArticles.
@@ -1503,6 +1503,12 @@ abstract class Traductions {
   /// In fr, this message translates to:
   /// **'mouv. sur 24 h'**
   String get mouvements24h;
+
+  /// No description provided for @decisionsStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décisions de stock'**
+  String get decisionsStock;
 
   /// No description provided for @sortiesAValider.
   ///

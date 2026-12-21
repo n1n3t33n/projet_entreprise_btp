@@ -404,7 +404,7 @@
       }
     }
   },
-  "inventaireEnAttenteValidation": "Comptage terminé. L'inventaire attend la validation du gestionnaire de stock.",
+  "inventaireEnAttenteValidation": "Comptage terminé. L'inventaire attend la validation du gestionnaire de stock ou du responsable technique.",
   "inventaireArticles": "Articles de la zone",
   "inventaireAValider": "Inventaire à valider",
   "inventaireEcarts": "{n, plural, =0{Aucun écart} =1{1 écart à examiner} other{{n} écarts à examiner}}",
@@ -434,6 +434,7 @@
   "reprendreComptage": "Reprendre le comptage",
   "suivreInventaire": "Suivre le comptage",
   "mouvements24h": "mouv. sur 24 h",
+  "decisionsStock": "Décisions de stock",
   "sortiesAValider": "Sorties à valider",
   "nombreDemandes": "{n, plural, =0{À jour} =1{1 demande} other{{n} demandes}}",
   "@nombreDemandes": {

@@ -763,7 +763,7 @@ class TraductionsIt extends Traductions {
 
   @override
   String get inventaireEnAttenteValidation =>
-      'Conteggio terminato. L\'inventario attende la validazione del responsabile di magazzino.';
+      'Conteggio terminato. L\'inventario attende la validazione del responsabile di magazzino o del responsabile tecnico.';
 
   @override
   String get inventaireArticles => 'Articoli della zona';
@@ -820,6 +820,9 @@ class TraductionsIt extends Traductions {
 
   @override
   String get mouvements24h => 'mov. in 24 h';
+
+  @override
+  String get decisionsStock => 'Decisioni di magazzino';
 
   @override
   String get sortiesAValider => 'Uscite da validare';

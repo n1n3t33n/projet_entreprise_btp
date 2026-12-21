@@ -241,3 +241,32 @@ test.describe('petit écran (360 px)', () => {
     })
   }
 })
+
+test.describe('stock : écarts d’inventaire (matrice 5.2)', () => {
+  test('le responsable technique valide un écart compté sur le terrain', async ({ page }) => {
+    await seConnecter(page, COMPTES.responsableTechnique)
+    await page.goto('/stock')
+    await page.getByRole('tab', { name: 'Écarts d’inventaire' }).click()
+    await expect(page).toHaveURL(/\/stock\/ecarts$/)
+    await expect(page.getByText(/Inventaire du .* Magasin central/)).toBeVisible()
+
+    const examiner = page.getByRole('button', { name: 'Examiner' })
+    await expect(examiner).toHaveCount(6)
+    await examiner.first().click()
+
+    // Un refus renvoie la ligne au comptage : il exige un motif.
+    const modale = page.getByRole('dialog')
+    await modale.getByRole('button', { name: 'Refuser' }).click()
+    await expect(modale.getByText('Indiquez le motif du refus.')).toBeVisible()
+
+    await modale.getByRole('button', { name: 'Valider l’écart' }).click()
+    await expect(page.getByText('Écart validé')).toBeVisible()
+    await expect(examiner).toHaveCount(5)
+  })
+
+  test('la direction ne voit pas les écarts d’inventaire', async ({ page }) => {
+    await seConnecter(page, COMPTES.direction)
+    await page.goto('/stock/ecarts')
+    await expect(page.getByRole('tab', { name: 'Écarts d’inventaire' })).toHaveCount(0)
+  })
+})

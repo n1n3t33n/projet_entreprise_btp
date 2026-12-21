@@ -74,7 +74,7 @@ droits).
 | `gestionnaire` | Gestionnaire de stock | Stock, À valider, Historique, Profil |
 | `technicien` | Technicien | Fiches, Historique, Synchro, Profil |
 | `chef` | Chef de chantier | À valider, Fiches, Stock, Profil |
-| `responsable` | Responsable technique | À valider, Fiches, Profil |
+| `responsable` | Responsable technique | À valider, Fiches, Stock, Profil |
 
 En mode démonstration, l'écran de connexion de chaque application propose
 la liste de ces comptes : il suffit d'en choisir un pour remplir le
@@ -183,6 +183,14 @@ les sorties qui dépassent une règle de validation. Elles sont déjà déduites
 du stock et attendent une décision : **Examiner**, puis **Valider la sortie**
 ou **Refuser** avec un motif. Celui qui a saisi une sortie ne peut pas la
 valider lui-même.
+
+L'onglet **Écarts d'inventaire** (responsable technique et gestionnaire de
+stock) reprend les comptages faits sur le terrain. Pour chaque article
+compté : quantité théorique, quantité comptée et écart. **Examiner**, puis
+**Valider l'écart** (le stock est ajusté ; au-delà du seuil réglé, une
+seconde validation est demandée) ou **Refuser** avec un motif (la ligne
+repart au comptage). Celui qui a compté ne valide pas son propre écart. Le
+chef de chantier ne valide pas les écarts d'inventaire (matrice 5.2).
 
 La saisie des entrées et sorties et leur annulation se font sur
 l'application mobile (magasinier, gestionnaire de stock). Les boutons
@@ -504,7 +512,7 @@ a lui-même saisi** (séparation des tâches).
 | --- | --- | --- | --- |
 | Administrateur | crée les comptes nominatifs et leur donne un rôle ; règle les écrans de chaque rôle ; supervise et révoque les téléphones ; lit le journal d'audit ; règle l'application ; importe les données de départ (CSV) ; tient magasins, catalogue et structure du chantier | un compte par personne, jamais de compte partagé ; révoquer tout téléphone perdu ; saisir un nouveau mot de passe quand on le lui demande | n'accède ni aux écrans ni aux données métier (stock, inventaires, avancement, fiches de route, tableaux de bord) : il gère les accès, pas le métier (cahier § 5.1, matrice 5.2) ; la matrice des droits peut les lui ouvrir au besoin |
 | Direction | consulte l'avancement global, le détail par corps d'état, le journal d'exécution, le stock et ses alertes ; reçoit le rapport hebdomadaire et les alertes restées sans réponse | — | ne modifie rien |
-| Responsable technique | tient la structure (chantier, zones, logements), les corps d'état, les gammes (et les publie), les paramètres et les règles de validation ; valide ou refuse les sorties de stock en attente ; suit retards, blocages et usage du pilote | publier une gamme complète (poids à 100 %) avant de lancer les logements d'un type ; motiver chaque refus de sortie | ne gère ni les comptes, ni les droits, ni le catalogue, ni les magasins ; ne saisit pas de mouvement de stock ni de seuil |
+| Responsable technique | tient la structure (chantier, zones, logements), les corps d'état, les gammes (et les publie), les paramètres et les règles de validation ; valide ou refuse les sorties de stock en attente et les écarts d'inventaire, au bureau comme sur son téléphone ; suit retards, blocages et usage du pilote | publier une gamme complète (poids à 100 %) avant de lancer les logements d'un type ; motiver chaque refus de sortie | ne gère ni les comptes, ni les droits, ni le catalogue, ni les magasins ; ne saisit pas de mouvement de stock ni de seuil |
 | Commercial | consulte l'avancement simplifié de chaque logement | — | ne modifie rien, ne voit ni le stock ni les équipes |
 | Acquéreur | suit l'avancement de son logement et en reçoit les nouvelles | — | ne voit aucun autre logement |
 
@@ -515,8 +523,8 @@ a lui-même saisi** (séparation des tâches).
 | Magasinier | enregistre réceptions, sorties vers un logement, retours, pertes et casses ; compte l'inventaire ; consulte le stock même sans réseau | donner un motif pour une perte ou une casse ; laisser le téléphone synchroniser | ne valide pas ses propres sorties ni les écarts d'inventaire ; ne gère pas le catalogue |
 | Gestionnaire de stock | fixe les seuils d'alerte ; consulte l'historique ; exporte le stock ; valide les écarts d'inventaire ; annule une erreur par contre-mouvement (bouton prévu avec le branchement du stock) | répondre aux alertes de seuil (sinon la direction est prévenue) | ne valide pas ce qu'il a saisi lui-même |
 | Technicien | suit sa fiche de route ; coche les étapes terminées ; déclare une étape bloquée (avec motif) ; ajoute commentaires et photos ; clôture sa fiche | donner le motif de tout blocage ; lever le blocage quand la cause est réglée | ne valide pas les étapes à contrôle |
-| Chef de chantier | affecte les étapes aux techniciens ; valide ou rejette les étapes à contrôle ; valide les sorties importantes ; suit blocages et retards ; peut déclarer pour le compte d'un technicien | motiver tout rejet | ne valide pas une étape ou une sortie qu'il a déclarée lui-même |
-| Responsable technique | mêmes validations que le chef de chantier sur mobile | — | ne lève pas un blocage (c'est le geste de ceux qui exécutent l'étape) ; ne valide pas ce qu'il a saisi |
+| Chef de chantier | affecte les étapes aux techniciens ; valide ou rejette les étapes à contrôle ; valide les sorties importantes ; suit blocages et retards ; peut déclarer pour le compte d'un technicien | motiver tout rejet | ne valide pas une étape ou une sortie qu'il a déclarée lui-même ; ne valide pas les écarts d'inventaire (responsable technique, gestionnaire de stock) |
+| Responsable technique | mêmes validations que le chef de chantier sur mobile, plus les écarts d'inventaire ; l'accueil « Décisions de stock » mène aux sorties et aux écarts en attente | — | ne lève pas un blocage (c'est le geste de ceux qui exécutent l'étape) ; ne valide pas ce qu'il a saisi |
 
 ### Comptes, base de données, équipes et transferts
 

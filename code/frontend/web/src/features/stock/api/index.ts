@@ -2,3 +2,4 @@
 
 export * from './stock'
 export * from './magasins'
+export * from './inventaires'

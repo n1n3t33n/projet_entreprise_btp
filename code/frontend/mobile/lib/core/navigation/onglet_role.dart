@@ -84,9 +84,12 @@ List<OngletRole> ongletsPour(RoleTerrain role) => switch (role) {
     OngletRole.stock,
     OngletRole.profil,
   ],
+  // Il opère aussi bien sur téléphone que sur ordinateur (décision du
+  // 2026-12-20) : stock et alertes, sorties et écarts à valider, étapes.
   RoleTerrain.responsableTechnique => const [
     OngletRole.aValider,
     OngletRole.fiches,
+    OngletRole.stock,
     OngletRole.profil,
   ],
 };

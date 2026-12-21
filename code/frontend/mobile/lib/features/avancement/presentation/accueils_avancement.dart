@@ -13,6 +13,8 @@ import '../../../theme/palette.dart';
 import '../../auth/domain/profil_utilisateur.dart';
 import '../../shell/presentation/coquille.dart';
 import '../../stock/application/etat_stock.dart';
+import '../../stock/domain/modeles.dart';
+import '../../stock/presentation/ecran_inventaire.dart';
 import '../../stock/presentation/accueils_stock.dart';
 import '../../stock/presentation/ecran_validation_stock.dart';
 import '../application/etat_avancement.dart';
@@ -457,13 +459,53 @@ class AccueilResponsable extends ConsumerWidget {
     final aValider = ref.watch(etapesAValiderProvider);
     final toutes = ref.watch(etapesProvider);
     final corps = {for (final e in toutes) e.corpsEtat}.toList();
+    final sorties = ref.watch(sortiesAValiderProvider);
+    final inventaire = ref.watch(inventaireProvider).value;
+    final ecarts =
+        inventaire != null && inventaire.statut == StatutInventaire.aValider
+        ? inventaire.ecarts.length
+        : 0;
 
     return TableauDeBord(
       profil: profil,
       role: RoleTerrain.responsableTechnique,
       sousTitre: t.supervisionTravaux,
-      sources: [toutesEtapesProvider],
+      sources: [toutesEtapesProvider, articlesProvider, mouvementsProvider],
       blocs: [
+        // Décisions de stock (EF-STK-09 ; matrice 5.2 « valider les écarts »).
+        Carte(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TitreSection(
+                t.decisionsStock,
+                icone: PhosphorIconsRegular.package,
+                complement: Pastille(
+                  libelle: t.nombreActions(sorties.length + ecarts),
+                  ton: sorties.length + ecarts == 0 ? Ton.succes : Ton.alerte,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _LigneDecision(
+                icone: PhosphorIconsRegular.signOut,
+                titre: t.sortiesAValider,
+                detail: t.sortiesAValiderDetail,
+                nombre: sorties.length,
+                onTap: () =>
+                    ouvrirEcran<void>(context, const EcranValidationStock()),
+              ),
+              const SizedBox(height: 8),
+              _LigneDecision(
+                icone: PhosphorIconsRegular.listChecks,
+                titre: t.inventaireAValider,
+                detail: t.inventaireEcarts(ecarts),
+                nombre: ecarts,
+                onTap: () =>
+                    ouvrirEcran<void>(context, const EcranInventaire()),
+              ),
+            ],
+          ),
+        ),
         Repere(
           Reperes.principal,
           child: Carte(

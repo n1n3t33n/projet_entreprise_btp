@@ -159,24 +159,39 @@ export type EvenementValidation = {
   idAuteur: string
 }
 
-/** Inventaire d'un magasin (CL-4). Hors des cinq écrans de l'étape, modélisé pour la complétude. */
+/**
+ * Inventaire d'un magasin (CL-4, EF-STK-08). Compté sur le terrain (mobile),
+ * ses écarts se valident sur le web comme sur le mobile (matrice 5.2 :
+ * responsable technique et gestionnaire de stock).
+ */
 export type Inventaire = {
   idInventaire: string
   idMagasin: string
+  libelleMagasin: string
   dateDebut: string
   dateFin: string | null
   statut: StatutInventaire
+  nombreLignes: number
+  nombreComptees: number
+  /** Lignes : présentes dans le détail seulement. */
+  lignes: LigneInventaire[]
 }
 
 /** Ligne d'un inventaire (CL-4). */
 export type LigneInventaire = {
   idLigne: string
-  idInventaire: string
   idArticle: string
+  codeArticle: string
+  designation: string
+  codeUnite: string
   quantiteTheorique: number
-  quantiteComptee: number
-  ecart: number
+  /** `null` tant que la ligne n'est pas comptée. */
+  quantiteComptee: number | null
+  /** Compté − théorique ; `null` tant que la ligne n'est pas comptée. */
+  ecart: number | null
   statut: StatutLigneInventaire
+  /** Mouvement d'ajustement inscrit à l'acceptation, s'il y en a un. */
+  uuidAjustement: string | null
 }
 
 /**

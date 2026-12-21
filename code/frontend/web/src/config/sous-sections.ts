@@ -20,6 +20,7 @@
 import {
   Buildings,
   ClipboardText,
+  ListChecks,
   DeviceMobile,
   FileArrowUp,
   Gear,
@@ -61,6 +62,13 @@ const SOUS_SECTIONS: Partial<Record<IdEcran, readonly SousSection[]>> = {
       libelle: tr('Sorties à valider'),
       icone: ClipboardText,
       permissions: ['api.mouvements.valider'],
+    },
+    {
+      // Matrice 5.2 « Inventaire : valider les écarts et ajuster » : RTC, GST.
+      id: 'ecarts',
+      libelle: tr('Écarts d’inventaire'),
+      icone: ListChecks,
+      permissions: ['api.inventaires.lire', 'api.inventaires.valider'],
     },
   ],
   referentiels: [

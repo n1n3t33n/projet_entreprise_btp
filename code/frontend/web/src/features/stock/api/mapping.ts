@@ -11,10 +11,20 @@ import type {
   StatutValidationMouvement,
   TypeAlerteSeuil,
 } from '@/features/stock/types'
-import type { LigneStock, MouvementStock, TypeMouvement } from '@/features/stock/types'
+import type {
+  Inventaire,
+  LigneInventaire,
+  LigneStock,
+  MouvementStock,
+  StatutInventaire,
+  StatutLigneInventaire,
+  TypeMouvement,
+} from '@/features/stock/types'
 import type {
   AlerteDto,
   DecisionDb,
+  InventaireDto,
+  LigneInventaireDto,
   LigneStockDto,
   MouvementStockDto,
   NiveauAlerteDb,
@@ -186,5 +196,47 @@ export function mapperAlerte(dto: AlerteDto): AlerteSeuil {
     idArticle: dto.article_id_article,
     idMagasin: dto.magasin_id_magasin,
     designation: dto.designation,
+  }
+}
+
+const STATUT_INVENTAIRE_DEPUIS_DB: Record<InventaireDto['statut'], StatutInventaire> = {
+  EN_COURS: 'en_cours',
+  A_VALIDER: 'a_valider',
+  VALIDE: 'valide',
+}
+
+const STATUT_LIGNE_DEPUIS_DB: Record<LigneInventaireDto['statut'], StatutLigneInventaire> = {
+  A_COMPTER: 'a_compter',
+  COMPTEE: 'comptee',
+  VALIDEE: 'validee',
+}
+
+export function mapperLigneInventaire(dto: LigneInventaireDto): LigneInventaire {
+  return {
+    idLigne: dto.id_ligne,
+    idArticle: dto.article_id_article,
+    codeArticle: dto.code_article,
+    designation: dto.designation,
+    codeUnite: dto.code_unite,
+    quantiteTheorique: quantiteDepuisChaine(dto.quantite_theorique),
+    quantiteComptee:
+      dto.quantite_comptee === null ? null : quantiteDepuisChaine(dto.quantite_comptee),
+    ecart: dto.ecart === null ? null : quantiteDepuisChaine(dto.ecart),
+    statut: STATUT_LIGNE_DEPUIS_DB[dto.statut],
+    uuidAjustement: dto.uuid_ajustement,
+  }
+}
+
+export function mapperInventaire(dto: InventaireDto): Inventaire {
+  return {
+    idInventaire: dto.id_inventaire,
+    idMagasin: dto.magasin_id_magasin,
+    libelleMagasin: dto.libelle_magasin,
+    dateDebut: dto.date_debut,
+    dateFin: dto.date_fin,
+    statut: STATUT_INVENTAIRE_DEPUIS_DB[dto.statut],
+    nombreLignes: dto.nombre_lignes,
+    nombreComptees: dto.nombre_comptees,
+    lignes: (dto.lignes ?? []).map(mapperLigneInventaire),
   }
 }

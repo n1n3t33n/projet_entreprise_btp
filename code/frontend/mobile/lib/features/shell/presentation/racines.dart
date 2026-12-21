@@ -53,7 +53,7 @@ Widget racineOnglet({
 
 /// Compteurs affichés sur les onglets : ce qui attend une décision du rôle.
 Map<OngletRole, int> pastillesOnglets(WidgetRef ref, RoleTerrain role) {
-  final sorties = role.peutValiderStock
+  final sorties = role.peutValiderSorties
       ? ref.watch(sortiesAValiderProvider).length
       : 0;
   final etapes = role.peutValiderEtapes

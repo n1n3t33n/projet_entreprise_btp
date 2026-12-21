@@ -94,13 +94,14 @@ describe("capacités de l'administration", () => {
 })
 
 describe('capacités du stock (F-12)', () => {
-  it('le responsable technique valide les sorties sans les saisir (EF-STK-09)', () => {
+  it('le responsable technique valide sorties et écarts sans saisir (EF-STK-09, matrice 5.2)', () => {
     expect(capacitesStock(peut('RESPONSABLE_TECHNIQUE'))).toEqual({
       peutConsulter: true,
       peutSaisir: false,
       peutValider: true,
       peutDefinirSeuils: false,
       peutAnnuler: false,
+      peutValiderEcarts: true,
     })
   })
 
@@ -117,6 +118,7 @@ describe('capacités du stock (F-12)', () => {
       peutValider: true,
       peutDefinirSeuils: true,
       peutAnnuler: true,
+      peutValiderEcarts: true,
     })
   })
 
@@ -130,5 +132,12 @@ describe('capacités du stock (F-12)', () => {
     expect(stock.peutConsulter).toBe(false)
     expect(stock.peutSaisir).toBe(false)
     expect(stock.peutValider).toBe(false)
+    expect(stock.peutValiderEcarts).toBe(false)
+  })
+
+  it('le chef de chantier valide les sorties mais pas les écarts d’inventaire (matrice 5.2)', () => {
+    const stock = capacitesStock(peut('CHEF_CHANTIER'))
+    expect(stock.peutValider).toBe(true)
+    expect(stock.peutValiderEcarts).toBe(false)
   })
 })

@@ -8,7 +8,9 @@
   - saisir réception, sortie, retour, perte (EF-STK-01 à 03) : MAG, GST ;
   - définir les seuils (EF-STK-06) : GST ;
   - valider ou refuser une sortie (EF-STK-09) : CCH, RTC, GST ;
-  - annuler par contre-mouvement (EF-STK-11) : MAG, GST.
+  - annuler par contre-mouvement (EF-STK-11) : MAG, GST ;
+  - valider les écarts d'inventaire et ajuster (matrice 5.2) : RTC, GST.
+  Le comptage lui-même se fait sur le terrain (mobile, MAG et GST).
   Sur le poste de pilotage, le responsable technique valide donc les sorties
   sans les saisir ; la direction consulte.
 
@@ -30,6 +32,8 @@ export type CapacitesStock = {
   peutDefinirSeuils: boolean
   /** Annuler un mouvement par contre-mouvement (EF-STK-11). */
   peutAnnuler: boolean
+  /** Valider les écarts d'inventaire (matrice 5.2 : RTC, GST). */
+  peutValiderEcarts: boolean
 }
 
 /** Permissions exigées par le serveur pour chaque groupe d'actions. */
@@ -39,6 +43,7 @@ export const PERMISSIONS_STOCK = {
   valider: ['api.mouvements.valider'],
   seuils: ['api.seuils.modifier'],
   annuler: ['api.annulations.creer'],
+  ecarts: ['api.inventaires.lire', 'api.inventaires.valider'],
 } as const
 
 export function capacitesStock(peut: VerifierPermission): CapacitesStock {
@@ -48,6 +53,7 @@ export function capacitesStock(peut: VerifierPermission): CapacitesStock {
     peutValider: toutesAccordees(peut, PERMISSIONS_STOCK.valider),
     peutDefinirSeuils: toutesAccordees(peut, PERMISSIONS_STOCK.seuils),
     peutAnnuler: toutesAccordees(peut, PERMISSIONS_STOCK.annuler),
+    peutValiderEcarts: toutesAccordees(peut, PERMISSIONS_STOCK.ecarts),
   }
 }
 
@@ -57,6 +63,7 @@ export function estLectureSeule(capacites: CapacitesStock): boolean {
     !capacites.peutSaisir &&
     !capacites.peutValider &&
     !capacites.peutDefinirSeuils &&
-    !capacites.peutAnnuler
+    !capacites.peutAnnuler &&
+    !capacites.peutValiderEcarts
   )
 }

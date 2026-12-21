@@ -7,7 +7,9 @@
   À tenir aligné sur `domaines/identite/demo.py` et sur les migrations
   identité 0004 et 0008 : l'administrateur gère les accès, pas les données
   métier (cahier § 5.1, matrice 5.2) ; il n'a ni stock, ni avancement, ni
-  fiches de route, ni anomalies de synchronisation.
+  fiches de route, ni anomalies de synchronisation. Les écarts d'inventaire
+  se valident par le responsable technique et le gestionnaire de stock, pas
+  par le chef de chantier (matrice 5.2, décision du 2026-12-20).
 */
 
 export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
@@ -82,7 +84,6 @@ export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
     'api.fiches-route.modifier',
     'api.gammes.lire',
     'api.inventaires.lire',
-    'api.inventaires.valider',
     'api.logements.lire',
     'api.magasins.lire',
     'api.motifs-blocage.lire',
@@ -221,6 +222,8 @@ export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
     'api.gammes.lire',
     'api.gammes.modifier',
     'api.gammes.valider',
+    'api.inventaires.lire',
+    'api.inventaires.valider',
     'api.logements.creer',
     'api.logements.lire',
     'api.logements.modifier',
