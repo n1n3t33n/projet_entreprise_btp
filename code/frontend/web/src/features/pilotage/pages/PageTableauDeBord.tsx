@@ -7,6 +7,8 @@
   - EF-DSH-02 : détail du même avancement par corps d'état.
   - EF-DSH-04 : vue du stock — niveaux, alertes, mouvements récents (RG-S5).
   - EF-DSH-05 : retards et blocages (RG-A8).
+  - EF-DSH-06 : rapport hebdomadaire, avec export CSV, pour les comptes qui
+    le lisent.
 
   Aucune action n'est proposée ici, par construction : le tableau de bord
   observe. Une correction se fait dans ltr('écran d')avancement, qui crée un
@@ -74,6 +76,8 @@ import { formatDate, formatDateHeure, formatQuantite } from '@/lib/format'
 import { tr } from '@/i18n/tr'
 import { IllustrationChantier } from '@/components/illustrations'
 import { useDroits } from '@/app/droits-context'
+import { usePeut } from '@/features/auth/hooks/usePeut'
+import { CarteRapportHebdomadaire } from '@/features/pilotage/pages/CarteRapportHebdomadaire'
 import { lienAvancement } from '@/features/avancement/calculs/selection'
 import { lienStock } from '@/features/stock/calculs/selection'
 
@@ -89,6 +93,7 @@ export function PageTableauDeBord() {
   const panneaux = usePanneauxPilotage()
   // Un indicateur ne devient lien que si le rôle a le droit d'ouvrir l'écran visé.
   const { ecranAutorise } = useDroits()
+  const peut = usePeut()
   const versAvancement = ecranAutorise('avancement')
   const versStock = ecranAutorise('stock')
   const [groupement, setGroupement] = useState<Groupement>('zone')
@@ -368,6 +373,9 @@ export function PageTableauDeBord() {
           )}
         </Card>
       )}
+
+      {/* EF-DSH-06 : direction et responsable technique (droit servi par l'API). */}
+      {peut('api.rapport-hebdomadaire.lire') && <CarteRapportHebdomadaire />}
     </div>
   )
 }

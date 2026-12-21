@@ -5,3 +5,5 @@
 
 export { PageTableauDeBord } from '@/features/pilotage/pages/PageTableauDeBord'
 export { PageJournalExecution } from '@/features/pilotage/pages/PageJournalExecution'
+export { TableauIndicateurs } from '@/features/pilotage/components/TableauIndicateurs'
+export { chargerUsage, PERIODES_USAGE } from '@/features/pilotage/api'

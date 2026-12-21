@@ -39,7 +39,7 @@ const fr = {
     role: 'Rôle',
     chantierPilote: 'Chantier de Grand-Bassam',
     recherche: 'Recherche globale — bientôt disponible',
-    notifications: 'Notifications : bientôt disponible',
+    notifications: 'Notifications',
     aide: 'Aide et prise en main',
   },
   reglages: {
@@ -104,7 +104,7 @@ const en: Dictionnaire = {
     role: 'Role',
     chantierPilote: 'Grand-Bassam site',
     recherche: 'Global search — coming soon',
-    notifications: 'Notifications: coming soon',
+    notifications: 'Notifications',
     aide: 'Help and getting started',
   },
   reglages: {
@@ -167,7 +167,7 @@ const it: Dictionnaire = {
     role: 'Ruolo',
     chantierPilote: 'Cantiere di Grand-Bassam',
     recherche: 'Ricerca globale — presto disponibile',
-    notifications: 'Notifiche: presto disponibili',
+    notifications: 'Notifiche',
     aide: 'Aiuto e primi passi',
   },
   reglages: {

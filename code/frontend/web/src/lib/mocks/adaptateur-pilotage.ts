@@ -19,6 +19,11 @@ import {
   listerIntervenantsJournal,
   type FiltresJournalMock,
 } from '@/lib/mocks/pilotage-grand-bassam'
+import {
+  rapportCsvMock,
+  rapportHebdomadaireMock,
+  usageMock,
+} from '@/lib/mocks/indicateurs-grand-bassam'
 
 function reponse<T>(config: InternalAxiosRequestConfig, data: T, status = 200): AxiosResponse<T> {
   return {
@@ -55,6 +60,14 @@ export function routerPilotage(
   const url = config.url ?? ''
   if (methode !== 'get') return undefined
 
+  if (url === '/pilotage/rapport-hebdomadaire') {
+    return parametre(config, 'export') === 'csv'
+      ? reponse(config, rapportCsvMock())
+      : reponse(config, rapportHebdomadaireMock())
+  }
+  if (url === '/pilotage/usage') {
+    return reponse(config, usageMock(entier(config, 'jours', 7)))
+  }
   if (url === '/pilotage/avancement/chantier') {
     return reponse(config, construireAvancementChantier())
   }

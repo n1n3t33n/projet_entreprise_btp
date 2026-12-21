@@ -830,4 +830,19 @@ export const TEXTES_EN: Record<string, string> = {
   'Non lue': 'Unread',
   'La notification n’a pas pu être marquée lue': 'The notification could not be marked as read',
   'Les notifications n’ont pas pu être marquées lues': 'Notifications could not be marked as read',
+  // Rapport et usage (F-15)
+  Rubrique: 'Section',
+  Indicateur: 'Indicator',
+  'Aucun indicateur pour cette période.': 'No indicator for this period.',
+  'Rapport hebdomadaire': 'Weekly report',
+  'Semaine {0} : du {1} au {2}.': 'Week {0}: {1} to {2}.',
+  'Dernière semaine complète.': 'Last full week.',
+  'Exporter (CSV)': 'Export (CSV)',
+  "L'export n'a pas pu être téléchargé": 'The export could not be downloaded',
+  'Usage du pilote': 'Pilot usage',
+  'Du {0} au {1}.': 'From {0} to {1}.',
+  'Saisies et synchronisations sur la période choisie.':
+    'Entries and synchronisations over the chosen period.',
+  Période: 'Period',
+  '{0} jours': '{0} days',
 }

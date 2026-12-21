@@ -142,3 +142,20 @@ export type IntervenantJournal = {
   idUtilisateur: string
   nom: string
 }
+
+/** Ligne d'un rapport ou des indicateurs d'usage (EF-DSH-06, EF-DSH-07). */
+export type LigneIndicateur = {
+  rubrique: string
+  indicateur: string
+  /** Valeur calculée par le serveur : le plus souvent un nombre. */
+  valeur: string
+}
+
+/** Rapport hebdomadaire ou indicateurs d'usage sur une période. */
+export type TableauIndicateurs = {
+  /** Semaine ISO (« 2026-W51 ») pour le rapport ; `null` pour l'usage. */
+  semaine: string | null
+  du: string
+  au: string
+  lignes: LigneIndicateur[]
+}

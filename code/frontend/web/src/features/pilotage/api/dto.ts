@@ -99,3 +99,23 @@ export type IntervenantJournalDto = {
   id_utilisateur: string
   nom: string
 }
+
+/** Ligne servie par `/pilotage/rapport-hebdomadaire` et `/pilotage/usage`. */
+export type LigneIndicateurDto = {
+  rubrique: string
+  indicateur: string
+  valeur: unknown
+}
+
+export type RapportHebdomadaireDto = {
+  semaine: string
+  du: string
+  au: string
+  lignes: LigneIndicateurDto[]
+}
+
+export type UsageDto = {
+  du: string
+  au: string
+  lignes: LigneIndicateurDto[]
+}
