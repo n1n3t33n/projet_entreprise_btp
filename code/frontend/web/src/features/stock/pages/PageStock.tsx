@@ -7,7 +7,9 @@
   - la fiche article en tiroir (seuils, historique, annulation) ;
   - les formulaires d'entrée et de sortie, en modale ;
   - l'arborescence magasins / familles (onglet « Magasins & familles ») ;
-  - les sorties à valider (onglet réservé au droit de valider).
+  - les sorties à valider (onglet réservé au droit de valider) ;
+  - les écarts d'inventaire à valider (onglet réservé aux droits
+    d'inventaire : responsable technique, gestionnaire de stock).
 
   Il porte l'état partagé entre ces écrans — le magasin courant, les données
   chargées, le filtre, la fiche ouverte, les modales — et applique le filtrage
@@ -24,6 +26,7 @@ import { Card, EtatErreur, Tabs } from '@/components/ui'
 import { useSession } from '@/app/session-context'
 import {
   listerAlertesStock,
+  listerInventairesAValiderDetailles,
   listerLogementsChantier,
   listerMagasins,
   listerMouvementsAValider,
@@ -35,6 +38,7 @@ import { useCapacitesStock } from '@/features/stock/hooks/useCapacitesStock'
 import { useRequete } from '@/lib/hooks/useRequete'
 import { ArborescenceMagasins } from '@/features/stock/pages/ArborescenceMagasins'
 import { BandeauAlertes } from '@/features/stock/pages/BandeauAlertes'
+import { EcartsInventaire } from '@/features/stock/pages/EcartsInventaire'
 import { FicheArticleTiroir } from '@/features/stock/pages/FicheArticleTiroir'
 import { FormulaireEntree } from '@/features/stock/pages/FormulaireEntree'
 import { FormulaireSortie } from '@/features/stock/pages/FormulaireSortie'
@@ -43,6 +47,7 @@ import { SortiesAValider } from '@/features/stock/pages/SortiesAValider'
 import type {
   AlerteSeuil,
   FiltreStock,
+  Inventaire,
   LigneStock,
   LogementDestination,
   MouvementStock,
@@ -101,6 +106,13 @@ export function PageStock() {
     [ongletValidation],
   )
 
+  // Les écarts d'inventaire ne sont demandés qu'à l'ouverture de leur onglet.
+  const ongletEcarts = onglet === 'ecarts' && capacites.peutValiderEcarts
+  const ecartsEtat = useRequete(
+    () => (ongletEcarts ? listerInventairesAValiderDetailles() : Promise.resolve<Inventaire[]>([])),
+    [ongletEcarts],
+  )
+
   function apresMouvement() {
     stockEtat.recharger()
     alertesEtat.recharger()
@@ -137,7 +149,19 @@ export function PageStock() {
         onChanger={setOnglet}
         onglets={onglets}
       >
-        {onglet === 'a-valider' && capacites.peutValider ? (
+        {ongletEcarts ? (
+          <EcartsInventaire
+            inventaires={ecartsEtat.donnees ?? []}
+            chargement={ecartsEtat.statut !== 'succes' && ecartsEtat.statut !== 'erreur'}
+            erreur={ecartsEtat.statut === 'erreur' ? ecartsEtat.erreur : null}
+            onReessayer={ecartsEtat.recharger}
+            onDecidee={() => {
+              ecartsEtat.recharger()
+              stockEtat.recharger()
+              alertesEtat.recharger()
+            }}
+          />
+        ) : onglet === 'a-valider' && capacites.peutValider ? (
           <SortiesAValider
             mouvements={aValiderEtat.donnees ?? []}
             chargement={aValiderEtat.statut !== 'succes' && aValiderEtat.statut !== 'erreur'}

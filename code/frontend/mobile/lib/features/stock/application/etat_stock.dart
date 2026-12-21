@@ -51,7 +51,16 @@ extension DroitsStock on RoleTerrain {
   /// Saisir sorties, réceptions, retours et comptages.
   bool get peutSaisirStock => this == RoleTerrain.magasinier;
 
-  /// Approuver les sorties et valider les écarts d'inventaire.
-  bool get peutValiderStock =>
-      this == RoleTerrain.gestionnaireStock || this == RoleTerrain.chefChantier;
+  /// Approuver ou refuser les sorties soumises à validation (EF-STK-09 :
+  /// gestionnaire de stock, chef de chantier, responsable technique).
+  bool get peutValiderSorties =>
+      this == RoleTerrain.gestionnaireStock ||
+      this == RoleTerrain.chefChantier ||
+      this == RoleTerrain.responsableTechnique;
+
+  /// Valider les écarts d'inventaire et ajuster (matrice 5.2 : responsable
+  /// technique et gestionnaire de stock ; pas le chef de chantier).
+  bool get peutValiderEcarts =>
+      this == RoleTerrain.gestionnaireStock ||
+      this == RoleTerrain.responsableTechnique;
 }

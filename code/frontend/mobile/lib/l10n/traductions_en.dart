@@ -756,7 +756,7 @@ class TraductionsEn extends Traductions {
 
   @override
   String get inventaireEnAttenteValidation =>
-      'Counting is done. The count is waiting for the stock controller\'s approval.';
+      'Counting is done. The count is waiting for approval by the stock controller or the technical manager.';
 
   @override
   String get inventaireArticles => 'Items in the area';
@@ -813,6 +813,9 @@ class TraductionsEn extends Traductions {
 
   @override
   String get mouvements24h => 'moves in 24 h';
+
+  @override
+  String get decisionsStock => 'Stock decisions';
 
   @override
   String get sortiesAValider => 'Issues to approve';

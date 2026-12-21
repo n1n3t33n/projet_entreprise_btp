@@ -44,10 +44,10 @@ export type TypeAlerteSeuil =
 export type StatutAlerteSeuil = 'ouverte' | 'traitee'
 
 /** Statut d'un inventaire (CL-4 `Inventaire.statut`). */
-export type StatutInventaire = 'ouvert' | 'en_cours' | 'valide' | 'clos'
+export type StatutInventaire = 'en_cours' | 'a_valider' | 'valide'
 
 /** Statut d'une ligne d'inventaire (CL-4 `LigneInventaire.statut`). */
-export type StatutLigneInventaire = 'a_compter' | 'comptee' | 'ecart' | 'ajustee'
+export type StatutLigneInventaire = 'a_compter' | 'comptee' | 'validee'
 
 /**
  * Origine d'un article (CL-3a `Article.origine : Origine`, littéraux du MPD-3

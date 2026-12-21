@@ -45,4 +45,12 @@ describe('sous-sections des écrans', () => {
     // Une adresse vers une sous-section interdite retombe sur la vue par défaut.
     expect(sousSectionActive('stock', 'a-valider', sansValidation)?.id).toBe('articles')
   })
+
+  it('les écarts d’inventaire exigent la lecture et la validation des inventaires', () => {
+    const ids = (permissions: string[]) =>
+      sousSectionsDe('stock', (code) => permissions.includes(code)).map(({ id }) => id)
+
+    expect(ids(['api.inventaires.lire', 'api.inventaires.valider'])).toContain('ecarts')
+    expect(ids(['api.inventaires.lire'])).not.toContain('ecarts')
+  })
 })

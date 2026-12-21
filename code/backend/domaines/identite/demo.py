@@ -167,7 +167,7 @@ ONGLETS_PAR_ROLE = {
     "GESTIONNAIRE_STOCK": ["stock", "a-valider", "historique", "profil"],
     "TECHNICIEN": ["fiches", "historique", "synchro", "profil"],
     "CHEF_CHANTIER": ["a-valider", "fiches", "stock", "profil"],
-    "RESPONSABLE_TECHNIQUE": ["a-valider", "fiches", "profil"],
+    "RESPONSABLE_TECHNIQUE": ["a-valider", "fiches", "stock", "profil"],
 }
 
 # Lecture des référentiels (B2) : tous les rôles internes et de terrain ;
@@ -223,8 +223,10 @@ DROITS_API_SUPPLEMENTAIRES = {
     # Stock (B3) : saisie, comptage et annulation au magasinier (EF-STK-11) ;
     # décisions sur les sorties au gestionnaire, au chef de chantier et au
     # responsable technique (EF-STK-09, profils GST, CCH, RTC) ; écarts
-    # d'inventaire au gestionnaire et au chef de chantier (EF-STK-16). RG-D8 :
-    # celui qui saisit ne valide pas. Lecture aux rôles de pilotage.
+    # d'inventaire au gestionnaire et au responsable technique (matrice 5.2,
+    # « Inventaire : valider les écarts et ajuster » : RTC, GST ; décision du
+    # 2026-12-20), pas au chef de chantier. RG-D8 : celui qui saisit ne valide
+    # pas. Lecture aux rôles de pilotage.
     "MAGASINIER": [
         "api.stock.lire",
         "api.mouvements.lire",
@@ -243,7 +245,6 @@ DROITS_API_SUPPLEMENTAIRES = {
         "api.mouvements.lire",
         "api.mouvements.valider",
         "api.inventaires.lire",
-        "api.inventaires.valider",
         "api.avancement.lire",
         "api.etapes.modifier",
         "api.etapes.valider",
@@ -265,6 +266,8 @@ DROITS_API_SUPPLEMENTAIRES = {
         "api.stock.lire",
         "api.mouvements.lire",
         "api.mouvements.valider",
+        "api.inventaires.lire",
+        "api.inventaires.valider",
         "api.avancement.lire",
         "api.etapes.modifier",
         "api.etapes.valider",
@@ -360,10 +363,22 @@ def _utilisateur(
     return utilisateur
 
 
+# Droits d'API retirés de la démonstration : supprimés au rechargement, pour
+# que les bases déjà chargées suivent la matrice (sans réinitialiser les
+# autres réglages faits à l'écran « Matrice des droits »).
+DROITS_API_RETIRES: dict[str, list[str]] = {
+    # Matrice 5.2 : le chef de chantier ne valide pas les écarts d'inventaire.
+    "CHEF_CHANTIER": ["api.inventaires.valider"],
+}
+
+
 def appliquer_matrice() -> None:
     """Remplace la matrice « ecran » et « mobile » par celle des fronts ; les
-    droits d'amorçage (« api », « technique ») de la migration restent."""
+    droits d'amorçage (« api », « technique ») de la migration restent, hors
+    ceux que la démonstration retire (``DROITS_API_RETIRES``)."""
     DroitAccorde.objects.filter(permission__module__in=["ecran", "mobile"]).delete()
+    for role, permissions in DROITS_API_RETIRES.items():
+        DroitAccorde.objects.filter(role_id=role, permission_id__in=permissions).delete()
     lignes: list[tuple[str, str]] = []
     for role, ecrans in ECRANS_PAR_ROLE.items():
         lignes += [(role, f"ecran.{ecran}.lire") for ecran in ecrans]

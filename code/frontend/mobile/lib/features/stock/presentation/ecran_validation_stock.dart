@@ -121,7 +121,9 @@ class _EcranValidationStockState extends ConsumerState<EcranValidationStock> {
           const SizedBox(height: Jetons.espace3),
           if (!_alertes) ...[
             if (inventaire != null &&
-                inventaire.statut == StatutInventaire.aValider) ...[
+                inventaire.statut == StatutInventaire.aValider &&
+                (ref.watch(operateurProvider)?.role.peutValiderEcarts ??
+                    false)) ...[
               Carte(
                 onTap: () =>
                     ouvrirEcran<void>(context, const EcranInventaire()),

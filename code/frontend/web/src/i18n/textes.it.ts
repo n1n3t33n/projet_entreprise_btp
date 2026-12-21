@@ -808,4 +808,24 @@ export const TEXTES_IT: Record<string, string> = {
   'Sorties au-delà d’une règle de validation : déjà effectives, elles attendent une décision.':
     'Uscite oltre una regola di convalida: già effettive, attendono una decisione.',
   'Aucune sortie en attente de validation.': 'Nessuna uscita in attesa di approvazione.',
+  // Écarts d'inventaire (matrice 5.2)
+  'Écarts d’inventaire': 'Scostamenti di inventario',
+  'Écart refusé': 'Scostamento rifiutato',
+  'Écart validé': 'Scostamento approvato',
+  'La ligne repart au comptage.': 'La riga torna al conteggio.',
+  '{0} — le stock est ajusté (seconde validation au-delà du seuil).':
+    '{0} — giacenza rettificata (seconda approvazione oltre la soglia).',
+  'Décider d’un écart d’inventaire': 'Decidere su uno scostamento di inventario',
+  'Valider l’écart': 'Approva scostamento',
+  Théorique: 'Teorico',
+  Compté: 'Contato',
+  Écart: 'Scostamento',
+  'Les comptages faits sur le terrain attendent ici leur validation.':
+    'I conteggi fatti in cantiere attendono qui l’approvazione.',
+  'Aucun inventaire en attente de validation.': 'Nessun inventario in attesa di approvazione.',
+  'Inventaire du {0} · {1}': 'Inventario del {0} · {1}',
+  'Accepter ajuste le stock ; refuser renvoie la ligne au comptage. Celui qui a compté ne valide pas.':
+    'Approvare rettifica la giacenza; rifiutare rimanda la riga al conteggio. Chi ha contato non approva.',
+  'Toutes les lignes de cet inventaire sont traitées.':
+    'Tutte le righe di questo inventario sono state trattate.',
 }

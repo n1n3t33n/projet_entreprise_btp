@@ -153,3 +153,20 @@ def test_le_stock_de_depart_s_importe_avec_ses_seuils(
         "/api/import/analyse", {"cible": "stock", "contenu": contenu}, format="json"
     ).json()
     assert "déjà enregistré" in reimport["lignes"][0]["erreur"]
+
+
+def test_le_responsable_technique_valide_un_ecart_et_le_chef_non(
+    inventaire: dict[str, Any], client_authentifie: Client
+) -> None:
+    """Matrice 5.2 « Inventaire : valider les écarts et ajuster » : RTC et GST."""
+    from domaines.identite.demo import accorder_droits_demo
+
+    _compter(inventaire, "196")
+    _soumettre(inventaire)
+    accorder_droits_demo("CHEF_CHANTIER")
+    chef = client_authentifie(role="CHEF_CHANTIER")
+    assert _valider_ligne(inventaire, chef, "ACCEPTE").status_code == 403
+    accorder_droits_demo("RESPONSABLE_TECHNIQUE")
+    responsable = client_authentifie(role="RESPONSABLE_TECHNIQUE")
+    assert responsable.get(f"/api/inventaires/{inventaire['id']}").status_code == 200
+    assert _valider_ligne(inventaire, responsable, "ACCEPTE").json()["statut"] == "VALIDE"

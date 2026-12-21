@@ -2,6 +2,7 @@ import 'package:chantiersync_mobile/core/navigation/onglet_role.dart';
 import 'package:chantiersync_mobile/core/outils/identifiants.dart';
 import 'package:chantiersync_mobile/core/roles/role_terrain.dart';
 import 'package:chantiersync_mobile/core/stockage/magasin_documents.dart';
+import 'package:chantiersync_mobile/features/stock/application/etat_stock.dart';
 import 'package:chantiersync_mobile/features/sync/data/depot_file_envoi.dart';
 import 'package:chantiersync_mobile/features/sync/data/moteur_synchronisation.dart';
 import 'package:chantiersync_mobile/features/sync/domain/statut_envoi.dart';
@@ -101,6 +102,38 @@ void main() {
       expect(valide(RoleTerrain.chefChantier), isTrue);
       expect(valide(RoleTerrain.responsableTechnique), isTrue);
     });
+
+    test('le responsable technique opère aussi sur le stock', () {
+      expect(
+        ongletsPour(RoleTerrain.responsableTechnique),
+        contains(OngletRole.stock),
+      );
+    });
+
+    test(
+      'sorties et écarts d\'inventaire se valident par des rôles distincts',
+      () {
+        // EF-STK-09 : GST, CCH, RTC ; matrice 5.2 « valider les écarts » : RTC, GST.
+        final sorties = {
+          for (final r in RoleTerrain.values)
+            if (r.peutValiderSorties) r,
+        };
+        final ecarts = {
+          for (final r in RoleTerrain.values)
+            if (r.peutValiderEcarts) r,
+        };
+        expect(sorties, {
+          RoleTerrain.gestionnaireStock,
+          RoleTerrain.chefChantier,
+          RoleTerrain.responsableTechnique,
+        });
+        expect(ecarts, {
+          RoleTerrain.gestionnaireStock,
+          RoleTerrain.responsableTechnique,
+        });
+        expect(RoleTerrain.responsableTechnique.peutSaisirStock, isFalse);
+      },
+    );
 
     test('tout rôle garde un accès à son profil', () {
       for (final role in RoleTerrain.values) {

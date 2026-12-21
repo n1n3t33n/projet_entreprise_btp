@@ -797,4 +797,24 @@ export const TEXTES_EN: Record<string, string> = {
   'Sorties au-delà d’une règle de validation : déjà effectives, elles attendent une décision.':
     'Issues above a validation rule: already applied, they await a decision.',
   'Aucune sortie en attente de validation.': 'No issue awaiting approval.',
+  // Écarts d'inventaire (matrice 5.2)
+  'Écarts d’inventaire': 'Inventory variances',
+  'Écart refusé': 'Variance rejected',
+  'Écart validé': 'Variance approved',
+  'La ligne repart au comptage.': 'The line goes back to counting.',
+  '{0} — le stock est ajusté (seconde validation au-delà du seuil).':
+    '{0} — stock adjusted (second approval above the threshold).',
+  'Décider d’un écart d’inventaire': 'Decide on an inventory variance',
+  'Valider l’écart': 'Approve variance',
+  Théorique: 'Expected',
+  Compté: 'Counted',
+  Écart: 'Variance',
+  'Les comptages faits sur le terrain attendent ici leur validation.':
+    'Counts made on site await approval here.',
+  'Aucun inventaire en attente de validation.': 'No inventory awaiting approval.',
+  'Inventaire du {0} · {1}': 'Inventory of {0} · {1}',
+  'Accepter ajuste le stock ; refuser renvoie la ligne au comptage. Celui qui a compté ne valide pas.':
+    'Approving adjusts the stock; rejecting sends the line back to counting. The person who counted does not approve.',
+  'Toutes les lignes de cet inventaire sont traitées.':
+    'All lines of this inventory are processed.',
 }

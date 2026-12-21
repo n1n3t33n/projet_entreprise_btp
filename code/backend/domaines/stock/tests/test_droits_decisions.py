@@ -4,7 +4,9 @@
   technique (permission ``mouvements.VALIDER``) ;
 - EF-STK-11, annuler par contre-mouvement : magasinier, gestionnaire
   (permission distincte ``annulations.CREER``) ;
-- EF-STK-16, valider un écart d'inventaire : gestionnaire, chef de chantier.
+- valider un écart d'inventaire : gestionnaire et responsable technique
+  (matrice 5.2 « Inventaire : valider les écarts et ajuster »), pas le chef
+  de chantier.
 """
 
 from collections.abc import Callable
@@ -105,8 +107,13 @@ def test_la_permission_d_annulation_existe_sans_revenir_a_l_administrateur() -> 
 @pytest.mark.parametrize(
     ("role", "attendues", "absentes"),
     [
-        ("CHEF_CHANTIER", {"api.mouvements.valider", "api.inventaires.valider"}, set()),
-        ("RESPONSABLE_TECHNIQUE", {"api.mouvements.valider"}, {"api.annulations.creer"}),
+        ("CHEF_CHANTIER", {"api.mouvements.valider"}, {"api.inventaires.valider"}),
+        (
+            "RESPONSABLE_TECHNIQUE",
+            {"api.mouvements.valider", "api.inventaires.valider"},
+            {"api.annulations.creer", "api.mouvements.creer"},
+        ),
+        ("GESTIONNAIRE_STOCK", {"api.inventaires.valider"}, set()),
         ("GESTIONNAIRE_STOCK", {"api.mouvements.valider", "api.annulations.creer"}, set()),
         ("MAGASINIER", {"api.annulations.creer"}, {"api.mouvements.valider"}),
     ],
@@ -117,3 +124,17 @@ def test_matrice_de_demonstration_conforme_aux_profils_du_backlog(
     droits = set(DROITS_API_SUPPLEMENTAIRES[role])
     assert attendues <= droits
     assert not absentes & droits
+
+
+def test_recharger_la_demo_retire_au_chef_la_validation_des_ecarts() -> None:
+    """Une base chargée avant la correction suit la matrice au rechargement."""
+    from domaines.identite.demo import appliquer_matrice
+
+    _accorder("CHEF_CHANTIER", "api.inventaires.valider")
+    appliquer_matrice()
+    assert not DroitAccorde.objects.filter(
+        role_id="CHEF_CHANTIER", permission_id="api.inventaires.valider"
+    ).exists()
+    assert DroitAccorde.objects.filter(
+        role_id="RESPONSABLE_TECHNIQUE", permission_id="api.inventaires.valider"
+    ).exists()

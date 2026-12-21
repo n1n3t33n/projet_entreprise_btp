@@ -114,7 +114,7 @@ class _EcranInventaireState extends ConsumerState<EcranInventaire> {
         (role?.peutSaisirStock ?? false) &&
         inventaire.statut == StatutInventaire.enCours;
     final peutValider =
-        (role?.peutValiderStock ?? false) &&
+        (role?.peutValiderEcarts ?? false) &&
         inventaire.statut == StatutInventaire.aValider;
     final active = peutCompter ? _ligneActive(inventaire) : null;
     final saisie = active == null
