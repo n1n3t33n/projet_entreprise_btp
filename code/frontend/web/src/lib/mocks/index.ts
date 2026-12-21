@@ -17,25 +17,43 @@
   cassée en local, sans risque de fuite des données de démo dans une build.
 */
 
+import type { CompteDemonstration } from '@/features/auth/presentation/demonstration'
 import { http } from '@/lib/api/http'
-import { adaptateurMock } from '@/lib/mocks/adaptateur'
+
+/*
+  Constante évaluée à la compilation (Vite remplace `import.meta.env`) : hors
+  simulation, la branche qui charge les données de démonstration est éliminée
+  et aucun de leurs fichiers n'entre dans la version de production.
+*/
+const VALEUR_MOCKS = import.meta.env.VITE_USE_MOCKS
 
 /** Vrai si la simulation doit être branchée (voir la règle de défaut ci-dessus). */
+export const MOCKS_ACTIFS: boolean =
+  VALEUR_MOCKS === 'true' || (VALEUR_MOCKS !== 'false' && import.meta.env.DEV)
+
+/** Même valeur, sous forme de fonction (appelants existants). */
 export function mocksActifs(): boolean {
-  const valeur = import.meta.env.VITE_USE_MOCKS
-  if (valeur === 'true') {
-    return true
-  }
-  if (valeur === 'false') {
-    return false
-  }
-  // Variable non définie : active en développement, inactive en production.
-  return import.meta.env.DEV
+  return MOCKS_ACTIFS
 }
 
 /** Installe l'adaptateur de simulation sur le client partagé, si demandé. */
-export function installerMocks(): void {
-  if (mocksActifs()) {
-    http.defaults.adapter = adaptateurMock
+export async function installerMocks(): Promise<void> {
+  if (!MOCKS_ACTIFS) {
+    return
   }
+  const { adaptateurMock } = await import('@/lib/mocks/adaptateur')
+  http.defaults.adapter = adaptateurMock
+}
+
+/**
+ * Comptes de démonstration de l'écran de connexion : vide hors simulation.
+ * L'import différé reste ici, près de `MOCKS_ACTIFS`, pour que la compilation
+ * l'élimine (et ne produise pas le fichier) quand la simulation est coupée.
+ */
+export async function comptesDemonstration(): Promise<CompteDemonstration[]> {
+  if (!MOCKS_ACTIFS) {
+    return []
+  }
+  const module = await import('@/lib/mocks/comptes-demonstration')
+  return module.COMPTES_DEMONSTRATION
 }

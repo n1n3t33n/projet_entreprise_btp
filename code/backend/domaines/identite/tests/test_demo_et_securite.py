@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import Client
 from rest_framework.test import APIClient
 
@@ -29,10 +30,28 @@ def test_la_demo_est_rejouable_sans_doublon(monkeypatch: Any) -> None:
     assert not Utilisateur.objects.get(identifiant="a.kone").has_usable_password()
 
 
-def test_sans_reglage_la_demo_prend_le_mot_de_passe_par_defaut(monkeypatch: Any) -> None:
+def test_sans_mot_de_passe_la_demo_refuse_de_se_charger(monkeypatch: Any) -> None:
+    """Aucun mot de passe par défaut dans le code : la variable est exigée."""
     monkeypatch.delenv("DEMO_MOT_DE_PASSE", raising=False)
+    with pytest.raises(CommandError, match="DEMO_MOT_DE_PASSE est vide"):
+        call_command("charger_demo")
+    assert not Utilisateur.objects.exists()
+
+
+def test_un_mot_de_passe_de_demo_trop_faible_est_refuse(monkeypatch: Any) -> None:
+    monkeypatch.setenv("DEMO_MOT_DE_PASSE", "court")
+    with pytest.raises(CommandError, match="trop faible"):
+        call_command("charger_demo")
+    assert not Utilisateur.objects.exists()
+
+
+def test_le_mot_de_passe_de_demo_est_enregistre_hache(monkeypatch: Any) -> None:
+    monkeypatch.setenv("DEMO_MOT_DE_PASSE", "Demo-Grand-Bassam-2026")
     call_command("charger_demo")
-    assert Utilisateur.objects.get(identifiant="y.bamba").check_password("ChantierSync2026!")
+    compte = Utilisateur.objects.get(identifiant="y.bamba")
+    assert "Demo-Grand-Bassam-2026" not in compte.password
+    assert compte.password.count("$") >= 1  # « algorithme$…$empreinte »
+    assert compte.check_password("Demo-Grand-Bassam-2026")
 
 
 def test_aucun_secret_dans_les_journaux(

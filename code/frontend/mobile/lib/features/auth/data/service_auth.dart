@@ -74,6 +74,12 @@ class CompteDemonstration {
 class ServiceAuthSimule implements ServiceAuth {
   const ServiceAuthSimule();
 
+  /// Mot de passe pré-rempli par les comptes de démonstration. Propre à la
+  /// simulation (tout mot de passe non vide est accepté) : il n'ouvre aucun
+  /// serveur, et le mot de passe du serveur de démonstration n'est écrit
+  /// nulle part dans le dépôt.
+  static const String motDePasseSimulation = 'Simulation-Grand-Bassam';
+
   static const List<CompteDemonstration> comptes = [
     CompteDemonstration(
       identifiant: 'magasinier',

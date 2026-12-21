@@ -233,7 +233,8 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
                         child: _ComptesDemonstration(
                           onChoisir: (compte) {
                             _identifiant.text = compte.identifiant;
-                            _motDePasse.text = 'ChantierSync2026!';
+                            _motDePasse.text =
+                                ServiceAuthSimule.motDePasseSimulation;
                             setState(() {
                               _identifiantVide = false;
                               _motDePasseVide = false;

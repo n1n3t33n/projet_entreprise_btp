@@ -51,7 +51,7 @@ Trois principes valent partout :
 
 ## 2. Comptes de démonstration
 
-**Mot de passe de tous les comptes : `ChantierSync2026!`**
+**Mot de passe de tous les comptes : celui que l'équipe vous a communiqué.** Il n'est écrit dans aucun document ; en mode simulation, choisir un compte dans l'encart « Comptes de démonstration » le remplit.
 
 ### Poste de pilotage web
 
