@@ -97,7 +97,7 @@ class EnTeteRole extends StatelessWidget {
     super.key,
   });
 
-  /// Ligne de contexte (« SCHIAVONE GROUP · Chantier de Grand-Bassam »).
+  /// Ligne de contexte (« ITALIA CONSTRUCTION · Chantier de Grand-Bassam »).
   final String surTitre;
 
   /// Ligne principale (« Magasinier · Mamadou Koné »).

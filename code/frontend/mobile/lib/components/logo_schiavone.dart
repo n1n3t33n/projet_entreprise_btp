@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/jetons.dart';
 
-/// Logo officiel du groupe Schiavone (fichiers de `cadrage/logo`, non modifiés
-/// hormis le cadrage).
+/// Logo officiel d'Italia Construction S.A.R.L, société du groupe Schiavone
+/// (`cadrage/logo/italia logo.jpeg`, seulement recadré, fond blanc rendu
+/// transparent).
 ///
-/// Le mot-symbole étant marine, le logo complet se pose toujours sur un fond
-/// clair : sur un fond sombre, on l'affiche dans une plaque blanche arrondie.
+/// Le nom de la société étant marine, le logo complet se pose toujours sur un
+/// fond clair : sur un fond sombre, on l'affiche dans une plaque blanche
+/// arrondie.
 class LogoSchiavone extends StatelessWidget {
   const LogoSchiavone({this.hauteur = 56, this.surPlaque = false, super.key});
 
@@ -18,10 +19,10 @@ class LogoSchiavone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logo = SvgPicture.asset(
-      'assets/logo/schiavone-logo.svg',
+    final logo = Image.asset(
+      'assets/logo/italia-construction-logo.png',
       height: hauteur,
-      semanticsLabel: 'Schiavone Group',
+      semanticLabel: 'Italia Construction S.A.R.L · Schiavone Group',
     );
     if (!surPlaque) return logo;
     return Container(
@@ -43,8 +44,8 @@ class EmblemeSchiavone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SvgPicture.asset(
-      'assets/logo/schiavone-embleme.svg',
+    return Image.asset(
+      'assets/logo/italia-construction-embleme.png',
       width: largeur,
       excludeFromSemantics: true,
     );

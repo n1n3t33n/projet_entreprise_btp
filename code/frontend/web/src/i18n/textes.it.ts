@@ -464,7 +464,7 @@ export const TEXTES_IT: Record<string, string> = {
   'Saisir une désignation.': 'Inserire una descrizione.',
   'Saisir une quantité supérieure à zéro.': 'Inserire una quantità maggiore di zero.',
   'Saisir une valeur.': 'Inserire un valore.',
-  'Schiavone Group': 'Schiavone Group',
+  'Italia Construction S.A.R.L · Schiavone Group': 'Italia Construction S.A.R.L · Schiavone Group',
   Sens: 'Verso',
   'Seuil critique': 'Soglia critica',
   'Seuil minimal': 'Soglia minima',

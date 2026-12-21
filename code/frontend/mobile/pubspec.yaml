@@ -38,7 +38,6 @@ dependencies:
   # Police embarquée (assets/fonts) : aucun téléchargement à l'exécution.
   # Icônes Phosphor : polices embarquées et lib/theme/icones.dart (le paquet
   # phosphor_flutter ne compile plus avec Flutter 3.50).
-  flutter_svg: ^2.0.10
 
   # Traductions (français, anglais, italien) et formats de date/nombre.
   intl: any

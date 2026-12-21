@@ -325,7 +325,7 @@ class _CarteMarque extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Schiavone Group · Italia Construction',
+                  'Italia Construction S.A.R.L · Schiavone Group',
                   style: TextStyle(color: p.texteSecondaire, fontSize: 12.5),
                 ),
               ],
