@@ -3,6 +3,7 @@ import 'package:chantiersync_mobile/core/roles/role_terrain.dart';
 import 'package:chantiersync_mobile/core/securite/empreinte_pin.dart';
 import 'package:chantiersync_mobile/features/auth/application/controleur_auth.dart';
 import 'package:chantiersync_mobile/features/auth/data/depot_session.dart';
+import 'package:chantiersync_mobile/features/auth/data/service_auth.dart';
 import 'package:chantiersync_mobile/features/auth/domain/etat_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -47,7 +48,10 @@ void main() {
     });
 
     test('connexion puis définition du code ouvrent l\'accès', () async {
-      await controleur().connexionEnLigne('magasinier', 'ChantierSync2026!');
+      await controleur().connexionEnLigne(
+        'magasinier',
+        ServiceAuthSimule.motDePasseSimulation,
+      );
       expect(etat(), isA<AuthEnrolementPin>());
 
       await controleur().definirPin('123456');
@@ -58,7 +62,10 @@ void main() {
     });
 
     test('un identifiant inconnu est refusé avec le bon motif', () async {
-      await controleur().connexionEnLigne('inconnu', 'ChantierSync2026!');
+      await controleur().connexionEnLigne(
+        'inconnu',
+        ServiceAuthSimule.motDePasseSimulation,
+      );
       expect((etat() as AuthNonConnecte).motif, MotifConnexion.identifiants);
     });
 

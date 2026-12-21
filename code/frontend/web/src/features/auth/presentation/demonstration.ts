@@ -1,14 +1,13 @@
 /*
   Comptes de démonstration proposés sur l'écran de connexion.
 
-  Ils ne sont renseignés QUE lorsque l'adaptateur de simulation est branché :
-  dès que l'application parle au vrai serveur, la liste est vide et l'encart
-  disparaît de l'écran. Aucun identifiant réel ne figure donc jamais ici.
+  Ils n'existent QUE lorsque l'adaptateur de simulation est branché : la liste
+  est alors chargée à la demande (import différé). Avec le vrai serveur, la
+  liste est vide, l'encart disparaît, et ni identifiant ni mot de passe de
+  démonstration ne figurent dans la version compilée.
 */
 
-import { mocksActifs } from '@/lib/mocks'
-import { MOT_DE_PASSE_DEMONSTRATION } from '@/lib/mocks/auth-grand-bassam'
-import { tr } from '@/i18n/tr'
+import { comptesDemonstration } from '@/lib/mocks'
 
 export type CompteDemonstration = {
   identifiant: string
@@ -16,16 +15,7 @@ export type CompteDemonstration = {
   libelle: string
 }
 
-const COMPTES: CompteDemonstration[] = [
-  { identifiant: 'a.kouassi', motDePasse: MOT_DE_PASSE_DEMONSTRATION, libelle: tr('Direction') },
-  { identifiant: 'y.bamba', motDePasse: MOT_DE_PASSE_DEMONSTRATION, libelle: tr('Administrateur') },
-  {
-    identifiant: 'k.n-guessan',
-    motDePasse: MOT_DE_PASSE_DEMONSTRATION,
-    libelle: tr('Responsable technique'),
-  },
-  { identifiant: 's.traore', motDePasse: MOT_DE_PASSE_DEMONSTRATION, libelle: tr('Commercial') },
-  { identifiant: 'm.diallo', motDePasse: MOT_DE_PASSE_DEMONSTRATION, libelle: tr('Acquéreur') },
-]
-
-export const COMPTES_DEMONSTRATION: CompteDemonstration[] = mocksActifs() ? COMPTES : []
+/** Comptes à proposer : vide hors simulation (chargement dans `lib/mocks`). */
+export function chargerComptesDemonstration(): Promise<CompteDemonstration[]> {
+  return comptesDemonstration()
+}

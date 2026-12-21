@@ -9,8 +9,10 @@ traitements planifiés, mise en ligne et suivi du projet. Les commandes sont
 données pour **Windows PowerShell**, depuis la racine du dépôt.
 
 > **À retenir.** Mot de passe de tous les comptes de démonstration :
-> **`ChantierSync2026!`**. Le fichier `code/backend/.env` contient les
-> secrets du serveur : il n'est jamais committé ni transmis.
+> la valeur de `DEMO_MOT_DE_PASSE` dans `code/backend/.env`, choisie par
+> l'équipe et communiquée à part. Ce fichier contient les secrets du serveur :
+> il n'est jamais committé ni transmis, et aucun mot de passe n'est écrit dans
+> les guides. En base, les mots de passe sont toujours enregistrés hachés.
 
 **Sommaire**
 
@@ -57,7 +59,7 @@ Copy-Item .env.example .env
 # 4. Schéma : TOUJOURS par la connexion « migration »
 python manage.py migrate --database migration
 
-# 5. Données de démonstration (mot de passe commun : ChantierSync2026!)
+# 5. Données de démonstration (mot de passe commun : DEMO_MOT_DE_PASSE du .env)
 python manage.py charger_demo
 
 # 6. Serveur de développement
@@ -158,7 +160,7 @@ fichier n'est lu.
 | Partitions | `PARTITIONS_MOIS_AVANCE` (3) | journaux découpés par mois |
 | Alertes | `EMAIL_*`, `ALERTES_EXPEDITEUR`, `ALERTES_DESTINATAIRES`, `ALERTES_SEUIL_ERREURS`, `ALERTES_FENETRE_MINUTES`, `ALERTES_INTERVALLE_MINUTES` | courriels techniques ; en développement ils s'affichent dans la console |
 | Journaux | `NIVEAU_JOURNAL` | `INFO` par défaut |
-| Démonstration | `DEMO_MOT_DE_PASSE` | mot de passe commun de `charger_demo` ; vide = `ChantierSync2026!` |
+| Démonstration | `DEMO_MOT_DE_PASSE` | mot de passe commun de `charger_demo` ; obligatoire (12 caractères au moins, pas un mot de passe courant), sinon la commande refuse de se lancer |
 
 Une modification du `.env` n'est prise en compte qu'au **redémarrage** du
 serveur.
@@ -172,7 +174,7 @@ La valeur saisie à l'écran (§ 6.6) l'emporte sur celle du `.env`.
 
 ### 6.1 Comptes de démonstration du serveur
 
-Mot de passe commun : **`ChantierSync2026!`**.
+Mot de passe commun : la valeur de `DEMO_MOT_DE_PASSE` (fichier `.env`).
 
 | Identifiant | Rôle | Usage principal |
 | --- | --- | --- |
@@ -300,8 +302,8 @@ Les paramètres propres à **un chantier** restent dans **Paramétrage**.
 
 **Ouvrir la documentation de l'API** :
 
-1. Ouvrez `http://127.0.0.1:8000/admin/` et connectez-vous avec `y.bamba` /
-   `ChantierSync2026!`.
+1. Ouvrez `http://127.0.0.1:8000/admin/` et connectez-vous avec `y.bamba` et le
+   mot de passe de démonstration.
 2. Dans le **même navigateur**, ouvrez `http://127.0.0.1:8000/api/docs/redoc/`
    ou `…/api/docs/swagger/`.
 
@@ -446,7 +448,7 @@ journal) puis relancez le script.
 | page d'erreur jaune « Page not found » | adresse inexistante, serveur en mode développement (DEBUG) | vérifier l'adresse ; `/`, `/api/` et `/api/docs/` mènent à la documentation |
 | `migrate` échoue (droits refusés) | lancé sans `--database migration` | `python manage.py migrate --database migration` |
 | connexion refusée en **429** | trop de tentatives | attendre une minute |
-| mot de passe de démonstration refusé | base chargée avec un autre mot de passe | `python manage.py charger_demo` (remet `ChantierSync2026!`) |
+| mot de passe de démonstration refusé | base chargée avec un autre mot de passe | `python manage.py charger_demo` (remet la valeur de `DEMO_MOT_DE_PASSE`) |
 | `runserver` : port déjà utilisé | un serveur tourne déjà | arrêter l'autre serveur ou `runserver 8001` |
 | le web n'appelle pas le serveur | `VITE_USE_MOCKS=true`, serveur arrêté, ou adresse complète sans CORS | `VITE_USE_MOCKS=false` puis relancer `npm run dev` ; lancer Django ; garder `VITE_API_BASE_URL=/api` |
 | « Ce compte s'utilise sur l'application mobile… » | compte de terrain sur le web | normal : se connecter sur le mobile |

@@ -11,8 +11,9 @@ de l'API, à rejouer dans une console PowerShell.
 > **Règles.** Les tests automatiques du serveur créent et détruisent leur
 > propre base : ils ne touchent jamais la base de développement. Pour la
 > recette de l'API, préférez une base jetable (§ 3, « Sur quelle base
-> tester »). Mot de passe de tous les comptes de démonstration :
-> **`ChantierSync2026!`**.
+> tester »). Mot de passe de tous les comptes de démonstration : celui que
+> l'équipe vous a communiqué (valeur de `DEMO_MOT_DE_PASSE` du serveur). Il
+> n'est écrit dans aucun guide.
 
 **Sommaire**
 
@@ -204,7 +205,8 @@ des erreurs jusqu'aux étapes suivantes.
 ### 2.2 Application mobile
 
 Lancez `flutter run` (téléphone ou émulateur). Pour chaque compte, le mot
-de passe est `ChantierSync2026!` ; à la première connexion, définissez un
+de passe est celui de la démonstration (en mode simulation, le bouton du
+compte le remplit) ; à la première connexion, définissez un
 PIN à 6 chiffres, puis touchez **Passer la visite** (sauf pour M17).
 
 | # | Compte | Action | Résultat attendu |

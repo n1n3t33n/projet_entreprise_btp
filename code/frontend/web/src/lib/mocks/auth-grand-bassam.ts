@@ -11,8 +11,10 @@
   SÉCURITÉ : ce fichier compare un mot de passe en clair, ce qu'un vrai serveur
   ne fait jamais — le cahier des charges impose des mots de passe hachés et une
   limitation des tentatives côté serveur. Il s'agit d'un jeu d'essai local,
-  servi uniquement quand la simulation est active ; le mot de passe est commun
-  aux cinq comptes et sans valeur hors de cette démonstration.
+  servi uniquement quand la simulation est active (import différé : absent de
+  la version de production). Le mot de passe, commun aux cinq comptes, est
+  propre à la simulation : il n'ouvre aucun serveur, et le mot de passe du
+  serveur de démonstration n'est écrit nulle part dans le dépôt.
 */
 
 import type {
@@ -25,8 +27,8 @@ import type {
 import type { ErreurApiDto } from '@/lib/api/erreurs'
 import { droitsEffectifs } from '@/lib/mocks/droits-grand-bassam'
 
-/** Mot de passe unique des comptes de démonstration. */
-export const MOT_DE_PASSE_DEMONSTRATION = 'ChantierSync2026!'
+/** Mot de passe unique des comptes simulés (sans valeur hors simulation). */
+export const MOT_DE_PASSE_DEMONSTRATION = 'Simulation-Grand-Bassam'
 
 /** Nombre d'échecs tolérés avant verrouillage, et durée du verrou (EF-AUT-04). */
 const ECHECS_AVANT_VERROU = 5

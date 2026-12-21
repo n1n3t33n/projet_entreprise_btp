@@ -19,7 +19,10 @@ import { useT } from '@/app/preferences-context'
 import { Reglages } from '@/app/Reglages'
 import { useSession } from '@/app/session-context'
 import { ErreurConnexion, seConnecter } from '@/features/auth/api'
-import { COMPTES_DEMONSTRATION } from '@/features/auth/presentation/demonstration'
+import {
+  chargerComptesDemonstration,
+  type CompteDemonstration,
+} from '@/features/auth/presentation/demonstration'
 import type { EchecConnexion } from '@/features/auth/types/domaine'
 
 export function PageConnexion() {
@@ -32,6 +35,20 @@ export function PageConnexion() {
   const [echec, setEchec] = useState<EchecConnexion | null>(null)
   const [attente, setAttente] = useState(0)
   const [enCours, setEnCours] = useState(false)
+  const [comptesDemo, setComptesDemo] = useState<CompteDemonstration[]>([])
+
+  // Comptes de démonstration : chargés seulement en simulation.
+  useEffect(() => {
+    let actif = true
+    void chargerComptesDemonstration().then((comptes) => {
+      if (actif) {
+        setComptesDemo(comptes)
+      }
+    })
+    return () => {
+      actif = false
+    }
+  }, [])
 
   // Décompte du verrouillage temporaire : l'utilisateur voit le temps restant
   // au lieu d'un refus opaque.
@@ -177,14 +194,14 @@ export function PageConnexion() {
 
           <p className="mt-5 text-sm text-texte-secondaire">{t.connexion.aideAcces}</p>
 
-          {COMPTES_DEMONSTRATION.length > 0 && (
+          {comptesDemo.length > 0 && (
             <details className="mt-8 border-t border-bordure pt-4 text-sm">
               <summary className="cursor-pointer font-medium text-texte-secondaire hover:text-texte focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sarcelle">
                 {t.connexion.demoTitre}
               </summary>
               <p className="mt-2 text-xs text-texte-secondaire">{t.connexion.demoAide}</p>
               <ul className="mt-3 divide-y divide-bordure">
-                {COMPTES_DEMONSTRATION.map((compte) => (
+                {comptesDemo.map((compte) => (
                   <li key={compte.identifiant}>
                     <button
                       type="button"

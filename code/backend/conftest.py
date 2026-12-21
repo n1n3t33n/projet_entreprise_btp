@@ -12,6 +12,7 @@ On ne l'utilise donc pas.
 """
 
 import importlib.util
+import secrets
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -21,7 +22,9 @@ import pytest
 from django.core.cache import cache
 from rest_framework.test import APIClient
 
-MOT_DE_PASSE_TEST = "ChantierSync2026!"
+# Mot de passe des comptes de test, tiré au hasard à chaque session : aucun
+# mot de passe n'est écrit en clair dans le dépôt.
+MOT_DE_PASSE_TEST = f"Test-{secrets.token_urlsafe(12)}"
 
 
 RAPPORT_TESTS = Path(__file__).resolve().parent.parent / "outils" / "rapport_tests.py"
