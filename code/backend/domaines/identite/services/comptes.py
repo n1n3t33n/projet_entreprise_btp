@@ -197,6 +197,18 @@ def modifier(
     elif utilisateur.acquereur_id and saisie.code_role != ROLE_ACQUEREUR:
         raise _invalide("acquereur_id_acquereur", "Détachez d'abord ce compte de son logement.")
     desactivation = utilisateur.is_active and saisie.statut == STATUT_UTILISATEUR_INACTIF
+    if desactivation and getattr(auteur, "pk", None) == utilisateur.pk:
+        # Se désactiver couperait l'accès sur-le-champ (RG-D5), sans retour
+        # possible si l'on est le seul administrateur : un autre compte doit
+        # le faire, ce qui laisse aussi la trace d'un tiers dans l'audit.
+        raise ErreurApi(
+            statut=409,
+            motif="AUTO_DESACTIVATION",
+            message=(
+                "Vous ne pouvez pas désactiver votre propre compte : "
+                "demandez-le à un autre administrateur."
+            ),
+        )
     with transaction.atomic():
         utilisateur.identifiant = identifiant
         utilisateur.nom = saisie.nom

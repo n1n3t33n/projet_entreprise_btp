@@ -162,6 +162,8 @@ export const TEXTES_EN: Record<string, string> = {
     'Crew composition and step assignment by work sheet',
   'Compte actif (un compte désactivé ne peut plus se connecter)':
     'Active account (a disabled account can no longer sign in)',
+  'Vous ne pouvez pas désactiver votre propre compte : demandez-le à un autre administrateur.':
+    'You cannot disable your own account: ask another administrator to do it.',
   'Compte créé': 'Account created',
   'Compte modifié': 'Account updated',
   'Compte nominatif, rôle et périmètre': 'Named account, role and scope',
