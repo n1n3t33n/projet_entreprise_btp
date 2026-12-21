@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 from rest_framework.test import APIClient
 
+from domaines.identite.demo import accorder_droits_demo
 from domaines.identite.models import DroitAccorde
 from domaines.notifications.models import Notification
 from domaines.pilotage.services import rapports
@@ -17,8 +18,16 @@ Client = Callable[..., APIClient]
 URL = "/api/pilotage/rapport-hebdomadaire"
 
 
-def test_le_rapport_assemble_les_rubriques_dans_l_ordre(client_authentifie: Client) -> None:
-    reponse = client_authentifie().get(URL, {"semaine": "2026-W47"})
+@pytest.fixture
+def direction(client_authentifie: Client) -> APIClient:
+    """Le rapport hebdomadaire est lu par la direction (EF-DSH-06) ;
+    l'administrateur n'a pas de données métier (matrice 5.2)."""
+    accorder_droits_demo("DIRECTION")
+    return client_authentifie(role="DIRECTION")
+
+
+def test_le_rapport_assemble_les_rubriques_dans_l_ordre(direction: APIClient) -> None:
+    reponse = direction.get(URL, {"semaine": "2026-W47"})
     assert reponse.status_code == 200
     donnees = reponse.json()
     assert (donnees["semaine"], donnees["du"], donnees["au"]) == (
@@ -30,8 +39,8 @@ def test_le_rapport_assemble_les_rubriques_dans_l_ordre(client_authentifie: Clie
     assert rubriques == ["Avancement", "Stock", "Synchronisation"]
 
 
-def test_le_rapport_se_telecharge_en_csv(client_authentifie: Client) -> None:
-    reponse = client_authentifie().get(URL, {"semaine": "2026-W47", "export": "csv"})
+def test_le_rapport_se_telecharge_en_csv(direction: APIClient) -> None:
+    reponse = direction.get(URL, {"semaine": "2026-W47", "export": "csv"})
     assert reponse["Content-Type"].startswith("text/csv")
     assert 'filename="rapport-2026-W47.csv"' in reponse["Content-Disposition"]
     texte = reponse.content.decode("utf-8")
@@ -39,8 +48,8 @@ def test_le_rapport_se_telecharge_en_csv(client_authentifie: Client) -> None:
     assert "Stock;Sorties de la période;0" in texte
 
 
-def test_une_semaine_mal_formee_est_refusee(client_authentifie: Client) -> None:
-    client = client_authentifie()
+def test_une_semaine_mal_formee_est_refusee(direction: APIClient) -> None:
+    client = direction
     assert client.get(URL, {"semaine": "47"}).status_code == 400
     assert client.get(URL, {"semaine": "2026-W60"}).status_code == 400
 

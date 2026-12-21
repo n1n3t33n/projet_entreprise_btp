@@ -1,11 +1,13 @@
 """Fixtures du domaine stock : un petit catalogue et un mouvement prêt à
 l'emploi, construits directement en base (les services sont testés à part)."""
 
+from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
 
 import pytest
 
+from domaines.identite.tests.roles_metier import role_par_defaut
 from domaines.organisation.models import Logement, Magasin, TypeLogement, Zone
 from domaines.referentiels.models import (
     Article,
@@ -84,3 +86,23 @@ def chantier_stock(magasin: Magasin) -> dict[str, Any]:
         valeur_seuil=Decimal("100"),
     )
     return {"magasin": magasin, "ciment": ciment, "logement": logement}
+
+
+# --- Compte métier par défaut (matrice 5.2, identité 0008) -----------------------
+# Le gestionnaire de stock détient toutes les actions du stock (EF-STK).
+ROLE_PAR_DEFAUT = "GESTIONNAIRE_STOCK"
+
+
+@pytest.fixture
+def fabrique_utilisateur(fabrique_utilisateur: Callable[..., Any]) -> Callable[..., Any]:
+    return role_par_defaut(fabrique_utilisateur, ROLE_PAR_DEFAUT)
+
+
+@pytest.fixture
+def client_authentifie(client_authentifie: Callable[..., Any]) -> Callable[..., Any]:
+    return role_par_defaut(client_authentifie, ROLE_PAR_DEFAUT)
+
+
+@pytest.fixture
+def client_mobile(client_mobile: Callable[..., Any]) -> Callable[..., Any]:
+    return role_par_defaut(client_mobile, ROLE_PAR_DEFAUT, position=1)

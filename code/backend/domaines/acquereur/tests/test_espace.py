@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 
 from domaines.avancement.models import EtapeTravaux
 from domaines.avancement.services import declarations, fiches
+from domaines.identite.demo import accorder_droits_demo
 from domaines.identite.models import DroitAccorde
 from domaines.notifications.models import Notification
 from domaines.organisation.models import Acquereur, Logement
@@ -33,9 +34,11 @@ def etapes(
         role_id="TECHNICIEN", permission_id="api.etapes.modifier", portee="GLOBALE"
     )
     liste = list(EtapeTravaux.objects.filter(logement=logement).order_by("etape_modele__ordre"))
-    fiches.affecter(
-        fabrique_utilisateur(), [e.pk for e in liste], chantier_avancement["technicien"], None
-    )
+    # Le chef de chantier affecte les étapes (matrice 5.2) ; l'administrateur
+    # n'a pas de droit métier (identité 0008).
+    accorder_droits_demo("CHEF_CHANTIER")
+    chef = fabrique_utilisateur(role="CHEF_CHANTIER")
+    fiches.affecter(chef, [e.pk for e in liste], chantier_avancement["technicien"], None)
     return liste
 
 

@@ -3,7 +3,8 @@
   serveur de démonstration accorde à chaque rôle (copie dans la simulation).
   Vérifie la répartition du cahier des charges : structure ADM et RTC,
   magasins et catalogue ADM (le gestionnaire de stock n'ouvre pas le web),
-  gammes et paramétrage RTC (l'administrateur détient toutes les permissions).
+  gammes et paramétrage RTC ; l'administrateur administre le référentiel mais
+  n'a aucune donnée métier (cahier § 5.1, matrice 5.2, identité 0008).
 */
 
 import { describe, expect, it } from 'vitest'
@@ -122,5 +123,12 @@ describe('capacités du stock (F-12)', () => {
   it('le commercial et l’acquéreur ne voient pas le stock', () => {
     expect(capacitesStock(peut('COMMERCIAL')).peutConsulter).toBe(false)
     expect(capacitesStock(peut('ACQUEREUR')).peutConsulter).toBe(false)
+  })
+
+  it('l’administrateur gère les accès, pas le stock (matrice 5.2)', () => {
+    const stock = capacitesStock(peut('ADMINISTRATEUR'))
+    expect(stock.peutConsulter).toBe(false)
+    expect(stock.peutSaisir).toBe(false)
+    expect(stock.peutValider).toBe(false)
   })
 })

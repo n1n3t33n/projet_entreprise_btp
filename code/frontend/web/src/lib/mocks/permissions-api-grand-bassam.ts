@@ -4,8 +4,10 @@
   La connexion et `/auth/moi` les servent avec les écrans ; le web s'en sert
   pour n'afficher une action que si le serveur l'acceptera.
 
-  À tenir aligné sur `domaines/identite/demo.py` et sur la migration
-  identité 0004 (l'administrateur reçoit toutes les permissions d'API).
+  À tenir aligné sur `domaines/identite/demo.py` et sur les migrations
+  identité 0004 et 0008 : l'administrateur gère les accès, pas les données
+  métier (cahier § 5.1, matrice 5.2) ; il n'a ni stock, ni avancement, ni
+  fiches de route, ni anomalies de synchronisation.
 */
 
 export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
@@ -16,17 +18,12 @@ export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
     'api.session.lire',
   ],
   ADMINISTRATEUR: [
-    'api.acquereur.lire',
-    'api.annulations.creer',
-    'api.anomalies.lire',
-    'api.anomalies.modifier',
     'api.appareils.lire',
     'api.appareils.modifier',
     'api.articles.creer',
     'api.articles.lire',
     'api.articles.modifier',
     'api.audit.lire',
-    'api.avancement.lire',
     'api.categories.lire',
     'api.chantiers.lire',
     'api.chantiers.modifier',
@@ -38,20 +35,11 @@ export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
     'api.corps-etat.modifier',
     'api.droits.lire',
     'api.droits.modifier',
-    'api.etapes.modifier',
-    'api.etapes.valider',
-    'api.fiches-route.creer',
-    'api.fiches-route.lire',
-    'api.fiches-route.modifier',
     'api.gammes.creer',
     'api.gammes.lire',
     'api.gammes.modifier',
     'api.gammes.valider',
     'api.import.creer',
-    'api.inventaires.creer',
-    'api.inventaires.lire',
-    'api.inventaires.modifier',
-    'api.inventaires.valider',
     'api.logements.creer',
     'api.logements.lire',
     'api.logements.modifier',
@@ -59,16 +47,12 @@ export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
     'api.magasins.lire',
     'api.magasins.modifier',
     'api.motifs-blocage.lire',
-    'api.mouvements.creer',
-    'api.mouvements.lire',
-    'api.mouvements.valider',
     'api.notifications.lire',
     'api.notifications.modifier',
     'api.parametres.creer',
     'api.parametres.lire',
     'api.parametres.modifier',
     'api.perimetres.lire',
-    'api.rapport-hebdomadaire.lire',
     'api.reglages.lire',
     'api.reglages.modifier',
     'api.regles.creer',
@@ -76,8 +60,6 @@ export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
     'api.regles.modifier',
     'api.session.lire',
     'api.seuils.modifier',
-    'api.stock.lire',
-    'api.synchronisation.creer',
     'api.types-logement.lire',
     'api.types-mouvement.lire',
     'api.unites.lire',

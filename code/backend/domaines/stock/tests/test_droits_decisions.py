@@ -92,9 +92,10 @@ def test_la_sortie_a_valider_previent_aussi_chef_et_responsable_technique(
     assert prevenus == {chef.pk, responsable.pk, gestionnaire.pk}
 
 
-def test_la_permission_d_annulation_existe_et_l_administrateur_la_detient() -> None:
+def test_la_permission_d_annulation_existe_sans_revenir_a_l_administrateur() -> None:
+    """L'administrateur gère les accès, pas le stock (matrice 5.2, identité 0008)."""
     assert Permission.objects.filter(code_permission="api.annulations.creer").exists()
-    assert DroitAccorde.objects.filter(
+    assert not DroitAccorde.objects.filter(
         role_id="ADMINISTRATEUR", permission_id="api.annulations.creer"
     ).exists()
     libelle = Permission.objects.get(code_permission="api.mouvements.valider").libelle

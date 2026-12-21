@@ -200,7 +200,8 @@ ROLES_LECTEURS_REFERENTIELS = [
     "GESTIONNAIRE_STOCK",
 ]
 
-# Droits d'écriture métier (l'administrateur a déjà tout par amorçage) :
+# Droits d'écriture métier (l'administrateur garde le référentiel par amorçage,
+# mais aucune donnée métier : identité 0008, matrice 5.2) :
 # EF-AUT-08 — journal d'audit consultable aussi par la direction ;
 # gammes, corps d'état, paramètres et règles — responsable technique (EF-REF-05,
 # 07 à 09) ; structure du chantier (chantier, zones, logements) — responsable
@@ -359,7 +360,7 @@ def _utilisateur(
     return utilisateur
 
 
-def _matrice() -> None:
+def appliquer_matrice() -> None:
     """Remplace la matrice « ecran » et « mobile » par celle des fronts ; les
     droits d'amorçage (« api », « technique ») de la migration restent."""
     DroitAccorde.objects.filter(permission__module__in=["ecran", "mobile"]).delete()
@@ -374,6 +375,22 @@ def _matrice() -> None:
         lignes += [(role, permission) for permission in permissions]
     for role, permission in lignes:
         DroitAccorde.objects.update_or_create(
+            role_id=role, permission_id=permission, defaults={"portee": PORTEE_GLOBALE}
+        )
+
+
+def accorder_droits_demo(role: str) -> None:
+    """Accorde à ``role`` ses seuls droits métier de démonstration, sans doublon.
+
+    Sert aux tests : une base de tests ne reçoit que les migrations (droits
+    d'amorçage seulement), et l'administrateur n'a plus de droits métier
+    (identité 0008, matrice 5.2). Les tests du stock, de l'avancement et de la
+    synchronisation agissent donc sous le rôle que la matrice prévoit."""
+    permissions = list(DROITS_API_SUPPLEMENTAIRES.get(role, []))
+    if role in ROLES_LECTEURS_REFERENTIELS:
+        permissions += LECTURE_REFERENTIELS
+    for permission in permissions:
+        DroitAccorde.objects.get_or_create(
             role_id=role, permission_id=permission, defaults={"portee": PORTEE_GLOBALE}
         )
 
@@ -403,7 +420,7 @@ def charger(mot_de_passe: str) -> dict[str, int]:
                 equipe=equipe,
                 defaults={"est_chef_equipe": chef, "date_debut": debut, "date_fin": None},
             )
-    _matrice()
+    appliquer_matrice()
     return {
         "comptes": len(COMPTES),
         "membres sans accès": len(MEMBRES_SANS_ACCES),

@@ -21,9 +21,18 @@ def code(module: str, ressource: str, action: str) -> str:
     return f"{module}.{ressource}.{action.lower()}"
 
 
-def declarer(apps: Any, permissions: list[tuple[str, str, str, str]]) -> None:
-    """Crée ou met à jour les permissions et les accorde à l'administrateur.
-    Chaque élément : (module, ressource, action, libellé)."""
+def declarer(
+    apps: Any, permissions: list[tuple[str, str, str, str]], administrateur: bool = True
+) -> None:
+    """Crée ou met à jour les permissions et, si ``administrateur``, les
+    accorde à l'administrateur. Chaque élément : (module, ressource, action,
+    libellé).
+
+    L'administrateur gère les accès, pas les données métier (cahier § 5.1,
+    matrice 5.2 ; identité 0008) : une nouvelle permission MÉTIER (stock,
+    avancement…) se déclare avec ``administrateur=False``. La valeur par
+    défaut reste ``True`` pour que les migrations déjà écrites se rejouent à
+    l'identique ; identité 0008 retire ensuite leurs droits métier."""
     Permission = apps.get_model("identite", "Permission")
     DroitAccorde = apps.get_model("identite", "DroitAccorde")
     for module, ressource, action, libelle in permissions:
@@ -37,9 +46,10 @@ def declarer(apps: Any, permissions: list[tuple[str, str, str, str]]) -> None:
                 "libelle": libelle,
             },
         )
-        DroitAccorde.objects.get_or_create(
-            role_id=ROLE_AMORCAGE, permission_id=cle, defaults={"portee": "GLOBALE"}
-        )
+        if administrateur:
+            DroitAccorde.objects.get_or_create(
+                role_id=ROLE_AMORCAGE, permission_id=cle, defaults={"portee": "GLOBALE"}
+            )
 
 
 def retirer(apps: Any, permissions: list[tuple[str, str, str, str]]) -> None:
