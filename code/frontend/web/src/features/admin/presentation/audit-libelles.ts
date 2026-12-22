@@ -24,6 +24,11 @@ export const LIBELLE_ACTION_AUDIT: Record<string, string> = {
   modification_droits: tr('Modification des droits'),
   modification_reglage: tr("Modification d'un réglage"),
   import_csv: tr('Import CSV'),
+  // Équipes (EF-REF-06) : la composition ouvre la déclaration pour l'équipe (RG-A9).
+  creation_equipe: tr("Création d'une équipe"),
+  modification_equipe: tr("Modification d'une équipe"),
+  ajout_membre_equipe: tr("Ajout d'un membre à une équipe"),
+  modification_membre_equipe: tr("Modification d'un membre d'équipe"),
 }
 
 /** Tonalité de la pastille d'action : la révocation est signalée en danger. */
@@ -39,6 +44,10 @@ export const TON_ACTION_AUDIT: Record<string, TonStatut> = {
   modification_droits: 'information',
   modification_reglage: 'information',
   import_csv: 'information',
+  creation_equipe: 'succes',
+  modification_equipe: 'information',
+  ajout_membre_equipe: 'succes',
+  modification_membre_equipe: 'information',
 }
 
 /** Libellé d'une action, repli sur le code en clair si l'action est inconnue. */

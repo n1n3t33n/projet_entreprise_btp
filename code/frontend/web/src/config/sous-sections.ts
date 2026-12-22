@@ -82,8 +82,19 @@ const SOUS_SECTIONS: Partial<Record<IdEcran, readonly SousSection[]>> = {
     { id: 'corps', libelle: tr("Corps d'état"), icone: HardHat },
   ],
   equipes: [
-    { id: 'membres', libelle: tr('Équipes et membres'), icone: UsersThree },
-    { id: 'affectation', libelle: tr('Affectation'), icone: UserSwitch },
+    {
+      id: 'membres',
+      libelle: tr('Équipes et membres'),
+      icone: UsersThree,
+      permissions: ['api.equipes.lire'],
+    },
+    // Donnée métier : fermée à l'administrateur (cahier § 5.1).
+    {
+      id: 'affectation',
+      libelle: tr('Affectation'),
+      icone: UserSwitch,
+      permissions: ['api.fiches-route.lire', 'api.avancement.lire'],
+    },
   ],
   parametrage: [
     { id: 'parametres', libelle: tr('Paramètres'), icone: SlidersHorizontal },

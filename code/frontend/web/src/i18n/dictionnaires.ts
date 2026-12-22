@@ -27,6 +27,7 @@ const fr = {
     administrateur: 'Administrateur',
     commercial: 'Commercial',
     responsable_technique: 'Responsable technique',
+    chef_chantier: 'Chef de chantier',
     acquereur: 'Acquéreur',
   },
   coquille: {
@@ -92,6 +93,7 @@ const en: Dictionnaire = {
     administrateur: 'Administrator',
     commercial: 'Sales',
     responsable_technique: 'Technical lead',
+    chef_chantier: 'Site manager',
     acquereur: 'Buyer',
   },
   coquille: {
@@ -155,6 +157,7 @@ const it: Dictionnaire = {
     administrateur: 'Amministratore',
     commercial: 'Commerciale',
     responsable_technique: 'Responsabile tecnico',
+    chef_chantier: 'Capocantiere',
     acquereur: 'Acquirente',
   },
   coquille: {

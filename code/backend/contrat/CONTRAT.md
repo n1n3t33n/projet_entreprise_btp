@@ -157,8 +157,41 @@ colonnes possibles dans `details.contenu`.
   `nom_pour_le_compte_de`).
 - Pourcentages en chaîne à trois décimales ; `id_cible` d'un agrégat de
   corps d'état : « id du chantier:code du corps d'état ».
-- Routes sans écran web à ce jour (F-13) : `/api/fiches-route*`,
-  `/api/etapes/{id}/declaration`, `/api/etapes/{id}/levee-blocage`.
+- Routes sans écran web à ce jour : `/api/etapes/{id}/declaration`,
+  `/api/etapes/{id}/levee-blocage` (gestes du mobile). Depuis F-17, l'écran
+  Équipes lit `GET /api/fiches-route?technicien=` et affecte par
+  `POST /api/fiches-route/affectations`.
+
+## Équipes (F-17, EF-REF-06)
+
+- `GET /api/equipes` (droit `api.equipes.lire`) : `id_equipe`, `code`,
+  `libelle`, `actif`, `nombre_membres` (appartenances en cours). `POST`
+  (droit `api.equipes.creer`) : `code` (lettres, chiffres, `-`, `_` ; rangé
+  en majuscules, unique : 409 `CODE_DEJA_PRIS`) et `libelle`.
+  `PUT /api/equipes/{id}` (droit `api.equipes.modifier`) : `libelle`,
+  `actif` ; le code ne change pas.
+- `GET /api/equipes/{id}/membres` : historique compris —
+  `utilisateur_id_utilisateur`, `equipe_id_equipe`, `nom_utilisateur`,
+  `fonction`, `est_chef_equipe`, `date_debut`, `date_fin`, `en_cours`.
+  La date de fin compte encore comme jour d'appartenance (même règle que la
+  délégation de déclaration, RG-A9).
+- `POST /api/equipes/{id}/membres` (`api.equipes.creer`, réponse 201) :
+  `utilisateur_id_utilisateur`, `est_chef_equipe`, `date_debut` facultative
+  (aujourd'hui). Refus : 409 `EQUIPE_INACTIVE`, 400 `MEMBRE_INVALIDE`
+  (compte inactif ou acquéreur), 409 `DEJA_MEMBRE`. Une personne qui
+  revient dans une équipe rouvre sa ligne (clé `utilisateur`, `equipe` du
+  MPD), sans doublon.
+- `PUT /api/equipes/{id}/membres/{id_utilisateur}` (`api.equipes.modifier`) :
+  `est_chef_equipe`, `date_fin` ; retirer = fixer `date_fin`, jamais
+  effacer. 400 `DATES_INCOHERENTES` si la fin précède l'arrivée.
+- `GET /api/equipes/candidats` (`api.equipes.creer`) : comptes actifs
+  pouvant rejoindre une équipe (`id_utilisateur`, `nom_utilisateur`,
+  `fonction`), acquéreurs exclus.
+- Audit : `CREATION_EQUIPE`, `MODIFICATION_EQUIPE`, `AJOUT_MEMBRE_EQUIPE`,
+  `MODIFICATION_MEMBRE_EQUIPE`.
+- Droits de démonstration (arbitrage du 2026-12-22) : l'administrateur et
+  le chef de chantier composent ; le responsable technique lit ; le chef de
+  chantier ouvre l'écran Équipes du web (son seul écran web).
 
 ## Synchronisation (B5)
 

@@ -1,15 +1,11 @@
 /*
-  Capacités du module équipes pour le rôle de la session. Les écrans appellent
-  ce crochet et ne touchent jamais au rôle brut.
+  Capacités du module équipes pour le compte connecté. Les écrans appellent
+  ce crochet et ne lisent jamais les permissions brutes.
 */
 
-import { useRole } from '@/app/role-context'
-import {
-  capacitesEquipesPourRole,
-  type CapacitesEquipes,
-} from '@/features/equipes/config/capacites'
+import { usePeut } from '@/features/auth/hooks/usePeut'
+import { capacitesEquipes, type CapacitesEquipes } from '@/features/equipes/config/capacites'
 
 export function useCapacitesEquipes(): CapacitesEquipes {
-  const { role } = useRole()
-  return capacitesEquipesPourRole(role)
+  return capacitesEquipes(usePeut())
 }

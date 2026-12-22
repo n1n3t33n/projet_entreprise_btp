@@ -8,6 +8,8 @@ export const COMPTES = {
   commercial: 's.traore',
   administrateur: 'y.bamba',
   acquereur: 'm.diallo',
+  // Poste de pilotage limité à l'écran Équipes (EF-REF-06).
+  chefChantier: 'chef',
 } as const
 
 /** Compte de terrain : il se sert du mobile, le poste de pilotage le refuse. */

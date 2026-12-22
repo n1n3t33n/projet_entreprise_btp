@@ -345,6 +345,51 @@ const PARCOURS: Record<Role, ParcoursRole> = {
     ],
   },
 
+  chef_chantier: {
+    etapes: [
+      bienvenue(
+        tr(
+          'Sur le poste de pilotage, vous composez les équipes et répartissez le travail. Le reste se fait sur votre téléphone.',
+        ),
+      ),
+      MENU,
+      {
+        id: 'composition',
+        titre: tr('Composer les équipes'),
+        texte: tr(
+          'Ajoutez une personne, nommez le chef d’équipe ou retirez quelqu’un : l’historique de l’équipe est gardé.',
+        ),
+        lieu: { ecran: 'equipes', section: 'membres' },
+        repere: 'contenu',
+      },
+      {
+        id: 'affectation',
+        titre: tr('Répartir le travail'),
+        texte: tr(
+          'Confiez des étapes à un membre : elles apparaissent sur sa fiche de route, sur son téléphone.',
+        ),
+        lieu: { ecran: 'equipes', section: 'affectation' },
+        repere: 'contenu',
+      },
+      AFFICHAGE,
+      AIDE,
+    ],
+    missions: [
+      {
+        id: 'lire-equipe',
+        titre: tr('Lire la composition d’une équipe'),
+        aide: tr('Choisissez une équipe : ses membres en cours s’affichent en premier.'),
+        lieu: { ecran: 'equipes', section: 'membres' },
+      },
+      {
+        id: 'charge-technicien',
+        titre: tr('Voir le travail confié à un technicien'),
+        aide: tr('Choisissez un membre pour lire ses affectations en cours.'),
+        lieu: { ecran: 'equipes', section: 'affectation' },
+      },
+    ],
+  },
+
   acquereur: {
     etapes: [
       bienvenue(tr('En une minute, voyons comment suivre la construction de votre logement.')),

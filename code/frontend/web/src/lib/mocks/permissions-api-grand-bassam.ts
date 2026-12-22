@@ -9,7 +9,9 @@
   métier (cahier § 5.1, matrice 5.2) ; il n'a ni stock, ni avancement, ni
   fiches de route, ni anomalies de synchronisation. Les écarts d'inventaire
   se valident par le responsable technique et le gestionnaire de stock, pas
-  par le chef de chantier (matrice 5.2, décision du 2026-12-20).
+  par le chef de chantier (matrice 5.2, décision du 2026-12-20). Les équipes
+  se composent par l'administrateur et le chef de chantier, le responsable
+  technique les consulte (EF-REF-06, arbitrage du 2026-12-22).
 */
 
 export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
@@ -37,6 +39,9 @@ export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
     'api.corps-etat.modifier',
     'api.droits.lire',
     'api.droits.modifier',
+    'api.equipes.creer',
+    'api.equipes.lire',
+    'api.equipes.modifier',
     'api.gammes.creer',
     'api.gammes.lire',
     'api.gammes.modifier',
@@ -77,6 +82,9 @@ export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
     'api.categories.lire',
     'api.chantiers.lire',
     'api.corps-etat.lire',
+    'api.equipes.creer',
+    'api.equipes.lire',
+    'api.equipes.modifier',
     'api.etapes.modifier',
     'api.etapes.valider',
     'api.fiches-route.creer',
@@ -213,6 +221,7 @@ export const PERMISSIONS_API_PAR_ROLE: Record<string, readonly string[]> = {
     'api.corps-etat.creer',
     'api.corps-etat.lire',
     'api.corps-etat.modifier',
+    'api.equipes.lire',
     'api.etapes.modifier',
     'api.etapes.valider',
     'api.fiches-route.creer',

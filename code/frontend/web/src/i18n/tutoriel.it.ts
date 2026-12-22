@@ -155,4 +155,14 @@ export const TUTORIEL_IT: Record<string, string> = {
     'È scritta sotto il titolo dell’avanzamento complessivo.',
   'Trouver la dernière étape franchie': 'Trovare l’ultima fase completata',
   'Regardez la colonne « Franchie le ».': 'Guarda la colonna della data di completamento.',
+  'Sur le poste de pilotage, vous composez les équipes et répartissez le travail. Le reste se fait sur votre téléphone.':
+    'Sulla postazione di controllo componete le squadre e distribuite il lavoro. Il resto si fa sul telefono.',
+  'Composer les équipes': 'Comporre le squadre',
+  'Ajoutez une personne, nommez le chef d’équipe ou retirez quelqu’un : l’historique de l’équipe est gardé.':
+    'Aggiungete una persona, nominate il caposquadra o togliete qualcuno: lo storico della squadra resta.',
+  'Confiez des étapes à un membre : elles apparaissent sur sa fiche de route, sur son téléphone.':
+    'Affidate delle fasi a un membro: compaiono sul suo foglio di lavoro, sul suo telefono.',
+  'Lire la composition d’une équipe': 'Leggere la composizione di una squadra',
+  'Choisissez une équipe : ses membres en cours s’affichent en premier.':
+    'Scegliete una squadra: i membri attuali compaiono per primi.',
 }

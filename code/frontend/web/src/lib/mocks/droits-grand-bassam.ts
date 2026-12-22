@@ -79,8 +79,12 @@ const MATRICE_INITIALE: Record<string, string[]> = {
     'parametrage',
     'administration',
     'synchronisation',
+    // Composition des équipes (EF-REF-06), sans l'onglet Affectation.
+    'equipes',
   ],
   COMMERCIAL: ['avancement'],
+  // Le chef de chantier compose les équipes sur le poste de pilotage.
+  CHEF_CHANTIER: ['equipes'],
   RESPONSABLE_TECHNIQUE: [
     'tableau-de-bord',
     'avancement',

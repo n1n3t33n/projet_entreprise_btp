@@ -31,9 +31,11 @@ from domaines.identite.permissions import ADroit
 from domaines.identite.selecteurs import appareils as selecteur_appareils
 from domaines.identite.selecteurs import audit as selecteur_audit
 from domaines.identite.selecteurs import comptes as selecteur_comptes
+from domaines.identite.selecteurs import equipes as selecteur_equipes
 from domaines.identite.services import appareils as service_appareils
 from domaines.identite.services import audit as service_audit
 from domaines.identite.services import comptes as service_comptes
+from domaines.identite.services import equipes as service_equipes
 from domaines.identite.services import matrice as service_matrice
 from domaines.identite.services.appareils import DonneesAppareil
 from domaines.identite.services.connexion import connecter
@@ -345,3 +347,133 @@ class VueAudit(APIView):
             limite=filtre.validated_data["limite"],
         )
         return Response(s.EntreeAuditSerializer(entrees, many=True).data)
+
+
+# ---------------------------------------------------------------------------
+# Équipes (EF-REF-06) : composition par l'administrateur et le chef de
+# chantier ; lecture pour qui affecte le travail (responsable technique).
+# ---------------------------------------------------------------------------
+def _droit_equipes(methode: str | None, ecriture: str) -> list[Any]:
+    action = ACTION_LIRE if methode == "GET" else ecriture
+    return [IsAuthenticated(), ADroit(MODULE_API, "equipes", action)()]
+
+
+class VueEquipes(APIView):
+    """GET /api/equipes (lister) et POST /api/equipes (créer)."""
+
+    def get_permissions(self) -> list[Any]:
+        return _droit_equipes(self.request.method, ACTION_CREER)
+
+    @extend_schema(responses={200: s.EquipeSerializer(many=True), **ERREURS})
+    def get(self, request: Request) -> Response:
+        return Response(s.EquipeSerializer(selecteur_equipes.lister(), many=True).data)
+
+    @extend_schema(
+        request=s.EquipeEntreeSerializer,
+        responses={201: s.EquipeSerializer, 409: s.ErreurSerializer, **ERREURS},
+    )
+    def post(self, request: Request) -> Response:
+        entree = s.EquipeEntreeSerializer(data=request.data)
+        entree.is_valid(raise_exception=True)
+        equipe = service_equipes.creer(
+            request.user,
+            entree.validated_data["code"],
+            entree.validated_data["libelle"],
+            adresse_client(request),
+        )
+        return Response(s.EquipeSerializer(equipe).data, status=status.HTTP_201_CREATED)
+
+
+class VueEquipe(APIView):
+    """PUT /api/equipes/{id} — renommer, désactiver ou réactiver."""
+
+    permission_classes = [IsAuthenticated, ADroit(MODULE_API, "equipes", ACTION_MODIFIER)]
+
+    @extend_schema(
+        request=s.EquipeModificationSerializer,
+        responses={200: s.EquipeSerializer, 404: s.ErreurSerializer, **ERREURS},
+    )
+    def put(self, request: Request, id_equipe: str) -> Response:
+        entree = s.EquipeModificationSerializer(data=request.data)
+        entree.is_valid(raise_exception=True)
+        equipe = service_equipes.modifier(
+            request.user,
+            id_equipe,
+            entree.validated_data["libelle"],
+            entree.validated_data["actif"],
+            adresse_client(request),
+        )
+        return Response(s.EquipeSerializer(equipe).data)
+
+
+class VueMembresEquipe(APIView):
+    """GET /api/equipes/{id}/membres (historique compris) et POST (ajouter)."""
+
+    def get_permissions(self) -> list[Any]:
+        return _droit_equipes(self.request.method, ACTION_CREER)
+
+    @extend_schema(responses={200: s.MembreEquipeSerializer(many=True), **ERREURS})
+    def get(self, request: Request, id_equipe: str) -> Response:
+        membres = selecteur_equipes.membres(id_equipe)
+        return Response(s.MembreEquipeSerializer(membres, many=True).data)
+
+    @extend_schema(
+        request=s.MembreEntreeSerializer,
+        responses={
+            201: s.MembreEquipeSerializer,
+            404: s.ErreurSerializer,
+            409: s.ErreurSerializer,
+            **ERREURS,
+        },
+    )
+    def post(self, request: Request, id_equipe: str) -> Response:
+        entree = s.MembreEntreeSerializer(data=request.data)
+        entree.is_valid(raise_exception=True)
+        donnees = entree.validated_data
+        membre = service_equipes.ajouter_membre(
+            request.user,
+            id_equipe,
+            service_equipes.SaisieMembre(
+                id_utilisateur=donnees["utilisateur_id_utilisateur"],
+                est_chef_equipe=donnees["est_chef_equipe"],
+                date_debut=donnees.get("date_debut"),
+            ),
+            adresse_client(request),
+        )
+        return Response(s.MembreEquipeSerializer(membre).data, status=status.HTTP_201_CREATED)
+
+
+class VueMembreEquipe(APIView):
+    """PUT /api/equipes/{id}/membres/{id_utilisateur} — chef d'équipe, ou
+    fin d'appartenance (on ne supprime jamais une appartenance)."""
+
+    permission_classes = [IsAuthenticated, ADroit(MODULE_API, "equipes", ACTION_MODIFIER)]
+
+    @extend_schema(
+        request=s.MembreModificationSerializer,
+        responses={200: s.MembreEquipeSerializer, 404: s.ErreurSerializer, **ERREURS},
+    )
+    def put(self, request: Request, id_equipe: str, id_utilisateur: str) -> Response:
+        entree = s.MembreModificationSerializer(data=request.data)
+        entree.is_valid(raise_exception=True)
+        membre = service_equipes.modifier_membre(
+            request.user,
+            id_equipe,
+            id_utilisateur,
+            entree.validated_data["est_chef_equipe"],
+            entree.validated_data.get("date_fin"),
+            adresse_client(request),
+        )
+        return Response(s.MembreEquipeSerializer(membre).data)
+
+
+class VueCandidatsEquipe(APIView):
+    """GET /api/equipes/candidats — comptes pouvant rejoindre une équipe.
+    Réservé à qui compose les équipes : le chef de chantier n'a pas accès à
+    la liste des comptes (``api.comptes.lire``)."""
+
+    permission_classes = [IsAuthenticated, ADroit(MODULE_API, "equipes", ACTION_CREER)]
+
+    @extend_schema(responses={200: s.CandidatEquipeSerializer(many=True), **ERREURS})
+    def get(self, request: Request) -> Response:
+        return Response(s.CandidatEquipeSerializer(selecteur_equipes.candidats(), many=True).data)

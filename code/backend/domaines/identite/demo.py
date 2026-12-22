@@ -152,8 +152,14 @@ ECRANS_PAR_ROLE = {
         "parametrage",
         "administration",
         "synchronisation",
+        # Composition des équipes (EF-REF-06, profils ADM et CCH ; arbitrage du
+        # 2026-12-22) : sans l'onglet Affectation, donnée métier.
+        "equipes",
     ],
     "COMMERCIAL": ["avancement"],
+    # Le chef de chantier compose les équipes depuis le poste de pilotage
+    # (EF-REF-06) ; le reste de son travail se fait sur le mobile.
+    "CHEF_CHANTIER": ["equipes"],
     "RESPONSABLE_TECHNIQUE": [
         "tableau-de-bord",
         "avancement",
@@ -261,6 +267,10 @@ DROITS_API_SUPPLEMENTAIRES = {
         "api.synchronisation.creer",
         "api.anomalies.lire",
         "api.anomalies.modifier",
+        # Équipes (EF-REF-06, profils ADM et CCH).
+        "api.equipes.lire",
+        "api.equipes.creer",
+        "api.equipes.modifier",
     ],
     "TECHNICIEN": [
         "api.stock.lire",
@@ -297,6 +307,8 @@ DROITS_API_SUPPLEMENTAIRES = {
         "api.regles.modifier",
         "api.synchronisation.creer",
         "api.rapport-hebdomadaire.lire",
+        # Consulte les équipes pour affecter le travail à leurs membres.
+        "api.equipes.lire",
     ],
     "GESTIONNAIRE_STOCK": [
         "api.stock.lire",

@@ -117,6 +117,18 @@ const COMPTES: UtilisateurDto[] = [
     perimetre_id_perimetre: 'PER-MAG-GB',
     libelle_perimetre: 'Magasin central de Grand-Bassam',
   },
+  {
+    id_utilisateur: 'USR-007',
+    identifiant: 'chef',
+    nom: 'Traoré',
+    prenom: 'Mamadou',
+    fonction: 'Chef de chantier',
+    statut: 'ACTIF',
+    date_creation: '2026-09-01',
+    role_code_role: 'CHEF_CHANTIER',
+    perimetre_id_perimetre: 'PER-CH-GB',
+    libelle_perimetre: 'Chantier de Grand-Bassam',
+  },
 ]
 
 /** Tentatives échouées par identifiant, pour le verrouillage temporaire. */

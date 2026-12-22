@@ -17,5 +17,6 @@ export const COMPTES_DEMONSTRATION: CompteDemonstration[] = [
     libelle: tr('Responsable technique'),
   },
   { identifiant: 's.traore', motDePasse: MOT_DE_PASSE_DEMONSTRATION, libelle: tr('Commercial') },
+  { identifiant: 'chef', motDePasse: MOT_DE_PASSE_DEMONSTRATION, libelle: tr('Chef de chantier') },
   { identifiant: 'm.diallo', motDePasse: MOT_DE_PASSE_DEMONSTRATION, libelle: tr('Acquéreur') },
 ]
