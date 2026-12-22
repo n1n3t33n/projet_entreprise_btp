@@ -9,6 +9,8 @@ import '../features/auth/domain/etat_auth.dart';
 import '../features/auth/domain/profil_utilisateur.dart';
 import '../features/sync/data/depot_file_envoi.dart';
 import 'api/client_api.dart';
+import 'api/intercepteur_session.dart';
+import 'appareil/identite_appareil.dart';
 import 'config/env.dart';
 import 'db/base_locale.dart';
 import 'roles/role_terrain.dart';
@@ -26,7 +28,31 @@ final coffreProvider = Provider<Coffre>(
   (ref) => const Coffre(FlutterSecureStorage()),
 );
 
-final dioProvider = Provider<Dio>((ref) => creerDio());
+/// Client HTTP partagé. Le jeton est lu au coffre à chaque requête ; une
+/// révocation reçue du serveur efface les données de l'appareil (SQ-5).
+final dioProvider = Provider<Dio>((ref) {
+  final coffre = ref.read(coffreProvider);
+  return creerDio(
+    intercepteurs: [
+      IntercepteurSession(
+        lireJeton: coffre.lireJeton,
+        ecrireJeton: coffre.ecrireJeton,
+        surRevocation: () =>
+            ref.read(controleurAuthProvider.notifier).revoquer(),
+      ),
+    ],
+  );
+});
+
+/// Identité présentée au serveur à la connexion : fournie à l'amorçage
+/// (`main.dart`), l'empreinte étant gardée au coffre. Valeur neutre par
+/// défaut pour les tests et la simulation.
+final identiteAppareilProvider = Provider<IdentiteAppareil>(
+  (ref) => IdentiteAppareil(
+    empreinte: 'appareil-de-test',
+    plateforme: plateformeCourante(),
+  ),
+);
 
 /// Base locale chiffrée : fournie à l'amorçage (`main.dart`) une fois la clé
 /// lue dans le coffre. Non résolue par défaut — toujours surchargée.
@@ -45,7 +71,10 @@ final magasinDocumentsProvider = Provider<MagasinDocuments>(
 
 final serviceAuthProvider = Provider<ServiceAuth>((ref) {
   if (Env.apiSimulee) return const ServiceAuthSimule();
-  return ServiceAuthHttp(ref.read(dioProvider));
+  return ServiceAuthHttp(
+    ref.read(dioProvider),
+    ref.read(identiteAppareilProvider),
+  );
 });
 
 final depotSessionProvider = Provider<DepotSession>(
@@ -73,6 +102,13 @@ final fileEnvoiProvider = FutureProvider<List<EvenementEnFile>>(
 final nombreEnAttenteProvider = Provider<int>((ref) {
   final file = ref.watch(fileEnvoiProvider).valueOrNull ?? const [];
   return file.where((evenement) => evenement.enAttente).length;
+});
+
+/// Nombre de saisies refusées par le serveur, à revoir par l'opérateur
+/// (EF-SYN-06) : état « erreur » du bandeau (EF-SYN-03).
+final nombreRejetesProvider = Provider<int>((ref) {
+  final file = ref.watch(fileEnvoiProvider).valueOrNull ?? const [];
+  return file.where((evenement) => evenement.rejete).length;
 });
 
 /// Opérateur connecté et son rôle, ou `null` si l'accès n'est pas ouvert.

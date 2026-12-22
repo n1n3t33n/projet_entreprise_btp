@@ -7,6 +7,7 @@ import '../../../core/roles/role_terrain.dart';
 import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
 import '../../auth/domain/profil_utilisateur.dart';
+import '../../sync/application/synchro_automatique.dart';
 import '../../tutoriel/presentation/couche_visite.dart';
 import 'barre_navigation.dart';
 import 'racines.dart';
@@ -65,37 +66,39 @@ class _CoquilleState extends ConsumerState<Coquille> {
     final onglets = ongletsPour(widget.role);
     final courant = onglets.contains(_courant) ? _courant : onglets.first;
 
-    return NavigationOnglets(
-      onglets: onglets,
-      allerVers: _allerVers,
-      child: CoucheVisite(
-        idUtilisateur: widget.profil.idUtilisateur,
-        role: widget.role,
+    return SynchroAutomatique(
+      child: NavigationOnglets(
+        onglets: onglets,
         allerVers: _allerVers,
-        child: Scaffold(
-          extendBody: true,
-          body: _Fondu(
-            cle: courant,
-            child: IndexedStack(
-              index: onglets.indexOf(courant),
-              children: [
-                for (final onglet in onglets)
-                  FilAriane(
-                    maillon: MaillonAriane.racine(onglet.libelle(context.t)),
-                    child: racineOnglet(
-                      onglet: onglet,
-                      role: widget.role,
-                      profil: widget.profil,
+        child: CoucheVisite(
+          idUtilisateur: widget.profil.idUtilisateur,
+          role: widget.role,
+          allerVers: _allerVers,
+          child: Scaffold(
+            extendBody: true,
+            body: _Fondu(
+              cle: courant,
+              child: IndexedStack(
+                index: onglets.indexOf(courant),
+                children: [
+                  for (final onglet in onglets)
+                    FilAriane(
+                      maillon: MaillonAriane.racine(onglet.libelle(context.t)),
+                      child: racineOnglet(
+                        onglet: onglet,
+                        role: widget.role,
+                        profil: widget.profil,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-          bottomNavigationBar: BarreNavigation(
-            onglets: onglets,
-            courant: courant,
-            onSelection: _allerVers,
-            pastilles: pastillesOnglets(ref, widget.role),
+            bottomNavigationBar: BarreNavigation(
+              onglets: onglets,
+              courant: courant,
+              onSelection: _allerVers,
+              pastilles: pastillesOnglets(ref, widget.role),
+            ),
           ),
         ),
       ),

@@ -34,6 +34,23 @@ void main() {
       expect(utilisateur['id_utilisateur'], 'u-1');
     });
 
+    test('lit les ajouts du serveur et tolère une affectation absente', () {
+      final session = SessionDto.fromJson({
+        ...json,
+        'id_appareil': '5f0c1d2e-0000-4000-8000-000000000001',
+        'connecte_le': '2026-12-22T08:00:00Z',
+        'utilisateur': {
+          ...json['utilisateur'] as Map<String, dynamic>,
+          'role_code_role': null,
+          'perimetre_id_perimetre': null,
+          'libelle_perimetre': null,
+        },
+      });
+      expect(session.idAppareil, '5f0c1d2e-0000-4000-8000-000000000001');
+      expect(session.connecteLe, DateTime.utc(2026, 12, 22, 8));
+      expect(session.utilisateur.roleCodeRole, isEmpty);
+    });
+
     test('lit le motif d\'échec', () {
       final echec = EchecConnexionDto.fromJson({
         'motif': 'VERROUILLE',

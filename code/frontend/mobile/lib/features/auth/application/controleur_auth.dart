@@ -105,7 +105,8 @@ class ControleurAuth extends Notifier<EtatAuth> {
             roleCode: role.code,
             pinHashLocal: empreinte,
             pinSel: sel,
-            derniereConnexionEnLigne: DateTime.now(),
+            derniereConnexionEnLigne:
+                courant.session.connecteLe?.toLocal() ?? DateTime.now(),
           ),
         );
 

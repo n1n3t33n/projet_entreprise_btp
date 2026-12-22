@@ -5,19 +5,23 @@ import 'package:intl/intl.dart';
 
 import '../../../components/boutons.dart';
 import '../../../components/en_tetes.dart';
-import '../../../components/saisie.dart';
 import '../../../components/surfaces.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/traductions.dart';
 import '../../../theme/animations.dart';
 import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
 import '../../shell/presentation/barre_navigation.dart';
+import '../application/synchro_automatique.dart';
 import '../data/depot_file_envoi.dart';
+import '../data/lot_envoi.dart';
 import '../data/moteur_synchronisation.dart';
+import '../data/service_synchronisation.dart';
 import '../../../theme/icones.dart';
 
 /// Centre de synchronisation (écran 17) : état simple et sans jargon (charte
-/// § 6, § 8). Envoi de la file d'attente, écarts à arbitrer, détail des envois.
+/// § 6, § 8). Envoi de la file d'attente, saisies refusées par le serveur
+/// (motif, renvoi ou abandon — EF-SYN-06), détail de ce qui attend.
 class EcranSynchronisation extends ConsumerStatefulWidget {
   const EcranSynchronisation({this.autonome = false, super.key});
 
@@ -34,26 +38,50 @@ class _EcranSynchronisationState extends ConsumerState<EcranSynchronisation> {
 
   Future<void> _synchroniser() async {
     setState(() => _enCours = true);
-    // Délai court : l'opérateur doit voir que l'envoi a bien eu lieu.
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    final envoyes = await ref
-        .read(moteurSynchronisationProvider)
-        .synchroniser();
+    final bilan = await synchroniserEtRafraichir(ref);
+    if (bilan.echec == null) HapticFeedback.mediumImpact();
+    if (!mounted) return;
+    setState(() => _enCours = false);
+    if (bilan.dejaEnCours) return;
+    final t = context.t;
+    final message = switch (bilan.echec) {
+      null when bilan.rejetes > 0 => t.synchroRefusees(bilan.rejetes),
+      null => t.synchroTerminee(bilan.acceptes),
+      final cause => messageEchec(t, cause),
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _renvoyer(String uuid) async {
+    await ref.read(moteurSynchronisationProvider).renvoyer(uuid);
     ref
       ..invalidate(fileEnvoiProvider)
       ..invalidate(etatSynchronisationProvider);
-    HapticFeedback.mediumImpact();
-    if (!mounted) return;
-    setState(() => _enCours = false);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(context.t.synchroTerminee(envoyes))),
-      );
   }
 
-  Future<void> _resoudre(String id, ResolutionConflit resolution) async {
-    await ref.read(moteurSynchronisationProvider).resoudre(id, resolution);
+  Future<void> _abandonner(String uuid) async {
+    final t = context.t;
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (contexte) => AlertDialog(
+        title: Text(t.abandonnerTitre),
+        content: Text(t.abandonnerTexte),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(contexte).pop(false),
+            child: Text(t.annuler),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(contexte).pop(true),
+            child: Text(t.abandonner),
+          ),
+        ],
+      ),
+    );
+    if (confirme != true) return;
+    await ref.read(moteurSynchronisationProvider).abandonner(uuid);
     ref
       ..invalidate(fileEnvoiProvider)
       ..invalidate(etatSynchronisationProvider);
@@ -64,12 +92,20 @@ class _EcranSynchronisationState extends ConsumerState<EcranSynchronisation> {
     final p = context.palette;
     final t = context.t;
     final langue = Localizations.localeOf(context).toLanguageTag();
-    final file =
+    final toute =
         ref.watch(fileEnvoiProvider).valueOrNull ?? const <EvenementEnFile>[];
+    final file = [
+      for (final e in toute)
+        if (!e.rejete) e,
+    ];
+    final refusees = [
+      for (final e in toute)
+        if (e.rejete) e,
+    ];
     final enAttente = ref.watch(nombreEnAttenteProvider);
     final etat = ref.watch(etatSynchronisationProvider).valueOrNull;
     final derniere = etat?.derniere;
-    final conflits = etat?.conflits ?? const <ConflitSynchronisation>[];
+    final echec = etat?.echec;
 
     return Scaffold(
       appBar: BarreEcran(
@@ -197,98 +233,59 @@ class _EcranSynchronisationState extends ConsumerState<EcranSynchronisation> {
               ),
             ),
           ),
-          if (conflits.isNotEmpty) ...[
+          if (echec != null && enAttente > 0) ...[
+            const SizedBox(height: Jetons.espace3),
+            Bloc(
+              couleur: p.orFond,
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Icon(PhosphorIconsRegular.cloudSlash, color: p.or),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      messageEchec(t, echec),
+                      style: TextStyle(color: p.texte, height: 1.35),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (refusees.isNotEmpty) ...[
             const SizedBox(height: Jetons.espace4),
             TitreSection(
-              t.conflitsTitre,
+              t.rejetsTitre,
               icone: PhosphorIconsRegular.warningOctagon,
               complement: Pastille(
-                libelle: '${conflits.length}',
+                libelle: '${refusees.length}',
                 ton: Ton.danger,
               ),
             ),
+            const SizedBox(height: 4),
+            Text(
+              t.rejetsExplication,
+              style: TextStyle(
+                color: p.texteSecondaire,
+                fontSize: 13,
+                height: 1.35,
+              ),
+            ),
             const SizedBox(height: 10),
-            for (final conflit in conflits)
+            for (final evenement in refusees) ...[
               Apparition(
+                key: ValueKey('refus-${evenement.uuid}'),
                 rang: 1,
-                child: Carte(
-                  bordure: p.danger.withValues(alpha: 0.4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        conflit.article,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                          color: p.texte,
-                        ),
-                      ),
-                      Text(
-                        t.conflitExplication,
-                        style: TextStyle(
-                          color: p.danger,
-                          fontSize: 13,
-                          height: 1.35,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _Version(
-                              icone: PhosphorIconsRegular.deviceMobile,
-                              libelle: t.cetAppareil,
-                              valeur: conflit.valeurAppareil,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _Version(
-                              icone: PhosphorIconsRegular.buildings,
-                              libelle: t.serveur,
-                              valeur: conflit.valeurServeur,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      CarteOption(
-                        titre: t.resolutionServeur,
-                        detail: t.resolutionServeurDetail,
-                        icone: PhosphorIconsRegular.buildings,
-                        selectionnee: false,
-                        onTap: () => _resoudre(
-                          conflit.id,
-                          ResolutionConflit.prioriteServeur,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      CarteOption(
-                        titre: t.resolutionLocale,
-                        detail: t.resolutionLocaleDetail,
-                        icone: PhosphorIconsRegular.deviceMobile,
-                        ton: Ton.alerte,
-                        selectionnee: false,
-                        onTap: () => _resoudre(
-                          conflit.id,
-                          ResolutionConflit.versionLocale,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      CarteOption(
-                        titre: t.resolutionArbitrage,
-                        detail: t.resolutionArbitrageDetail,
-                        icone: PhosphorIconsRegular.scales,
-                        ton: Ton.neutre,
-                        selectionnee: false,
-                        onTap: () =>
-                            _resoudre(conflit.id, ResolutionConflit.arbitrage),
-                      ),
-                    ],
-                  ),
+                child: _CarteRefus(
+                  evenement: evenement,
+                  rejet: etat?.rejets[evenement.uuid],
+                  langue: langue,
+                  onRenvoyer: () => _renvoyer(evenement.uuid),
+                  onAbandonner: () => _abandonner(evenement.uuid),
                 ),
               ),
+              const SizedBox(height: 8),
+            ],
           ],
           const SizedBox(height: Jetons.espace4),
           TitreSection(
@@ -366,45 +363,87 @@ class _EcranSynchronisationState extends ConsumerState<EcranSynchronisation> {
   }
 }
 
-class _Version extends StatelessWidget {
-  const _Version({
-    required this.icone,
-    required this.libelle,
-    required this.valeur,
+/// Message à montrer après un envoi qui n'a pas abouti.
+String messageEchec(Traductions t, CauseEchec cause) => switch (cause) {
+  CauseEchec.reseau => t.echecReseau,
+  CauseEchec.sessionExpiree => t.echecSession,
+  CauseEchec.limite => t.echecLimite,
+  CauseEchec.serveur || CauseEchec.revoque => t.echecServeur,
+};
+
+/// Saisie refusée par le serveur : ce qu'elle était, pourquoi, et les deux
+/// issues possibles.
+class _CarteRefus extends StatelessWidget {
+  const _CarteRefus({
+    required this.evenement,
+    required this.rejet,
+    required this.langue,
+    required this.onRenvoyer,
+    required this.onAbandonner,
   });
 
-  final IconData icone;
-  final String libelle;
-  final String valeur;
+  final EvenementEnFile evenement;
+  final RejetEvenement? rejet;
+  final String langue;
+  final VoidCallback onRenvoyer;
+  final VoidCallback onAbandonner;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Bloc(
-      padding: const EdgeInsets.all(12),
+    final t = context.t;
+    final motif = rejet?.motif;
+    return Carte(
+      bordure: p.danger.withValues(alpha: 0.4),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(icone, size: 16, color: p.accent),
-              const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  libelle,
-                  style: TextStyle(color: p.texteSecondaire, fontSize: 12.5),
+                  evenement.resume,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                    color: p.texte,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Pastille(libelle: t.etatRefuse, ton: Ton.danger),
+            ],
+          ),
+          Text(
+            DateFormat.MMMd(langue).add_Hm().format(evenement.creeLe),
+            style: TextStyle(color: p.texteSecondaire, fontSize: 12.5),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            motif == null || motif.isEmpty ? t.motifAbsent : motif,
+            style: TextStyle(color: p.danger, fontSize: 13.5, height: 1.35),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: BoutonSecondaire(
+                  libelle: t.abandonner,
+                  icone: PhosphorIconsRegular.trashSimple,
+                  ton: Ton.danger,
+                  contour: true,
+                  onPressed: onAbandonner,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: BoutonSecondaire(
+                  libelle: t.renvoyer,
+                  icone: PhosphorIconsBold.arrowsClockwise,
+                  onPressed: onRenvoyer,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            valeur,
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: p.texte,
-            ),
           ),
         ],
       ),

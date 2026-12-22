@@ -252,17 +252,17 @@ permises et la valeur par défaut. **Rétablir** revient à la valeur du serveur
 | Durée d'utilisation du mobile sans connexion | 14 j | 2 à 30 | côté serveur ; le téléphone garde 14 jours jusqu'à son branchement |
 | Tentatives de connexion par compte | 10 par minute | 3 à 30 | immédiat |
 | Conservation des notifications lues | 90 j | 7 à 365 | à la prochaine purge de nuit |
-| Actualisation des notifications | 60 s | 15 à 900 | pas encore en service |
-| Synchronisation automatique du mobile | 15 min | 5 à 240 | pas encore en service |
+| Actualisation des notifications | 60 s | 15 à 900 | à la prochaine ouverture du web (cloche) |
+| Synchronisation automatique du mobile | 15 min | 5 à 240 | à la prochaine ouverture de l'application mobile |
 | Rappel d'une alerte à surveiller | 24 h | 1 à 168 | au prochain passage horaire |
 | Rappel d'une alerte urgente | 6 h | 1 à 72 | au prochain passage horaire |
 | Rappel d'une alerte immédiate | 2 h | 1 à 24 | au prochain passage horaire |
 | Prévenir la direction sans réponse | non | oui / non | au prochain passage horaire |
 | Rappels avant de prévenir la direction | 3 | 1 à 10 | au prochain passage horaire |
 
-Les réglages « pas encore en service » s'enregistrent déjà, mais ne changent
-rien tant que la fonction correspondante n'est pas branchée ; l'écran le
-signale par une étiquette.
+Si un réglage s'enregistre avant que sa fonction ne soit branchée, l'écran
+le signale par l'étiquette « pas encore en service ». Aucun réglage n'est
+dans ce cas aujourd'hui.
 
 **Rappels et escalade des alertes de stock.** Tant qu'une alerte de stock
 reste ouverte (stock sous le seuil minimal, sous le seuil critique ou

@@ -1259,38 +1259,68 @@ class TraductionsIt extends Traductions {
   String get synchroniserMaintenant => 'Sincronizza ora';
 
   @override
-  String get conflitsTitre => 'Differenze da risolvere';
+  String get rejetsTitre => 'Rifiutate dal server';
 
   @override
-  String get conflitExplication =>
-      'La quantità inserita sul dispositivo supera quella nota al server.';
+  String get rejetsExplication =>
+      'Questi inserimenti non sono stati registrati. Correggete la situazione e rinviateli, oppure abbandonateli.';
 
   @override
-  String get cetAppareil => 'Uscita inserita qui';
+  String get renvoyer => 'Rinviare';
 
   @override
-  String get serveur => 'Giacenza nota all\'ufficio';
+  String get abandonner => 'Abbandonare';
 
   @override
-  String get resolutionServeur => 'Seguire l\'ufficio (consigliato)';
+  String get abandonnerTitre => 'Abbandonare questo inserimento?';
 
   @override
-  String get resolutionServeurDetail =>
-      'L\'uscita è ridotta alla quantità disponibile.';
+  String get abandonnerTexte =>
+      'Sarà tolto da questo dispositivo e non sarà mai inviato.';
 
   @override
-  String get resolutionLocale => 'Mantenere l\'inserimento di cantiere';
+  String get etatRefuse => 'Rifiutato';
 
   @override
-  String get resolutionLocaleDetail =>
-      'La giacenza diventerà negativa e sarà segnalata.';
+  String get motifAbsent => 'Il server non ha indicato un motivo.';
 
   @override
-  String get resolutionArbitrage => 'Chiedere una decisione';
+  String get echecReseau =>
+      'Nessuna rete: gli inserimenti restano sul dispositivo e partiranno più tardi.';
 
   @override
-  String get resolutionArbitrageDetail =>
-      'La decisione è rimessa al direttore dei lavori.';
+  String get echecSession =>
+      'La sessione è scaduta: riconnettetevi con la password per inviare gli inserimenti.';
+
+  @override
+  String get echecLimite =>
+      'Troppi invii ravvicinati: nuovo tentativo tra un minuto.';
+
+  @override
+  String get echecServeur =>
+      'Il server non ha potuto ricevere l\'invio. Nuovo tentativo più tardi.';
+
+  @override
+  String synchroRefusees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n inserimenti rifiutati: vedere i motivi.',
+      one: '1 inserimento rifiutato: vedere il motivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bandeauRefusees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n inserimenti rifiutati',
+      one: '1 inserimento rifiutato',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get scanTitre => 'Leggi un codice a barre';

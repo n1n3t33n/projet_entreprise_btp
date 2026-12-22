@@ -1257,38 +1257,68 @@ class TraductionsFr extends Traductions {
   String get synchroniserMaintenant => 'Synchroniser maintenant';
 
   @override
-  String get conflitsTitre => 'Écarts à arbitrer';
+  String get rejetsTitre => 'Refusées par le serveur';
 
   @override
-  String get conflitExplication =>
-      'La quantité saisie sur l\'appareil dépasse ce que le serveur connaît.';
+  String get rejetsExplication =>
+      'Ces saisies n\'ont pas été enregistrées. Corrigez la situation puis renvoyez-les, ou abandonnez-les.';
 
   @override
-  String get cetAppareil => 'Sortie saisie ici';
+  String get renvoyer => 'Renvoyer';
 
   @override
-  String get serveur => 'Stock connu du bureau';
+  String get abandonner => 'Abandonner';
 
   @override
-  String get resolutionServeur => 'Suivre le bureau (recommandé)';
+  String get abandonnerTitre => 'Abandonner cette saisie ?';
 
   @override
-  String get resolutionServeurDetail =>
-      'La sortie est ramenée à la quantité disponible.';
+  String get abandonnerTexte =>
+      'Elle sera retirée de cet appareil et ne sera jamais envoyée.';
 
   @override
-  String get resolutionLocale => 'Garder la saisie du terrain';
+  String get etatRefuse => 'Refusée';
 
   @override
-  String get resolutionLocaleDetail =>
-      'Le stock deviendra négatif et sera signalé.';
+  String get motifAbsent => 'Le serveur n\'a pas précisé de motif.';
 
   @override
-  String get resolutionArbitrage => 'Demander un arbitrage';
+  String get echecReseau =>
+      'Pas de réseau : les saisies restent sur l\'appareil et partiront plus tard.';
 
   @override
-  String get resolutionArbitrageDetail =>
-      'La décision est renvoyée au conducteur de travaux.';
+  String get echecSession =>
+      'Votre session a expiré : reconnectez-vous avec votre mot de passe pour envoyer les saisies.';
+
+  @override
+  String get echecLimite =>
+      'Trop d\'envois rapprochés : nouvel essai dans une minute.';
+
+  @override
+  String get echecServeur =>
+      'Le serveur n\'a pas pu recevoir l\'envoi. Nouvel essai plus tard.';
+
+  @override
+  String synchroRefusees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n saisies refusées : voir les motifs.',
+      one: '1 saisie refusée : voir le motif.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bandeauRefusees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n saisies refusées',
+      one: '1 saisie refusée',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get scanTitre => 'Lire un code-barres';

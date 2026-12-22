@@ -34,6 +34,9 @@ class EvenementEnFile {
 
   bool get enAttente =>
       statut == StatutEnvoi.enAttente || statut == StatutEnvoi.enCours;
+
+  /// Refusé par le serveur : reste affiché avec son motif (EF-SYN-06).
+  bool get rejete => statut == StatutEnvoi.rejete;
 }
 
 /// Dépôt de la file d'envoi (ET-3).
@@ -53,6 +56,10 @@ abstract interface class DepotFileEnvoi {
   Future<List<EvenementEnFile>> lister();
 
   Future<void> marquer(String uuid, StatutEnvoi statut);
+
+  /// Retire l'événement de la file : le serveur l'a intégré (AC-2) ou
+  /// l'opérateur abandonne une saisie refusée.
+  Future<void> retirer(String uuid);
 }
 
 /// Classe les événements du plus récent au plus ancien.
@@ -106,6 +113,13 @@ class DepotFileEnvoiDrift implements DepotFileEnvoi {
           ..where((t) => t.uuidEvenement.equals(uuid)))
         .write(FileEnvoiCompanion(statut: Value(statut.code)));
   }
+
+  @override
+  Future<void> retirer(String uuid) {
+    return (_base.delete(
+      _base.fileEnvoi,
+    )..where((t) => t.uuidEvenement.equals(uuid))).go();
+  }
 }
 
 /// File d'envoi en mémoire, pour les tests.
@@ -143,4 +157,7 @@ class DepotFileEnvoiMemoire implements DepotFileEnvoi {
       statut: statut,
     );
   }
+
+  @override
+  Future<void> retirer(String uuid) async => _evenements.remove(uuid);
 }

@@ -14,4 +14,12 @@ abstract final class Env {
     'API_SIMULEE',
     defaultValue: true,
   );
+
+  /// Version de l'application, transmise au serveur à la connexion (bloc
+  /// « appareil », SQ-5 étape 3) puis recopiée dans les journaux. À tenir à
+  /// jour avec `version` de `pubspec.yaml` à chaque nouvelle version.
+  static const String versionApplication = String.fromEnvironment(
+    'VERSION_APPLICATION',
+    defaultValue: '1.0.0',
+  );
 }

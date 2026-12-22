@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/api/intercepteur_session.dart';
+import '../../../core/appareil/identite_appareil.dart';
 import 'dto_auth.dart';
 
 /// Levée quand la connexion en ligne échoue (identifiants, compte inactif,
@@ -19,18 +21,25 @@ abstract interface class ServiceAuth {
   Future<SessionDto> connexion(String identifiant, String motDePasse);
 }
 
-/// Implémentation HTTP réelle (branchée sur l'API quand elle sera disponible).
+/// Implémentation HTTP réelle. Le bloc « appareil » enrôle le téléphone à
+/// la première connexion (SQ-5 étapes 3-4) : le jeton reçu lui est lié, ce
+/// qui ouvre la synchronisation (réservée aux jetons mobiles).
 class ServiceAuthHttp implements ServiceAuth {
-  const ServiceAuthHttp(this._dio);
+  const ServiceAuthHttp(this._dio, this._appareil);
 
   final Dio _dio;
+  final IdentiteAppareil _appareil;
 
   @override
   Future<SessionDto> connexion(String identifiant, String motDePasse) async {
     try {
       final reponse = await _dio.post<Map<String, dynamic>>(
-        '/auth/connexion',
-        data: {'identifiant': identifiant, 'mot_de_passe': motDePasse},
+        routeConnexion,
+        data: {
+          'identifiant': identifiant,
+          'mot_de_passe': motDePasse,
+          'appareil': _appareil.versJson(),
+        },
       );
       final corps = reponse.data;
       if (corps == null) {
@@ -41,7 +50,7 @@ class ServiceAuthHttp implements ServiceAuth {
       return SessionDto.fromJson(corps);
     } on DioException catch (e) {
       final donnees = e.response?.data;
-      if (donnees is Map<String, dynamic>) {
+      if (donnees is Map<String, dynamic> && donnees['motif'] is String) {
         throw EchecConnexionException(EchecConnexionDto.fromJson(donnees));
       }
       throw const EchecConnexionException(

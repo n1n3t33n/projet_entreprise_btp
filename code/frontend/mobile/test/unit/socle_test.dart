@@ -5,6 +5,7 @@ import 'package:chantiersync_mobile/core/stockage/magasin_documents.dart';
 import 'package:chantiersync_mobile/features/stock/application/etat_stock.dart';
 import 'package:chantiersync_mobile/features/sync/data/depot_file_envoi.dart';
 import 'package:chantiersync_mobile/features/sync/data/moteur_synchronisation.dart';
+import 'package:chantiersync_mobile/features/sync/data/service_synchronisation.dart';
 import 'package:chantiersync_mobile/features/sync/domain/statut_envoi.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -162,9 +163,13 @@ void main() {
     });
   });
   group('synchronisation', () {
-    test('synchroniser envoie la file une seule fois', () async {
+    test('en simulation, synchroniser envoie la file une seule fois', () async {
       final file = DepotFileEnvoiMemoire();
-      final moteur = MoteurSynchronisation(MagasinDocumentsMemoire(), file);
+      final moteur = MoteurSynchronisation(
+        MagasinDocumentsMemoire(),
+        file,
+        const ServiceSynchronisationSimule(),
+      );
       await file.enfiler(
         uuid: 'a',
         type: 'MOUVEMENT_STOCK',
@@ -172,24 +177,14 @@ void main() {
       );
       await file.enfiler(
         uuid: 'b',
-        type: 'EVENEMENT_ETAPE',
+        type: 'DECLARATION_ETAPE',
         chargeUtile: const {},
       );
 
-      expect(await moteur.synchroniser(), 2);
-      expect((await file.lister()).every((e) => !e.enAttente), isTrue);
-      expect(await moteur.synchroniser(), 0);
+      expect((await moteur.synchroniser()).acceptes, 2);
+      expect(await file.lister(), isEmpty);
+      expect((await moteur.synchroniser()).envoyes, 0);
       expect((await moteur.etat()).derniere, isNotNull);
-    });
-
-    test('un conflit disparait une fois tranche', () async {
-      final moteur = MoteurSynchronisation(
-        MagasinDocumentsMemoire(),
-        DepotFileEnvoiMemoire(),
-      );
-      final conflit = (await moteur.etat()).conflits.single;
-      await moteur.resoudre(conflit.id, ResolutionConflit.prioriteServeur);
-      expect((await moteur.etat()).conflits, isEmpty);
     });
   });
 }

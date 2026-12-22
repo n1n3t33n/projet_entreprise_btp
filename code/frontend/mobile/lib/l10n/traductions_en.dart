@@ -1249,38 +1249,68 @@ class TraductionsEn extends Traductions {
   String get synchroniserMaintenant => 'Sync now';
 
   @override
-  String get conflitsTitre => 'Differences to settle';
+  String get rejetsTitre => 'Rejected by the server';
 
   @override
-  String get conflitExplication =>
-      'The quantity entered on this device is more than the server knows.';
+  String get rejetsExplication =>
+      'These entries were not recorded. Fix the situation and send them again, or discard them.';
 
   @override
-  String get cetAppareil => 'Issue entered here';
+  String get renvoyer => 'Send again';
 
   @override
-  String get serveur => 'Stock known to the office';
+  String get abandonner => 'Discard';
 
   @override
-  String get resolutionServeur => 'Follow the office (recommended)';
+  String get abandonnerTitre => 'Discard this entry?';
 
   @override
-  String get resolutionServeurDetail =>
-      'The issue is reduced to the available quantity.';
+  String get abandonnerTexte =>
+      'It will be removed from this device and never sent.';
 
   @override
-  String get resolutionLocale => 'Keep the field entry';
+  String get etatRefuse => 'Rejected';
 
   @override
-  String get resolutionLocaleDetail =>
-      'Stock will become negative and will be flagged.';
+  String get motifAbsent => 'The server gave no reason.';
 
   @override
-  String get resolutionArbitrage => 'Ask for a decision';
+  String get echecReseau =>
+      'No network: entries stay on the device and will be sent later.';
 
   @override
-  String get resolutionArbitrageDetail =>
-      'The decision is sent to the site supervisor.';
+  String get echecSession =>
+      'Your session has expired: sign in again with your password to send the entries.';
+
+  @override
+  String get echecLimite =>
+      'Too many sends in a short time: trying again in a minute.';
+
+  @override
+  String get echecServeur =>
+      'The server could not receive the send. Trying again later.';
+
+  @override
+  String synchroRefusees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n entries rejected: see the reasons.',
+      one: '1 entry rejected: see the reason.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bandeauRefusees(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n entries rejected',
+      one: '1 entry rejected',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get scanTitre => 'Scan a barcode';
