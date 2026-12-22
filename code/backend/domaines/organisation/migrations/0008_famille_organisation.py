@@ -4,6 +4,11 @@ Une équipe n'est rattachée à aucun chantier (MPD-1) : le choix d'un ou de
 plusieurs chefs par équipe est donc un réglage commun à l'application, tenu
 par l'administrateur (2026-12-22). ``valeur`` reste NULL : par défaut,
 plusieurs chefs sont permis, comme avant.
+
+L'écriture passe par la connexion de la migration (``schema_editor``) : la
+contrainte modifiée juste avant verrouille la table jusqu'à la fin de la
+transaction, et une écriture par la connexion de l'application attendrait
+ce verrou sans fin.
 """
 
 from typing import Any
@@ -15,7 +20,8 @@ CLE = "plusieurs_chefs_equipe"
 
 def declarer(apps: Any, schema_editor: Any) -> None:
     ParametreApplication = apps.get_model("organisation", "ParametreApplication")
-    ParametreApplication.objects.update_or_create(
+    base = schema_editor.connection.alias
+    ParametreApplication.objects.using(base).update_or_create(
         cle=CLE,
         defaults={
             "famille": "ORGANISATION",
@@ -30,7 +36,8 @@ def declarer(apps: Any, schema_editor: Any) -> None:
 
 def retirer(apps: Any, schema_editor: Any) -> None:
     ParametreApplication = apps.get_model("organisation", "ParametreApplication")
-    ParametreApplication.objects.filter(cle=CLE).delete()
+    base = schema_editor.connection.alias
+    ParametreApplication.objects.using(base).filter(cle=CLE).delete()
 
 
 class Migration(migrations.Migration):
