@@ -2,6 +2,9 @@
 # fait pas — traitements planifiés et étapes de publication — lancé depuis
 # GitHub contre la base Supabase. Guide : code/deploiement/HEBERGEMENT-PROVISOIRE.md.
 #
+# GitHub ne la lance (programmation et bouton manuel) que depuis la branche par
+# défaut du dépôt : develop pendant la démonstration (voir le guide).
+#
 # Inactive tant que la variable de dépôt DEMO_HEBERGEE_ACTIVE ne vaut pas
 # « true ». Les mots de passe sont des secrets de l'environnement GitHub
 # « demo-hebergee », jamais écrits ici.

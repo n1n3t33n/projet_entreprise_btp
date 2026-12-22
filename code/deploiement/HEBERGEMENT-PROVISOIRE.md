@@ -49,6 +49,13 @@ hasard (par exemple `python -c "import secrets; print(secrets.token_urlsafe(32))
 
 ### 2. GitHub (traitements et publication)
 
+**Branche par défaut** : GitHub ne lance les tâches programmées, et n'affiche le
+bouton *Run workflow*, que pour les actions présentes sur la branche par défaut
+du dépôt (aujourd'hui `main`, qui ne reçoit que les versions livrées). Pendant
+la démonstration, mettre `develop` comme branche par défaut (*Settings →
+General → Default branch*), puis remettre `main` à la livraison de la v1.0.0.
+Les traitements utilisent alors le code de `develop`, comme Render et Vercel.
+
 Dans *Settings → Environments*, créer l'environnement `demo-hebergee` avec :
 
 | Secret | Contenu |
