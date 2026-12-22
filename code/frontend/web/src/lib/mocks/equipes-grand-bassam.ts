@@ -8,7 +8,9 @@
   connus par un identifiant et un nom, ce qui suffit à la composition et à
   l'affectation. Mêmes règles que le serveur : code unique, équipe désactivée
   sans nouveau membre, appartenance close et jamais effacée, une ligne par
-  personne et par équipe. Tout vit en mémoire le temps de la session.
+  personne et par équipe ; un seul chef en poste si le réglage
+  « Plusieurs chefs par équipe » vaut non. Tout vit en mémoire le temps de la
+  session.
 */
 
 import type {
@@ -19,6 +21,7 @@ import type {
 } from '@/features/equipes/api/dto'
 import { listerComptes } from '@/lib/mocks/auth-grand-bassam'
 import { construireEtape } from '@/lib/mocks/avancement-grand-bassam'
+import { valeurReglageMock } from '@/lib/mocks/reglages-grand-bassam'
 
 type EquipeRecord = Omit<EquipeDto, 'nombre_membres'>
 type MembreRecord = Omit<MembreEquipeDto, 'en_cours'>
@@ -89,6 +92,28 @@ export function reinitialiserEquipes(): void {
   ]
   fiches = []
   compteur = 0
+}
+
+/** Refus d'un second chef quand l'entreprise n'en veut qu'un (comme le serveur). */
+function refusChef(idEquipe: string, idUtilisateur: string): Refus | undefined {
+  if (valeurReglageMock('plusieurs_chefs_equipe') !== 'false') {
+    return undefined
+  }
+  const chef = membres.find(
+    (m) =>
+      m.equipe_id_equipe === idEquipe &&
+      m.utilisateur_id_utilisateur !== idUtilisateur &&
+      m.est_chef_equipe &&
+      enCours(m),
+  )
+  if (!chef) {
+    return undefined
+  }
+  return {
+    statut: 409,
+    motif: 'CHEF_DEJA_NOMME',
+    message: `Cette équipe a déjà un chef d'équipe (${chef.nom_utilisateur}). Retirez-lui ce rôle avant d'en nommer un autre : un seul chef par équipe est permis.`,
+  }
 }
 
 export function candidats(): CandidatEquipeDto[] {
@@ -164,6 +189,10 @@ export function ajouterMembre(
       message: 'Ce compte ne peut pas rejoindre une équipe (inactif ou acquéreur).',
     }
   }
+  const refus = chef ? refusChef(idEquipe, idUtilisateur) : undefined
+  if (refus) {
+    return refus
+  }
   const existante = membres.find(
     (m) => m.equipe_id_equipe === idEquipe && m.utilisateur_id_utilisateur === idUtilisateur,
   )
@@ -202,6 +231,10 @@ export function modifierMembre(
       motif: 'DATES_INCOHERENTES',
       message: "La date de fin précède la date d'arrivée dans l'équipe.",
     }
+  }
+  const refus = chef && !record.est_chef_equipe ? refusChef(idEquipe, idUtilisateur) : undefined
+  if (refus) {
+    return refus
   }
   record.est_chef_equipe = chef
   record.date_fin = dateFin

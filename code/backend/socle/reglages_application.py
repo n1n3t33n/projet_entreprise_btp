@@ -31,6 +31,7 @@ VERROU_MOBILE_J = "verrou_mobile_j"
 TENTATIVES_CONNEXION_MIN = "tentatives_connexion_min"
 CONSERVATION_NOTIFS_LUES_J = "conservation_notifs_lues_j"
 LIGNES_PAR_PAGE = "lignes_par_page"
+PLUSIEURS_CHEFS_EQUIPE = "plusieurs_chefs_equipe"
 
 _CLE_CACHE = "reglages_application:valeurs"
 # Filet de sécurité : l'écriture vide déjà le cache, partagé par les processus.
@@ -61,6 +62,9 @@ DEFAUTS: Mapping[str, Callable[[], str]] = {
     TENTATIVES_CONNEXION_MIN: _tentatives_par_minute,
     CONSERVATION_NOTIFS_LUES_J: lambda: str(settings.CONSERVATION_NOTIFICATIONS_LUES_JOURS),
     LIGNES_PAR_PAGE: lambda: "12",
+    # Oui par défaut : le cahier ne limite pas le nombre de chefs d'équipe
+    # (EF-REF-06) ; l'entreprise peut n'en vouloir qu'un (2026-12-22).
+    PLUSIEURS_CHEFS_EQUIPE: lambda: "true",
 }
 
 # Réglages déjà enregistrables mais que rien ne lit encore : l'écran le dit à

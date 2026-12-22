@@ -9,6 +9,7 @@ export const LIBELLE_FAMILLE: Record<FamilleReglage, string> = {
   alertes: tr('Alertes et messages'),
   sessions: tr('Sessions et sécurité'),
   conservation: tr('Conservation et listes'),
+  organisation: tr('Organisation du travail'),
 }
 
 /** Valeur lisible, avec son unité : « 8 h », « Oui ». */

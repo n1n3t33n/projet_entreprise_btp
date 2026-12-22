@@ -77,7 +77,10 @@ def test_tout_compte_lit_les_valeurs_utiles_a_son_application(client_authentifie
 # --- Lecture et écriture --------------------------------------------------------
 def test_la_liste_decrit_chaque_reglage(client_authentifie: Client) -> None:
     lignes = {ligne["cle"]: ligne for ligne in client_authentifie().get(URL).json()}
-    assert len(lignes) == 13
+    assert len(lignes) == 14
+    # Organisation du travail (2026-12-22) : plusieurs chefs permis par défaut.
+    assert lignes["plusieurs_chefs_equipe"]["famille"] == "ORGANISATION"
+    assert lignes["plusieurs_chefs_equipe"]["valeur"] == "true"
     assert lignes["session_web_h"] == {
         "cle": "session_web_h",
         "famille": "SESSIONS",

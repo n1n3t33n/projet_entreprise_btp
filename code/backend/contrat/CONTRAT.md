@@ -184,6 +184,10 @@ colonnes possibles dans `details.contenu`.
 - `PUT /api/equipes/{id}/membres/{id_utilisateur}` (`api.equipes.modifier`) :
   `est_chef_equipe`, `date_fin` ; retirer = fixer `date_fin`, jamais
   effacer. 400 `DATES_INCOHERENTES` si la fin précède l'arrivée.
+- Chefs d'équipe : réglage `plusieurs_chefs_equipe` (famille
+  `ORGANISATION` de `/api/reglages`, oui par défaut). Avec « non », nommer
+  un chef (à l'ajout ou par `PUT`) alors qu'un autre est en poste rend 409
+  `CHEF_DEJA_NOMME` ; le message nomme le chef en place.
 - `GET /api/equipes/candidats` (`api.equipes.creer`) : comptes actifs
   pouvant rejoindre une équipe (`id_utilisateur`, `nom_utilisateur`,
   `fonction`), acquéreurs exclus.

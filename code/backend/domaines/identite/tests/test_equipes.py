@@ -7,11 +7,13 @@ from datetime import date, timedelta
 from typing import Any
 
 import pytest
+from django.core.cache import cache
 from django.utils import timezone
 
 from domaines.identite.constantes import AUDIT_AJOUT_MEMBRE_EQUIPE, AUDIT_CREATION_EQUIPE
 from domaines.identite.demo import accorder_droits_demo
 from domaines.identite.models import Equipe, JournalAudit, MembreEquipe
+from domaines.organisation.models import ParametreApplication
 
 pytestmark = pytest.mark.django_db
 
@@ -171,3 +173,73 @@ def test_ni_acquereur_ni_equipe_desactivee(
     assert bloque.status_code == 409
     assert bloque.json()["motif"] == "EQUIPE_INACTIVE"
     assert _membres(chef, equipe) == []
+
+
+def _chefs_multiples(permis: bool) -> None:
+    ParametreApplication.objects.filter(cle="plusieurs_chefs_equipe").update(
+        valeur="true" if permis else "false"
+    )
+    cache.clear()
+
+
+def _ajouter(client: Any, equipe: Equipe, compte: Any, chef: bool = False) -> Any:
+    return client.post(
+        f"{URL}/{equipe.pk}/membres",
+        {"utilisateur_id_utilisateur": str(compte.pk), "est_chef_equipe": chef},
+        format="json",
+    )
+
+
+def test_plusieurs_chefs_par_equipe_sont_permis_par_defaut(
+    chef: Any, equipe: Equipe, fabrique_utilisateur: Any
+) -> None:
+    premier = fabrique_utilisateur(role="TECHNICIEN")
+    second = fabrique_utilisateur(role="TECHNICIEN")
+    assert _ajouter(chef, equipe, premier, chef=True).status_code == 201
+    assert _ajouter(chef, equipe, second, chef=True).status_code == 201
+
+
+def test_un_seul_chef_quand_l_entreprise_le_choisit(
+    chef: Any, equipe: Equipe, fabrique_utilisateur: Any
+) -> None:
+    _chefs_multiples(False)
+    premier = fabrique_utilisateur(role="TECHNICIEN", prenom="Fatou", nom="Sanogo")
+    second = fabrique_utilisateur(role="TECHNICIEN")
+    assert _ajouter(chef, equipe, premier, chef=True).status_code == 201
+
+    # À l'ajout comme à la nomination, le second chef est refusé.
+    refus = _ajouter(chef, equipe, second, chef=True)
+    assert refus.status_code == 409
+    assert refus.json()["motif"] == "CHEF_DEJA_NOMME"
+    assert "Fatou Sanogo" in refus.json()["message"]
+    assert _ajouter(chef, equipe, second).status_code == 201
+    nomination = chef.put(
+        f"{URL}/{equipe.pk}/membres/{second.pk}", {"est_chef_equipe": True}, format="json"
+    )
+    assert nomination.json()["motif"] == "CHEF_DEJA_NOMME"
+
+    # Le chef en poste garde son rôle (sa ligne se modifie librement), puis
+    # le cède : le second peut alors être nommé.
+    url_premier = f"{URL}/{equipe.pk}/membres/{premier.pk}"
+    assert chef.put(url_premier, {"est_chef_equipe": True}, format="json").status_code == 200
+    assert chef.put(url_premier, {"est_chef_equipe": False}, format="json").status_code == 200
+    nomination = chef.put(
+        f"{URL}/{equipe.pk}/membres/{second.pk}", {"est_chef_equipe": True}, format="json"
+    )
+    assert nomination.status_code == 200
+
+
+def test_un_ancien_chef_parti_ne_bloque_pas_la_nomination(
+    chef: Any, equipe: Equipe, fabrique_utilisateur: Any
+) -> None:
+    _chefs_multiples(False)
+    ancien = fabrique_utilisateur(role="TECHNICIEN")
+    nouveau = fabrique_utilisateur(role="TECHNICIEN")
+    MembreEquipe.objects.create(
+        equipe=equipe,
+        utilisateur=ancien,
+        est_chef_equipe=True,
+        date_debut=date(2026, 9, 1),
+        date_fin=timezone.localdate() - timedelta(days=1),
+    )
+    assert _ajouter(chef, equipe, nouveau, chef=True).status_code == 201

@@ -947,6 +947,8 @@ export const TEXTES_IT: Record<string, string> = {
     '{0} fase/i aggiunta/e al foglio di lavoro del membro.',
   '{0} étape(s) sélectionnée(s)': '{0} fase/i selezionata/e',
   'Équipe active (elle peut recevoir des membres)': 'Squadra attiva (può ricevere membri)',
+  'Organisation du travail': 'Organizzazione del lavoro',
+  'Plusieurs chefs par équipe': 'Più capisquadra per squadra',
   'Fin prévue': 'Fine prevista',
   'Équipe créée': 'Squadra creata',
   'Équipe modifiée': 'Squadra modificata',
