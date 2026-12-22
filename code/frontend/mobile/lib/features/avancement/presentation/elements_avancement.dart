@@ -60,20 +60,28 @@ Ton tonEvenement(TypeEvenement type) => switch (type) {
   _ => Ton.info,
 };
 
-String libelleNature(Traductions t, NatureBlocage nature) => switch (nature) {
-  NatureBlocage.ruptureMateriau => t.blocageRupture,
-  NatureBlocage.panneEngin => t.blocagePanne,
-  NatureBlocage.intemperies => t.blocageIntemperies,
-  NatureBlocage.nonConformite => t.blocageNonConformite,
-  NatureBlocage.accesBloque => t.blocageAcces,
-};
+/// Libellé d'un motif de blocage : traduit pour les motifs connus, sinon
+/// celui du référentiel du serveur.
+String libelleMotif(Traductions t, String code, String libelle) =>
+    switch (code) {
+      CodesMotif.manqueMateriel => t.blocageRupture,
+      CodesMotif.attenteClient => t.blocageAttenteClient,
+      CodesMotif.intemperies => t.blocageIntemperies,
+      CodesMotif.defautTechnique => t.blocageNonConformite,
+      CodesMotif.accesImpossible => t.blocageAcces,
+      _ => libelle.isEmpty ? code : libelle,
+    };
 
-IconData iconeNature(NatureBlocage nature) => switch (nature) {
-  NatureBlocage.ruptureMateriau => PhosphorIconsRegular.package,
-  NatureBlocage.panneEngin => PhosphorIconsRegular.wrench,
-  NatureBlocage.intemperies => PhosphorIconsRegular.cloudRain,
-  NatureBlocage.nonConformite => PhosphorIconsRegular.sealWarning,
-  NatureBlocage.accesBloque => PhosphorIconsRegular.barricade,
+String libelleBlocage(Traductions t, Blocage blocage) =>
+    libelleMotif(t, blocage.codeMotif, blocage.libelleMotif);
+
+IconData iconeMotif(String code) => switch (code) {
+  CodesMotif.manqueMateriel => PhosphorIconsRegular.package,
+  CodesMotif.attenteClient => PhosphorIconsRegular.userCircle,
+  CodesMotif.intemperies => PhosphorIconsRegular.cloudRain,
+  CodesMotif.defautTechnique => PhosphorIconsRegular.sealWarning,
+  CodesMotif.accesImpossible => PhosphorIconsRegular.barricade,
+  _ => PhosphorIconsRegular.warningOctagon,
 };
 
 String libelleGravite(Traductions t, GraviteBlocage gravite) =>
@@ -187,7 +195,7 @@ class CarteEtape extends ConsumerWidget {
           Row(
             children: [
               Pastille(
-                libelle: '#${etape.id}',
+                libelle: '#${etape.repere}',
                 ton: bloquee ? Ton.danger : Ton.neutre,
               ),
               const SizedBox(width: 8),
@@ -227,7 +235,7 @@ class CarteEtape extends ConsumerWidget {
             Row(
               children: [
                 Icon(
-                  iconeNature(etape.blocage!.nature),
+                  iconeMotif(etape.blocage!.codeMotif),
                   size: 16,
                   color: p.danger,
                 ),
@@ -235,7 +243,7 @@ class CarteEtape extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     [
-                      libelleNature(t, etape.blocage!.nature),
+                      libelleBlocage(t, etape.blocage!),
                       if (etape.blocage!.designationArticle != null)
                         etape.blocage!.designationArticle!,
                     ].join(' · '),

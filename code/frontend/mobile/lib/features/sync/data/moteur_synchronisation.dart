@@ -8,8 +8,11 @@ import '../../../core/providers.dart';
 import '../../../core/stockage/magasin_documents.dart';
 import '../domain/statut_envoi.dart';
 import 'depot_file_envoi.dart';
+import 'lecteur_references.dart';
 import 'lot_envoi.dart';
 import 'service_synchronisation.dart';
+
+export 'lecteur_references.dart' show typeDocumentsReference;
 
 /// Nombre de lots envoyés au plus par synchronisation (200 événements
 /// chacun) : borne une file très chargée sans bloquer l'écran trop longtemps.
@@ -17,10 +20,6 @@ const int lotsParSynchronisationMax = 10;
 
 /// Type des documents où le moteur range son état sur l'appareil.
 const String typeDocumentsSynchro = 'synchronisation';
-
-/// Type des documents où sont rangés les jeux de référence reçus (un par
-/// jeu : `articles`, `stock`, `fiches_route`…).
-const String typeDocumentsReference = 'reference';
 
 /// État de la synchronisation de l'appareil, tel que l'écran l'affiche.
 class EtatSynchronisation {
@@ -216,10 +215,8 @@ class MoteurSynchronisation {
   }
 
   /// Jeu de référence reçu du serveur, ou `null` s'il n'a jamais été reçu.
-  Future<Object?> reference(String typeDonnee) async {
-    final brut = await _documents.lire(typeDocumentsReference, typeDonnee);
-    return brut == null ? null : jsonDecode(brut);
-  }
+  Future<Object?> reference(String typeDonnee) =>
+      LecteurReferences(_documents).jeu(typeDonnee);
 
   /// Les versions précédentes de l'application gardaient les événements
   /// envoyés dans la file : ils en sortent maintenant (AC-2).

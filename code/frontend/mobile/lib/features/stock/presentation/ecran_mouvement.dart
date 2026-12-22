@@ -40,7 +40,7 @@ class EcranMouvement extends ConsumerStatefulWidget {
 class _EcranMouvementState extends ConsumerState<EcranMouvement> {
   late ArticleStock? _article = widget.article;
   num _quantite = 1;
-  String? _destination;
+  Destination? _destination;
   String? _corpsEtat;
   String? _equipe;
   String? _fournisseur;
@@ -90,19 +90,24 @@ class _EcranMouvementState extends ConsumerState<EcranMouvement> {
 
     final observations = _observations.text.trim();
     final (type, sens, destination, reference, motif) = switch (widget.mode) {
+      // Le corps d'état n'est qu'un repère affiché : le référentiel des
+      // corps d'état n'est pas téléchargé par le téléphone.
       ModeSaisie.sortie => (
         TypeMouvement.sortieLogement,
         SensMouvement.sortie,
-        [_destination, _corpsEtat].nonNulls.join(' · '),
+        [_destination?.libelle, _corpsEtat].nonNulls.join(' · '),
         null,
-        _equipe,
+        null,
       ),
+      // Le MPD n'a pas de fournisseur sur un mouvement : il est porté par le
+      // motif, avec les réserves de réception.
       ModeSaisie.reception => (
         TypeMouvement.reception,
         SensMouvement.entree,
         _fournisseur,
         _bon.text.trim(),
         [
+          ?_fournisseur,
           if (!_conforme) context.t.receptionReserves,
           if (observations.isNotEmpty) observations,
         ].join(' — '),
@@ -132,6 +137,10 @@ class _EcranMouvementState extends ConsumerState<EcranMouvement> {
           quantite: _quantite,
           auteur: operateur.profil,
           destination: destination,
+          idLogement: widget.mode == ModeSaisie.sortie
+              ? _destination?.id
+              : null,
+          beneficiaire: widget.mode == ModeSaisie.sortie ? _equipe : null,
           reference: reference,
           motif: motif == null || motif.isEmpty ? null : motif,
           photos: List.unmodifiable(_photos),
@@ -360,6 +369,8 @@ class _EcranMouvementState extends ConsumerState<EcranMouvement> {
 
   Widget _sectionDestination() {
     final t = context.t;
+    final destinations =
+        ref.watch(destinationsProvider).valueOrNull ?? const <Destination>[];
     return SectionEtape(
       numero: 3,
       titre: t.sortieDestination,
@@ -368,9 +379,13 @@ class _EcranMouvementState extends ConsumerState<EcranMouvement> {
         children: [
           LibelleChamp(t.sortieLogement, requis: true),
           _puces(
-            destinationsDemo,
-            _destination,
-            (v) => setState(() => _destination = v),
+            [for (final d in destinations) d.libelle],
+            _destination?.libelle,
+            (v) => setState(
+              () => _destination = destinations
+                  .where((d) => d.libelle == v)
+                  .firstOrNull,
+            ),
           ),
           const SizedBox(height: Jetons.espace3),
           LibelleChamp(t.sortieCorpsEtat),

@@ -470,7 +470,6 @@
   "evRejet": "Reprise demandée",
   "evReaffectation": "Réaffectation",
   "blocageRupture": "Rupture de matériau",
-  "blocagePanne": "Panne d'engin ou d'outillage",
   "blocageIntemperies": "Intempéries",
   "blocageNonConformite": "Non-conformité du support",
   "blocageAcces": "Accès au chantier bloqué",
@@ -837,5 +836,12 @@
   "missionControleTitre": "Examiner une étape à contrôler",
   "missionControleAide": "Dans l’onglet À valider, ouvrez les étapes à contrôler et lisez-en une.",
   "missionBlocageTitre": "Repérer les étapes bloquées",
-  "missionBlocageAide": "Dans l’onglet À valider, descendez jusqu’aux blocages en cours."
+  "missionBlocageAide": "Dans l’onglet À valider, descendez jusqu’aux blocages en cours.",
+  "motifRefusTitre": "Motif du refus",
+  "motifRefusIndication": "Obligatoire : il est transmis à l'auteur de la saisie.",
+  "confirmerRefus": "Confirmer le refus",
+  "blocageAttenteClient": "Attente de décision client",
+  "inventaireAucun": "Aucun inventaire en cours dans ce magasin.",
+  "ouvrirInventaire": "Ouvrir un inventaire",
+  "inventaireHorsLigne": "L'inventaire se fait en ligne : vérifiez la connexion puis réessayez."
 }

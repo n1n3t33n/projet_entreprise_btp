@@ -4,7 +4,9 @@ import '../../../core/stockage/magasin_documents.dart';
 import '../../auth/domain/profil_utilisateur.dart';
 import '../../stock/data/depot_stock.dart';
 import '../../sync/data/depot_file_envoi.dart';
+import '../../sync/data/lecteur_references.dart';
 import '../domain/modeles.dart';
+import 'avancement_serveur.dart';
 import 'donnees_demo.dart';
 
 /// Levée quand une transition d'étape n'est pas permise (ET-1) : par exemple
@@ -14,19 +16,31 @@ class TransitionInterditeException implements Exception {
 }
 
 /// Dépôt de l'avancement sur l'appareil : étapes, journal d'exécution et
-/// transitions de statut (ET-1). Chaque action est journalisée et mise en
-/// file d'envoi.
+/// transitions de statut (ET-1). Chaque action est journalisée ; celles que
+/// le serveur connaît partent dans la file d'envoi (F-14).
+///
+/// Deux sources d'étapes :
+///  * **serveur** (`references` fourni) : les fiches de route et les étapes
+///    à valider reçues à la synchronisation, auxquelles s'ajoutent les
+///    actions saisies et pas encore confirmées ;
+///  * **démonstration** (`references` absent) : un jeu local, modifié en
+///    place par chaque action.
 class DepotAvancement {
   DepotAvancement(
     this._documents,
     this._file, {
     DateTime Function()? horloge,
     this.fonctions = FonctionsTerrain.v1,
-  }) : _horloge = horloge ?? DateTime.now;
+    LecteurReferences? references,
+  }) : _horloge = horloge ?? DateTime.now,
+       _references = references;
 
   final MagasinDocuments _documents;
   final DepotFileEnvoi _file;
   final DateTime Function() _horloge;
+  final LecteurReferences? _references;
+
+  bool get _modeServeur => _references != null;
 
   /// Fonctions hors modèle en vigueur : seules les conditions affichées
   /// (métré, contrôles) sont exigées pour terminer une étape (A7).
@@ -40,6 +54,14 @@ class DepotAvancement {
   static const String _type = 'avancement';
 
   Future<List<EtapeTravaux>> etapes() async {
+    final references = _references;
+    if (references != null) {
+      final recues = etapesDepuisReferences(
+        fiches: await references.liste(JeuxReference.fichesRoute),
+        aValider: await references.liste(JeuxReference.etapesAValider),
+      );
+      return appliquerActionsEnAttente(recues, await _file.lister());
+    }
     final brut = await _documents.lireListe(_type, 'etapes');
     if (brut != null) return brut.map(EtapeTravaux.fromJson).toList();
     final demo = etapesDemo(_horloge());
@@ -52,7 +74,7 @@ class DepotAvancement {
     final brut = await _documents.lireListe(_type, 'evenements');
     final liste = brut != null
         ? brut.map(EvenementEtape.fromJson).toList()
-        : evenementsDemo(_horloge());
+        : (_modeServeur ? <EvenementEtape>[] : evenementsDemo(_horloge()));
     if (brut == null) await _ecrireEvenements(liste);
     return liste..sort((a, b) => b.date.compareTo(a.date));
   }
@@ -60,8 +82,15 @@ class DepotAvancement {
   Future<EtapeTravaux> _etape(String id) async =>
       (await etapes()).firstWhere((e) => e.id == id);
 
+  /// Les actions hors MPD (démarrage, pointage, réaffectation) ne sont pas
+  /// enregistrées par le serveur : contre lui, elles ne sont pas permises.
+  void _exigerDemonstration() {
+    if (_modeServeur) throw const TransitionInterditeException();
+  }
+
   /// Démarre une étape à faire : elle passe en cours et le pointage commence.
   Future<void> demarrer(String id, ProfilUtilisateur auteur) async {
+    _exigerDemonstration();
     final etape = await _etape(id);
     if (etape.statut != StatutEtape.aFaire) {
       throw const TransitionInterditeException();
@@ -75,6 +104,7 @@ class DepotAvancement {
 
   /// Met le pointage en pause ou le reprend. Le temps écoulé est conservé.
   Future<void> basculerPointage(String id, ProfilUtilisateur auteur) async {
+    _exigerDemonstration();
     final etape = await _etape(id);
     if (etape.statut != StatutEtape.enCours) {
       throw const TransitionInterditeException();
@@ -105,6 +135,7 @@ class DepotAvancement {
     required List<bool> controlesFaits,
     required ProfilUtilisateur auteur,
   }) async {
+    _exigerDemonstration();
     final etape = await _etape(id);
     if (etape.statut != StatutEtape.enCours) {
       throw const TransitionInterditeException();
@@ -136,7 +167,14 @@ class DepotAvancement {
       ),
       TypeEvenement.fin,
       auteur,
-      detail: '${etape.metreFait} / ${etape.metreCible} ${etape.uniteMetre}',
+      detail: fonctions.metre
+          ? '${etape.metreFait} / ${etape.metreCible} ${etape.uniteMetre}'
+          : null,
+      charge: chargeDeclaration(
+        etape,
+        idAuteur: auteur.idUtilisateur,
+        nomAuteur: auteur.nomComplet,
+      ),
     );
   }
 
@@ -161,6 +199,7 @@ class DepotAvancement {
       TypeEvenement.blocage,
       auteur,
       detail: blocage.designationArticle ?? blocage.observations,
+      charge: chargeBlocage(etape, blocage),
     );
   }
 
@@ -177,11 +216,13 @@ class DepotAvancement {
       ),
       TypeEvenement.leveeBlocage,
       auteur,
+      charge: chargeLevee(etape),
     );
   }
 
   /// Valide ou refuse une étape déclarée terminée. Celui qui l'a déclarée ne
-  /// peut pas la valider ; un refus la remet en cours.
+  /// peut pas la valider ; un refus, motivé par `observation` (RG-A2), la
+  /// remet en cours.
   Future<void> decider(
     String id, {
     required bool accepte,
@@ -200,6 +241,7 @@ class DepotAvancement {
       accepte ? TypeEvenement.validation : TypeEvenement.rejet,
       validateur,
       detail: observation,
+      charge: chargeDecisionEtape(etape, accepte: accepte, motif: observation),
     );
   }
 
@@ -211,6 +253,7 @@ class DepotAvancement {
     required ProfilUtilisateur auteur,
     String? consigne,
   }) async {
+    _exigerDemonstration();
     final etape = await _etape(id);
     if (etape.statut == StatutEtape.validee) {
       throw const TransitionInterditeException();
@@ -231,15 +274,23 @@ class DepotAvancement {
     );
   }
 
+  /// Journalise l'action ; en démonstration, met aussi l'étape à jour en
+  /// place. `charge` : corps du contrat, pour les actions que le serveur
+  /// enregistre ; les autres restent sur l'appareil.
   Future<void> _appliquer(
     EtapeTravaux etape,
     TypeEvenement type,
     ProfilUtilisateur auteur, {
     String? detail,
+    Map<String, dynamic>? charge,
   }) async {
     final maintenant = _horloge();
-    final toutes = await etapes();
-    await _ecrireEtapes([for (final e in toutes) e.id == etape.id ? etape : e]);
+    if (!_modeServeur) {
+      final toutes = await etapes();
+      await _ecrireEtapes([
+        for (final e in toutes) e.id == etape.id ? etape : e,
+      ]);
+    }
     final evenement = EvenementEtape(
       uuid: genererUuid(),
       idEtape: etape.id,
@@ -250,14 +301,15 @@ class DepotAvancement {
       detail: detail,
     );
     await _ecrireEvenements([evenement, ...await evenements()]);
+    final typeEnvoi = typeServeur(type);
+    if (typeEnvoi == null || charge == null) return;
     await _file.enfiler(
       uuid: evenement.uuid,
-      type: 'EVENEMENT_ETAPE',
+      type: typeEnvoi,
       chargeUtile: {
-        ...evenement.toJson(),
-        'statut_apres': etape.statut.code,
+        ...charge,
         'cree_le': maintenant.toIso8601String(),
-        'resume': '${etape.id} · ${etape.libelle}',
+        'resume': '${etape.repere} · ${etape.libelle}',
       },
     );
   }

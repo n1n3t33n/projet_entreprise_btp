@@ -8,17 +8,20 @@ enum NiveauStock { vide, critique, mini, plein }
 
 enum SensMouvement { entree, sortie }
 
-/// Type de mouvement, avec le code partagé avec le serveur.
+/// Type de mouvement, avec le code partagé avec le serveur et son sens
+/// (+1 entrée, −1 sortie). L'ajustement n'est jamais saisi : le serveur
+/// l'inscrit à la validation d'un écart d'inventaire (RG-S9).
 enum TypeMouvement {
-  reception('ENT_RECEPTION'),
-  sortieLogement('SOR_LOGEMENT'),
-  retour('RET_RETOUR'),
-  perte('SOR_PERTE'),
-  ajustement('AJU_INVENTAIRE');
+  reception('ENT_RECEPTION', 1),
+  sortieLogement('SOR_LOGEMENT', -1),
+  retour('RET_RETOUR', 1),
+  perte('SOR_PERTE', -1),
+  ajustement('AJU_INVENTAIRE', 1);
 
-  const TypeMouvement(this.code);
+  const TypeMouvement(this.code, this.sens);
 
   final String code;
+  final int sens;
 
   static TypeMouvement parCode(String code) =>
       values.firstWhere((t) => t.code == code, orElse: () => reception);
@@ -39,8 +42,19 @@ enum StatutMouvement {
       values.firstWhere((s) => s.code == code, orElse: () => enregistre);
 }
 
+/// Destination d'une sortie : un logement du chantier du magasin.
+class Destination {
+  const Destination({required this.id, required this.libelle});
+
+  /// `id_logement` du serveur (libellé en démonstration).
+  final String id;
+  final String libelle;
+}
+
 class ArticleStock {
   const ArticleStock({
+    this.idArticle,
+    this.idMagasin,
     required this.code,
     required this.designation,
     required this.famille,
@@ -55,6 +69,8 @@ class ArticleStock {
   });
 
   factory ArticleStock.fromJson(Map<String, dynamic> j) => ArticleStock(
+    idArticle: j['id_article'] as String?,
+    idMagasin: j['id_magasin'] as String?,
     code: j['code'] as String,
     designation: j['designation'] as String,
     famille: j['famille'] as String,
@@ -68,6 +84,9 @@ class ArticleStock {
     majLe: DateTime.parse(j['maj_le'] as String),
   );
 
+  /// Identifiants du serveur ; absents des données de démonstration.
+  final String? idArticle;
+  final String? idMagasin;
   final String code;
   final String designation;
   final String famille;
@@ -95,6 +114,8 @@ class ArticleStock {
   bool get sousSeuil => niveau != NiveauStock.plein;
 
   ArticleStock avecQuantite(num valeur, DateTime date) => ArticleStock(
+    idArticle: idArticle,
+    idMagasin: idMagasin,
     code: code,
     designation: designation,
     famille: famille,
@@ -109,6 +130,8 @@ class ArticleStock {
   );
 
   Map<String, dynamic> toJson() => {
+    'id_article': idArticle,
+    'id_magasin': idMagasin,
     'code': code,
     'designation': designation,
     'famille': famille,
@@ -142,6 +165,7 @@ class MouvementStock {
     this.destination,
     this.reference,
     this.motif,
+    this.idLogement,
   });
 
   factory MouvementStock.fromJson(Map<String, dynamic> j) => MouvementStock(
@@ -160,6 +184,7 @@ class MouvementStock {
     destination: j['destination'] as String?,
     reference: j['reference'] as String?,
     motif: j['motif'] as String?,
+    idLogement: j['id_logement'] as String?,
   );
 
   final String uuid;
@@ -182,6 +207,9 @@ class MouvementStock {
   final String? reference;
   final String? motif;
 
+  /// Logement de destination d'une sortie (`id_logement` du serveur).
+  final String? idLogement;
+
   /// Quantité signée : négative pour une sortie.
   num get quantiteSignee => sens == SensMouvement.sortie ? -quantite : quantite;
 
@@ -201,6 +229,7 @@ class MouvementStock {
     destination: destination,
     reference: reference,
     motif: motif,
+    idLogement: idLogement,
   );
 
   Map<String, dynamic> toJson() => {
@@ -219,6 +248,7 @@ class MouvementStock {
     'destination': destination,
     'reference': reference,
     'motif': motif,
+    'id_logement': idLogement,
   };
 }
 
@@ -232,9 +262,13 @@ class LigneInventaire {
     required this.theorique,
     this.compte,
     this.justification,
+    this.idLigne,
+    this.validee = false,
   });
 
   factory LigneInventaire.fromJson(Map<String, dynamic> j) => LigneInventaire(
+    idLigne: j['id_ligne'] as String?,
+    validee: j['validee'] as bool? ?? false,
     codeArticle: j['code_article'] as String,
     designation: j['designation'] as String,
     unite: j['unite'] as String,
@@ -252,11 +286,18 @@ class LigneInventaire {
   final num? compte;
   final String? justification;
 
+  /// Ligne du serveur (`id_ligne`) ; absente des données de démonstration.
+  final String? idLigne;
+
+  /// Écart déjà validé par le serveur (ligne `VALIDEE`).
+  final bool validee;
+
   bool get estComptee => compte != null;
 
   num get ecart => (compte ?? theorique) - theorique;
 
   LigneInventaire comptee(num valeur, String? motif) => LigneInventaire(
+    idLigne: idLigne,
     codeArticle: codeArticle,
     designation: designation,
     unite: unite,
@@ -267,6 +308,8 @@ class LigneInventaire {
   );
 
   Map<String, dynamic> toJson() => {
+    'id_ligne': idLigne,
+    'validee': validee,
     'code_article': codeArticle,
     'designation': designation,
     'unite': unite,
@@ -307,6 +350,9 @@ class Inventaire {
 
   /// Opérateur qui a compté : il ne peut pas valider ses propres écarts.
   final String? idCompteur;
+
+  /// Aucun inventaire ouvert dans le magasin (serveur) : rien à compter.
+  bool get estAbsent => id.isEmpty;
 
   int get nombreComptees => lignes.where((l) => l.estComptee).length;
 

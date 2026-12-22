@@ -897,9 +897,6 @@ class TraductionsFr extends Traductions {
   String get blocageRupture => 'Rupture de matériau';
 
   @override
-  String get blocagePanne => 'Panne d\'engin ou d\'outillage';
-
-  @override
   String get blocageIntemperies => 'Intempéries';
 
   @override
@@ -1649,4 +1646,27 @@ class TraductionsFr extends Traductions {
   @override
   String get missionBlocageAide =>
       'Dans l’onglet À valider, descendez jusqu’aux blocages en cours.';
+
+  @override
+  String get motifRefusTitre => 'Motif du refus';
+
+  @override
+  String get motifRefusIndication =>
+      'Obligatoire : il est transmis à l\'auteur de la saisie.';
+
+  @override
+  String get confirmerRefus => 'Confirmer le refus';
+
+  @override
+  String get blocageAttenteClient => 'Attente de décision client';
+
+  @override
+  String get inventaireAucun => 'Aucun inventaire en cours dans ce magasin.';
+
+  @override
+  String get ouvrirInventaire => 'Ouvrir un inventaire';
+
+  @override
+  String get inventaireHorsLigne =>
+      'L\'inventaire se fait en ligne : vérifiez la connexion puis réessayez.';
 }

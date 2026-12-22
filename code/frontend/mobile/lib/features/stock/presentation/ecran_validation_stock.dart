@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/boutons.dart';
+import '../../../components/dialogue_motif.dart';
 import '../../../components/en_tetes.dart';
 import '../../../components/feuille_pin.dart';
 import '../../../components/saisie.dart';
@@ -45,15 +46,17 @@ class _EcranValidationStockState extends ConsumerState<EcranValidationStock> {
     final t = context.t;
     final operateur = ref.read(operateurProvider);
     if (operateur == null) return;
+    final objet = t.signatureSortie(
+      mouvement.numero,
+      formaterQuantite(mouvement.quantite, mouvement.unite),
+    );
+    String? motif;
     if (accepte) {
-      final signe = await demanderSignaturePin(
-        context,
-        objet: t.signatureSortie(
-          mouvement.numero,
-          formaterQuantite(mouvement.quantite, mouvement.unite),
-        ),
-      );
+      final signe = await demanderSignaturePin(context, objet: objet);
       if (!signe || !mounted) return;
+    } else {
+      motif = await demanderMotifRefus(context, objet: objet);
+      if (motif == null || !mounted) return;
     }
     try {
       await ref
@@ -62,6 +65,7 @@ class _EcranValidationStockState extends ConsumerState<EcranValidationStock> {
             mouvement.uuid,
             accepte: accepte,
             validateur: operateur.profil,
+            motif: motif,
           );
       rafraichirStock(ref);
       HapticFeedback.mediumImpact();

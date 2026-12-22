@@ -256,7 +256,6 @@
   "evRejet": "Rework requested",
   "evReaffectation": "Reassignment",
   "blocageRupture": "Material shortage",
-  "blocagePanne": "Machine or tool breakdown",
   "blocageIntemperies": "Bad weather",
   "blocageNonConformite": "Non-compliant substrate",
   "blocageAcces": "Site access blocked",
@@ -465,5 +464,12 @@
   "missionControleTitre": "Examine a step to check",
   "missionControleAide": "In the approval tab, open the steps to check and read one.",
   "missionBlocageTitre": "Spot the blocked steps",
-  "missionBlocageAide": "In the approval tab, scroll down to the current blockages."
+  "missionBlocageAide": "In the approval tab, scroll down to the current blockages.",
+  "motifRefusTitre": "Reason for refusal",
+  "motifRefusIndication": "Required: it is sent to the person who made the entry.",
+  "confirmerRefus": "Confirm refusal",
+  "blocageAttenteClient": "Awaiting client decision",
+  "inventaireAucun": "No stocktake in progress in this store.",
+  "ouvrirInventaire": "Start a stocktake",
+  "inventaireHorsLigne": "Stocktaking happens online: check the connection and try again."
 }

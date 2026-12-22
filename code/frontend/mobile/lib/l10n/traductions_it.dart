@@ -899,9 +899,6 @@ class TraductionsIt extends Traductions {
   String get blocageRupture => 'Mancanza di materiale';
 
   @override
-  String get blocagePanne => 'Guasto di mezzi o attrezzi';
-
-  @override
   String get blocageIntemperies => 'Maltempo';
 
   @override
@@ -1650,4 +1647,28 @@ class TraductionsIt extends Traductions {
   @override
   String get missionBlocageAide =>
       'Nella scheda delle approvazioni, scendi fino ai blocchi in corso.';
+
+  @override
+  String get motifRefusTitre => 'Motivo del rifiuto';
+
+  @override
+  String get motifRefusIndication =>
+      'Obbligatorio: viene inviato all\'autore della registrazione.';
+
+  @override
+  String get confirmerRefus => 'Conferma il rifiuto';
+
+  @override
+  String get blocageAttenteClient => 'In attesa di decisione del cliente';
+
+  @override
+  String get inventaireAucun =>
+      'Nessun inventario in corso in questo magazzino.';
+
+  @override
+  String get ouvrirInventaire => 'Avvia un inventario';
+
+  @override
+  String get inventaireHorsLigne =>
+      'L\'inventario si svolge online: verifica la connessione e riprova.';
 }

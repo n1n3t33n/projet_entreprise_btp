@@ -531,7 +531,7 @@ class AccueilResponsable extends ConsumerWidget {
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
-                        Pastille(libelle: '#${etape.id}', ton: Ton.info),
+                        Pastille(libelle: '#${etape.repere}', ton: Ton.info),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(

@@ -89,7 +89,8 @@ void main() {
         final apres = await etape('106');
         expect(apres.statut, StatutEtape.enCours);
         expect(apres.pointageActif, isTrue);
-        expect((await file.lister()).single.type, 'EVENEMENT_ETAPE');
+        // Le démarrage est hors MPD (A7) : journalisé, jamais envoyé.
+        expect(await file.lister(), isEmpty);
       },
     );
 
@@ -171,7 +172,8 @@ void main() {
         await depot.declarerBlocage(
           '104',
           Blocage(
-            nature: NatureBlocage.ruptureMateriau,
+            codeMotif: CodesMotif.manqueMateriel,
+            libelleMotif: 'Manque de matériel',
             gravite: GraviteBlocage.arretTotal,
             retard: RetardEstime.deuxHeures,
             date: maintenant,
