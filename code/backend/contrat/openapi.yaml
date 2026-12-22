@@ -730,6 +730,341 @@ paths:
                 $ref: '#/components/schemas/Erreur'
           description: ''
       summary: Lire · droits › roles
+  /api/equipes:
+    get:
+      operationId: equipes_list
+      description: GET /api/equipes (lister) et POST /api/equipes (créer).
+      tags:
+      - equipes
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Equipe'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+      summary: Lire · equipes
+    post:
+      operationId: equipes_create
+      description: GET /api/equipes (lister) et POST /api/equipes (créer).
+      tags:
+      - equipes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipeEntreeRequest'
+        required: true
+      security:
+      - jetonPorteur: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipe'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+      summary: Créer · equipes
+  /api/equipes/{id_equipe}:
+    put:
+      operationId: equipes_update
+      description: PUT /api/equipes/{id} — renommer, désactiver ou réactiver.
+      parameters:
+      - in: path
+        name: id_equipe
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - equipes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipeModificationRequest'
+        required: true
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipe'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+      summary: Remplacer · equipes (un élément)
+  /api/equipes/{id_equipe}/membres:
+    get:
+      operationId: equipes_membres_list
+      description: GET /api/equipes/{id}/membres (historique compris) et POST (ajouter).
+      parameters:
+      - in: path
+        name: id_equipe
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - equipes
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MembreEquipe'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+      summary: Lire · equipes › membres
+    post:
+      operationId: equipes_membres_create
+      description: GET /api/equipes/{id}/membres (historique compris) et POST (ajouter).
+      parameters:
+      - in: path
+        name: id_equipe
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - equipes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembreEntreeRequest'
+        required: true
+      security:
+      - jetonPorteur: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembreEquipe'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+      summary: Action « membres » · equipes
+  /api/equipes/{id_equipe}/membres/{id_utilisateur}:
+    put:
+      operationId: equipes_membres_update
+      description: |-
+        PUT /api/equipes/{id}/membres/{id_utilisateur} — chef d'équipe, ou
+        fin d'appartenance (on ne supprime jamais une appartenance).
+      parameters:
+      - in: path
+        name: id_equipe
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id_utilisateur
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - equipes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembreModificationRequest'
+        required: true
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembreEquipe'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+      summary: Remplacer · equipes › membres (un élément)
+  /api/equipes/candidats:
+    get:
+      operationId: equipes_candidats_list
+      description: |-
+        GET /api/equipes/candidats — comptes pouvant rejoindre une équipe.
+        Réservé à qui compose les équipes : le chef de chantier n'a pas accès à
+        la liste des comptes (``api.comptes.lire``).
+      tags:
+      - equipes
+      security:
+      - jetonPorteur: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CandidatEquipe'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+          description: ''
+      summary: Lire · equipes › candidats
   /api/etapes/{id_etape}/blocage:
     post:
       operationId: etapes_blocage_create
@@ -3552,6 +3887,22 @@ components:
           format: date-time
       required:
       - code_motif
+    CandidatEquipe:
+      type: object
+      description: Compte proposé à l'ajout d'un membre (liste de choix).
+      properties:
+        id_utilisateur:
+          type: string
+          format: uuid
+        nom_utilisateur:
+          type: string
+        fonction:
+          type: string
+          nullable: true
+      required:
+      - fonction
+      - id_utilisateur
+      - nom_utilisateur
     Categorie:
       type: object
       description: |-
@@ -3932,6 +4283,55 @@ components:
       - resume
       - type_objet
       - utilisateur_id_utilisateur
+    Equipe:
+      type: object
+      description: '``EquipeDto`` ; ``nombre_membres`` = appartenances en cours.'
+      properties:
+        id_equipe:
+          type: string
+          format: uuid
+        code:
+          type: string
+        libelle:
+          type: string
+        actif:
+          type: boolean
+        nombre_membres:
+          type: integer
+          default: 0
+      required:
+      - actif
+      - code
+      - id_equipe
+      - libelle
+    EquipeEntreeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[A-Za-z0-9_-]+$
+        libelle:
+          type: string
+          minLength: 1
+          maxLength: 120
+      required:
+      - code
+      - libelle
+    EquipeModificationRequest:
+      type: object
+      description: Le code ne change pas après la création (repère de terrain).
+      properties:
+        libelle:
+          type: string
+          minLength: 1
+          maxLength: 120
+        actif:
+          type: boolean
+      required:
+      - actif
+      - libelle
     Erreur:
       type: object
       properties:
@@ -4902,6 +5302,68 @@ components:
             minLength: 1
       required:
       - droits
+    MembreEntreeRequest:
+      type: object
+      properties:
+        utilisateur_id_utilisateur:
+          type: string
+          format: uuid
+        est_chef_equipe:
+          type: boolean
+          default: false
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - utilisateur_id_utilisateur
+    MembreEquipe:
+      type: object
+      description: '``MembreEquipeDto`` ; ``en_cours`` = appartenance valable aujourd''hui.'
+      properties:
+        utilisateur_id_utilisateur:
+          type: string
+          format: uuid
+        equipe_id_equipe:
+          type: string
+          format: uuid
+        nom_utilisateur:
+          type: string
+        fonction:
+          type: string
+          nullable: true
+        est_chef_equipe:
+          type: boolean
+        date_debut:
+          type: string
+          format: date
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        en_cours:
+          type: boolean
+          readOnly: true
+      required:
+      - date_debut
+      - date_fin
+      - en_cours
+      - equipe_id_equipe
+      - est_chef_equipe
+      - fonction
+      - nom_utilisateur
+      - utilisateur_id_utilisateur
+    MembreModificationRequest:
+      type: object
+      properties:
+        est_chef_equipe:
+          type: boolean
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - est_chef_equipe
     Metriques:
       type: object
       properties:

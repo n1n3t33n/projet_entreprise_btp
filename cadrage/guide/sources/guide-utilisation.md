@@ -58,10 +58,11 @@ Trois principes valent partout :
 | Identifiant | Rôle | Écrans ouverts au départ |
 | --- | --- | --- |
 | `a.kouassi` | Direction | Tableau de bord, Avancement, Journal d'exécution, Stock |
-| `y.bamba` | Administrateur | Référentiels, Paramétrage, Administration, Synchronisation |
+| `y.bamba` | Administrateur | Référentiels, Paramétrage, Administration, Synchronisation, Équipes (composition) |
 | `k.n-guessan` | Responsable technique | Tableau de bord, Avancement, Journal, Stock, Référentiels, Gammes, Équipes, Paramétrage, Synchronisation |
 | `s.traore` | Commercial | Avancement |
 | `m.diallo` | Acquéreur (logement A01) | Espace acquéreur |
+| `chef` | Chef de chantier | Équipes (le reste se fait sur le mobile) |
 
 Ces accès sont réglables par l'administrateur (voir § 3.11, matrice des
 droits).
@@ -281,8 +282,28 @@ L'onglet **Corps d'état** liste les métiers (maçonnerie, plomberie…).
 ### 3.9 Équipes
 
 Onglet **Équipes et membres** : composition de chaque équipe (chef d'équipe,
-membres, dates). Onglet **Affectation** : affecter des étapes à un
-technicien, par fiche de route.
+membres, dates d'arrivée et de départ, historique compris).
+L'administrateur et le chef de chantier :
+
+- créent une équipe (**Nouvelle équipe** : un code court, par exemple
+  `GO-A`, qui ne change plus ensuite, et un libellé), la renomment ou la
+  désactivent (**Modifier l'équipe**) ;
+- ajoutent une personne (**Ajouter un membre** : tout compte actif du
+  chantier, sauf un acquéreur), la nomment chef d'équipe (**Nommer chef**)
+  ou la retirent (**Retirer**). Un retrait ne supprime rien : la ligne
+  passe à « Terminée » et reste dans l'historique. Une personne arrivée le
+  jour même et retirée aussitôt reste membre jusqu'au soir (« Fin prévue »).
+
+Le chef d'équipe peut déclarer une étape pour ses équipiers sur le mobile.
+
+Onglet **Affectation** (responsable technique, chef de chantier ; pas
+l'administrateur, car c'est une donnée métier) : choisir l'équipe puis le
+membre ; ses fiches de route s'affichent avec leurs étapes. Pour confier du
+travail, choisir un logement, cocher les étapes encore à faire, indiquer au
+besoin une date prévue, puis **Affecter au membre**. Les étapes rejoignent la
+fiche du cycle en cours du membre (cycle fixé par le paramètre du chantier) et
+apparaissent sur son téléphone à la synchronisation suivante. Une étape déjà
+déclarée ou validée ne se réaffecte pas.
 
 <figure><img src="images/web/08-equipes.png"><figcaption>Équipes et affectation.</figcaption></figure>
 
@@ -573,7 +594,7 @@ a lui-même saisi** (séparation des tâches).
 
 | Profil | Ce qu'il fait | Ce qu'il doit faire | Ce qu'il ne fait pas |
 | --- | --- | --- | --- |
-| Administrateur | crée les comptes nominatifs et leur donne un rôle ; règle les écrans de chaque rôle ; supervise et révoque les téléphones ; lit le journal d'audit ; règle l'application ; importe les données de départ (CSV) ; suit les accès et l'usage du pilote depuis son tableau de bord ; tient magasins, catalogue et structure du chantier | un compte par personne, jamais de compte partagé ; révoquer tout téléphone perdu ; saisir un nouveau mot de passe quand on le lui demande | n'accède ni aux écrans ni aux données métier (stock, inventaires, avancement, fiches de route, tableaux de bord métier) : il gère les accès, pas le métier (cahier § 5.1, matrice 5.2) ; la matrice des droits peut les lui ouvrir au besoin |
+| Administrateur | crée les comptes nominatifs et leur donne un rôle ; compose les équipes (sans l'affectation du travail) ; règle les écrans de chaque rôle ; supervise et révoque les téléphones ; lit le journal d'audit ; règle l'application ; importe les données de départ (CSV) ; suit les accès et l'usage du pilote depuis son tableau de bord ; tient magasins, catalogue et structure du chantier | un compte par personne, jamais de compte partagé ; révoquer tout téléphone perdu ; saisir un nouveau mot de passe quand on le lui demande | n'accède ni aux écrans ni aux données métier (stock, inventaires, avancement, fiches de route, tableaux de bord métier) : il gère les accès, pas le métier (cahier § 5.1, matrice 5.2) ; la matrice des droits peut les lui ouvrir au besoin |
 | Direction | consulte l'avancement global, le détail par corps d'état, le journal d'exécution, le stock et ses alertes ; reçoit le rapport hebdomadaire et les alertes restées sans réponse | — | ne modifie rien |
 | Responsable technique | tient la structure (chantier, zones, logements), les corps d'état, les gammes (et les publie), les paramètres et les règles de validation ; valide ou refuse les sorties de stock en attente et les écarts d'inventaire, au bureau comme sur son téléphone ; suit retards et blocages ; lit le rapport hebdomadaire | publier une gamme complète (poids à 100 %) avant de lancer les logements d'un type ; motiver chaque refus de sortie | ne gère ni les comptes, ni les droits, ni le catalogue, ni les magasins ; ne saisit pas de mouvement de stock ni de seuil |
 | Commercial | consulte l'avancement simplifié de chaque logement | — | ne modifie rien, ne voit ni le stock ni les équipes |
@@ -586,7 +607,7 @@ a lui-même saisi** (séparation des tâches).
 | Magasinier | enregistre réceptions, sorties vers un logement, retours, pertes et casses ; compte l'inventaire ; consulte le stock même sans réseau | donner un motif pour une perte ou une casse ; laisser le téléphone synchroniser | ne valide pas ses propres sorties ni les écarts d'inventaire ; ne gère pas le catalogue |
 | Gestionnaire de stock | fixe les seuils d'alerte ; consulte l'historique ; exporte le stock ; valide les écarts d'inventaire ; annule une erreur par contre-mouvement (bouton prévu avec le branchement du stock) | répondre aux alertes de seuil (sinon la direction est prévenue) | ne valide pas ce qu'il a saisi lui-même |
 | Technicien | suit sa fiche de route ; coche les étapes terminées ; déclare une étape bloquée (avec motif) ; ajoute commentaires et photos ; clôture sa fiche | donner le motif de tout blocage ; lever le blocage quand la cause est réglée | ne valide pas les étapes à contrôle |
-| Chef de chantier | affecte les étapes aux techniciens ; valide ou rejette les étapes à contrôle ; valide les sorties importantes ; suit blocages et retards ; peut déclarer pour le compte d'un technicien | motiver tout rejet | ne valide pas une étape ou une sortie qu'il a déclarée lui-même ; ne valide pas les écarts d'inventaire (responsable technique, gestionnaire de stock) |
+| Chef de chantier | compose les équipes sur le poste de pilotage (écran Équipes) ; affecte les étapes aux techniciens ; valide ou rejette les étapes à contrôle ; valide les sorties importantes ; suit blocages et retards ; peut déclarer pour le compte d'un technicien | motiver tout rejet | ne valide pas une étape ou une sortie qu'il a déclarée lui-même ; ne valide pas les écarts d'inventaire (responsable technique, gestionnaire de stock) |
 | Responsable technique | mêmes validations que le chef de chantier sur mobile, plus les écarts d'inventaire ; l'accueil « Décisions de stock » mène aux sorties et aux écarts en attente | — | ne lève pas un blocage (c'est le geste de ceux qui exécutent l'étape) ; ne valide pas ce qu'il a saisi |
 
 ### Comptes, base de données, équipes et transferts
@@ -606,8 +627,9 @@ a lui-même saisi** (séparation des tâches).
 - **Qui répartit les membres des équipes ?** Le cahier confie la gestion des
   équipes et le rattachement des techniciens à l'administrateur et au chef de
   chantier ; l'affectation des étapes aux techniciens revient au chef de
-  chantier et au responsable technique. Dans cette version, l'écran Équipes
-  du web fonctionne encore sur des données de démonstration.
+  chantier et au responsable technique. C'est ce que fait l'écran Équipes
+  du web : l'administrateur et le chef de chantier composent les équipes ;
+  le responsable technique et le chef de chantier affectent les étapes.
 - **Qui fait les transferts entre magasins ?** Personne dans cette version :
   le pilote ne compte qu'un magasin, et le cahier reporte les transferts à
   une phase ultérieure. Une erreur de saisie se corrige par contre-mouvement

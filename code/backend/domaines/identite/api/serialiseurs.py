@@ -11,6 +11,7 @@ de DONNÉES, lui, vient du MPD. On ne déduit jamais l'un de l'autre.
 
 from typing import Any
 
+from django.utils import timezone
 from rest_framework import serializers
 
 from domaines.identite.constantes import STATUTS_UTILISATEUR
@@ -240,3 +241,64 @@ class FiltreAuditSerializer(serializers.Serializer):  # type: ignore[type-arg]
     action = serializers.CharField(required=False, max_length=120)
     auteur = serializers.UUIDField(required=False)
     limite = serializers.IntegerField(required=False, min_value=1, max_value=1000, default=200)
+
+
+# --- Équipes (EF-REF-06) ------------------------------------------------------
+class EquipeSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    """``EquipeDto`` ; ``nombre_membres`` = appartenances en cours."""
+
+    id_equipe = serializers.UUIDField()
+    code = serializers.CharField()
+    libelle = serializers.CharField()
+    actif = serializers.BooleanField()
+    nombre_membres = serializers.IntegerField(default=0)
+
+
+class EquipeEntreeSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    code = serializers.RegexField(r"^[A-Za-z0-9_-]+$", max_length=32)
+    libelle = serializers.CharField(max_length=120)
+
+
+class EquipeModificationSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    """Le code ne change pas après la création (repère de terrain)."""
+
+    libelle = serializers.CharField(max_length=120)
+    actif = serializers.BooleanField()
+
+
+class MembreEquipeSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    """``MembreEquipeDto`` ; ``en_cours`` = appartenance valable aujourd'hui."""
+
+    utilisateur_id_utilisateur = serializers.UUIDField(source="utilisateur_id")
+    equipe_id_equipe = serializers.UUIDField(source="equipe_id")
+    nom_utilisateur = serializers.CharField(source="utilisateur.nom_complet")
+    fonction = serializers.CharField(source="utilisateur.fonction", allow_null=True)
+    est_chef_equipe = serializers.BooleanField()
+    date_debut = serializers.DateField()
+    date_fin = serializers.DateField(allow_null=True)
+    en_cours = serializers.SerializerMethodField()
+
+    def get_en_cours(self, obj: Any) -> bool:
+        aujourd_hui = timezone.localdate()
+        return bool(
+            obj.date_debut <= aujourd_hui and (obj.date_fin is None or obj.date_fin >= aujourd_hui)
+        )
+
+
+class MembreEntreeSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    utilisateur_id_utilisateur = serializers.UUIDField()
+    est_chef_equipe = serializers.BooleanField(default=False)
+    date_debut = serializers.DateField(required=False, allow_null=True)
+
+
+class MembreModificationSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    est_chef_equipe = serializers.BooleanField()
+    date_fin = serializers.DateField(required=False, allow_null=True)
+
+
+class CandidatEquipeSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    """Compte proposé à l'ajout d'un membre (liste de choix)."""
+
+    id_utilisateur = serializers.UUIDField()
+    nom_utilisateur = serializers.CharField(source="nom_complet")
+    fonction = serializers.CharField(allow_null=True)

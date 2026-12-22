@@ -20,13 +20,21 @@ import { createContext, useContext } from 'react'
 import { tr } from '@/i18n/tr'
 
 export type Role =
-  'direction' | 'administrateur' | 'commercial' | 'acquereur' | 'responsable_technique'
+  | 'direction'
+  | 'administrateur'
+  | 'commercial'
+  | 'acquereur'
+  | 'responsable_technique'
+  // Écran Équipes seulement (EF-REF-06, arbitrage du 2026-12-22) ; le reste
+  // de son travail se fait sur l'application mobile.
+  | 'chef_chantier'
 
 export const ROLES: { value: Role; libelle: string }[] = [
   { value: 'direction', libelle: tr('Direction') },
   { value: 'administrateur', libelle: tr('Administrateur') },
   { value: 'commercial', libelle: tr('Commercial') },
   { value: 'responsable_technique', libelle: tr('Responsable technique') },
+  { value: 'chef_chantier', libelle: tr('Chef de chantier') },
   { value: 'acquereur', libelle: tr('Acquéreur') },
 ]
 
@@ -35,14 +43,13 @@ export function libelleRole(role: Role): string {
 }
 
 /** Rôles du chantier, servis par l'application mobile. */
-export type RoleTerrain = 'magasinier' | 'gestionnaire_stock' | 'technicien' | 'chef_chantier'
+export type RoleTerrain = 'magasinier' | 'gestionnaire_stock' | 'technicien'
 
 /** Rôle porté par un compte, quel que soit l'outil qu'il utilise. */
 export type RoleCompte = Role | RoleTerrain
 
 export const ROLES_COMPTE: { value: RoleCompte; libelle: string }[] = [
   ...ROLES,
-  { value: 'chef_chantier', libelle: tr('Chef de chantier') },
   { value: 'gestionnaire_stock', libelle: tr('Gestionnaire de stock') },
   { value: 'magasinier', libelle: tr('Magasinier') },
   { value: 'technicien', libelle: tr('Technicien') },

@@ -24,4 +24,17 @@ urlpatterns = [
         name="appareil-revocation",
     ),
     path("audit", vues.VueAudit.as_view(), name="audit"),
+    path("equipes", vues.VueEquipes.as_view(), name="equipes"),
+    path("equipes/candidats", vues.VueCandidatsEquipe.as_view(), name="equipes-candidats"),
+    path("equipes/<uuid:id_equipe>", vues.VueEquipe.as_view(), name="equipe"),
+    path(
+        "equipes/<uuid:id_equipe>/membres",
+        vues.VueMembresEquipe.as_view(),
+        name="equipe-membres",
+    ),
+    path(
+        "equipes/<uuid:id_equipe>/membres/<uuid:id_utilisateur>",
+        vues.VueMembreEquipe.as_view(),
+        name="equipe-membre",
+    ),
 ]

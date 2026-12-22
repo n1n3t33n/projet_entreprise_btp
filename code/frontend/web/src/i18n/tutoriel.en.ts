@@ -153,4 +153,14 @@ export const TUTORIEL_EN: Record<string, string> = {
   'Elle est écrite sous « Avancement global ».': 'It is written under the overall progress title.',
   'Trouver la dernière étape franchie': 'Find the last completed step',
   'Regardez la colonne « Franchie le ».': 'Look at the completion date column.',
+  'Sur le poste de pilotage, vous composez les équipes et répartissez le travail. Le reste se fait sur votre téléphone.':
+    'On the control desk, you build the teams and share out the work. Everything else happens on your phone.',
+  'Composer les équipes': 'Build the teams',
+  'Ajoutez une personne, nommez le chef d’équipe ou retirez quelqu’un : l’historique de l’équipe est gardé.':
+    'Add someone, name the team leader or remove someone: the team history is kept.',
+  'Confiez des étapes à un membre : elles apparaissent sur sa fiche de route, sur son téléphone.':
+    'Give steps to a member: they appear on their route sheet, on their phone.',
+  'Lire la composition d’une équipe': "Read a team's members",
+  'Choisissez une équipe : ses membres en cours s’affichent en premier.':
+    'Pick a team: its current members are listed first.',
 }

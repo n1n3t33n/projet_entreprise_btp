@@ -404,6 +404,12 @@ function toutesLesEtapes(): EtapeRecord[] {
   return [...etapesParLogement.values()].flat()
 }
 
+/** Une étape du chantier par son identifiant (affectation simulée). */
+export function construireEtape(idEtape: string): LigneEtapeDto | undefined {
+  const record = toutesLesEtapes().find((etape) => etape.idEtape === idEtape)
+  return record ? versLigneEtape(record) : undefined
+}
+
 export function construireEtapesAValider(): LigneEtapeDto[] {
   return toutesLesEtapes()
     .filter(

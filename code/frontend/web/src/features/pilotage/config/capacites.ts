@@ -67,6 +67,9 @@ const CAPACITES_PAR_ROLE: Record<Role, CapacitesPilotage> = {
   },
   administrateur: AUCUNE,
   acquereur: AUCUNE,
+  // Sur le poste de pilotage, le chef de chantier compose les équipes ; son
+  // suivi se fait sur le mobile (pas de tableau de bord ouvert).
+  chef_chantier: AUCUNE,
 }
 
 export function capacitesPilotagePourRole(role: Role): CapacitesPilotage {

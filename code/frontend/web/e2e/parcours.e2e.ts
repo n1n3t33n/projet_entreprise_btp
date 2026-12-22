@@ -222,7 +222,9 @@ test.describe('petit écran (360 px)', () => {
       '/administration/audit',
       '/administration/import',
       '/administration/usage',
+      '/equipes',
     ],
+    [COMPTES.chefChantier]: ['/equipes', '/equipes/affectation'],
   }
 
   for (const [compte, adresses] of Object.entries(ADRESSES_PAR_COMPTE)) {
@@ -411,5 +413,55 @@ test.describe('administration : tableau de bord (accès, pas métier)', () => {
     await page.getByRole('link', { name: 'Gérer les comptes' }).click()
     await expect(page).toHaveURL(/\/administration\/comptes$/)
     await expect(page.getByRole('button', { name: 'Nouveau compte' })).toBeVisible()
+  })
+})
+
+test.describe('équipes : composition et affectation (F-17)', () => {
+  test('le chef de chantier arrive sur Équipes, ajoute un membre et en retire un autre', async ({
+    page,
+  }) => {
+    await seConnecter(page, COMPTES.chefChantier)
+    await expect(page).toHaveURL(/\/equipes/)
+    const main = page.getByRole('main')
+    await main.getByLabel('Personne').selectOption({ label: 'Bakary Cissé — Carreleur' })
+    await main.getByRole('button', { name: 'Ajouter', exact: true }).click()
+    await expect(page.getByText('Membre ajouté')).toBeVisible()
+    await expect(main.getByRole('row', { name: /Bakary Cissé/ })).toContainText('En cours')
+
+    // Arrivé plus tôt : son retrait prend effet dès aujourd'hui.
+    const ancien = main.getByRole('row', { name: /Adama Koné/ })
+    await ancien.getByRole('button', { name: 'Retirer', exact: true }).click()
+    await expect(page.getByText("Membre retiré de l'équipe")).toBeVisible()
+    await expect(ancien).toContainText('Terminée')
+    await expect(ancien.getByRole('button')).toHaveCount(0)
+  })
+
+  test('l’administrateur compose les équipes mais ne voit pas l’affectation', async ({ page }) => {
+    await seConnecter(page, COMPTES.administrateur)
+    await page.goto('/equipes')
+    await expect(page.getByRole('tab', { name: 'Équipes et membres' })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Affectation' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Nouvelle équipe' })).toBeVisible()
+  })
+
+  test('le responsable technique affecte une étape à un membre, sans composer', async ({
+    page,
+  }) => {
+    await seConnecter(page, COMPTES.responsableTechnique)
+    await page.goto('/equipes')
+    await expect(page.getByRole('button', { name: 'Nouvelle équipe' })).toHaveCount(0)
+    await page.goto('/equipes/affectation')
+    const main = page.getByRole('main')
+    await main.getByLabel('Membre').selectOption({ label: 'Adama Koné — Maçon' })
+    await main
+      .getByRole('checkbox', { name: /Sélectionner la ligne/ })
+      .first()
+      .check()
+    await main.getByRole('button', { name: 'Affecter au membre' }).click()
+    await expect(page.getByText('Étapes affectées')).toBeVisible()
+    await expect(main.getByRole('cell', { name: 'Ouverte' })).toBeVisible()
+    // Plus aucune case cochée : on ne réaffecte pas deux fois par mégarde.
+    await expect(main.getByRole('button', { name: 'Affecter au membre' })).toBeDisabled()
+    await expect(main.getByRole('checkbox', { checked: true })).toHaveCount(0)
   })
 })

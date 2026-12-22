@@ -1,13 +1,14 @@
 /*
-  Panneau dtr('affectation (EF-REF-06). Affecte des étapes à un membre d')équipe au
-  moyen d'une fiche de route (MPD-5 `fiche_route` + `ligne_fiche_route`) : c'est
-  le seul rattachement du travail à une personne permis par le modèle. Affecter
-  « à une équipe » revient donc à affecter à l'un de ses membres.
+  Onglet « Affectation » (EF-REF-06, EF-AVA-02). Affecte des étapes à un
+  membre d'équipe : c'est le seul rattachement du travail à une personne que
+  le modèle permet (une fiche de route appartient à un technicien, MPD-5).
 
-  Déroulé : choisir une équipe, puis un membre ; on voit alors ses fiches de
-  route existantes et, pour le responsable technique, un formulaire pour en
-  créer une nouvelle (cycle, dates, étapes cochées). La création appelle
-  `POST /fiches-route`, qui inscrit les étapes choisies comme lignes de la fiche.
+  Déroulé : choisir une équipe puis un membre en cours d'appartenance ; ses
+  fiches de route s'affichent avec leurs étapes. Qui affecte (responsable
+  technique, chef de chantier : `peutAffecter`) choisit un logement, coche
+  les étapes encore à faire et peut fixer une date prévue. Le serveur inscrit
+  ces étapes sur la fiche du cycle en cours du membre (cycle réglé par le
+  paramètre du chantier, RG-A7) et trace toute réaffectation (RG-A3).
 */
 
 import { useMemo, useState } from 'react'
@@ -17,31 +18,31 @@ import {
   Card,
   type ColonneTable,
   FormField,
+  Input,
   Select,
   StatusPill,
   Table,
   useToast,
 } from '@/components/ui'
+import { listerEtapesLogement, listerLogements } from '@/features/avancement/api'
+import { LIBELLE_STATUT_ETAPE, TON_STATUT_ETAPE } from '@/features/avancement/presentation/libelles'
+import type { LigneEtape } from '@/features/avancement/types/vues'
 import {
-  creerAffectation,
+  affecterEtapes,
   listerEquipes,
-  listerEtapesAffectables,
-  listerFichesMembre,
+  listerFichesTechnicien,
   listerMembres,
 } from '@/features/equipes/api'
+import { etapesAffectables, membresEnCours } from '@/features/equipes/calculs/equipes'
 import {
   LIBELLE_CYCLE,
   LIBELLE_STATUT_FICHE,
   TON_STATUT_FICHE,
 } from '@/features/equipes/presentation/libelles'
+import type { FicheRouteAffectation, MembreEquipe } from '@/features/equipes/types/domaine'
+import { messageErreurApi } from '@/lib/api/erreurs'
 import { formatDate } from '@/lib/format'
 import { useRequete } from '@/lib/hooks/useRequete'
-import type { TypeCycleFiche } from '@/features/avancement/types/enums'
-import type {
-  EtapeAffectable,
-  FicheRouteAffectation,
-  MembreEquipe,
-} from '@/features/equipes/types/domaine'
 import { tr } from '@/i18n/tr'
 
 export type AffectationPanneauProps = {
@@ -52,10 +53,10 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
   const { afficherToast } = useToast()
 
   const equipesEtat = useRequete(listerEquipes, [])
-  const etapesEtat = useRequete(listerEtapesAffectables, [])
-  const equipes = useMemo(() => equipesEtat.donnees ?? [], [equipesEtat.donnees])
-  const etapes = useMemo(() => etapesEtat.donnees ?? [], [etapesEtat.donnees])
-
+  const equipes = useMemo(
+    () => (equipesEtat.donnees ?? []).filter((equipe) => equipe.actif),
+    [equipesEtat.donnees],
+  )
   const [idEquipe, setIdEquipe] = useState('')
   const equipeActive = idEquipe || equipes[0]?.id || ''
 
@@ -63,31 +64,37 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
     () => (equipeActive ? listerMembres(equipeActive) : Promise.resolve<MembreEquipe[]>([])),
     [equipeActive],
   )
-  const membres = useMemo(() => membresEtat.donnees ?? [], [membresEtat.donnees])
-
+  const membres = useMemo(() => membresEnCours(membresEtat.donnees ?? []), [membresEtat.donnees])
   const [idMembre, setIdMembre] = useState('')
-  const membreActif = idMembre || membres[0]?.idUtilisateur || ''
+  const membreActif = membres.some((membre) => membre.idUtilisateur === idMembre)
+    ? idMembre
+    : (membres[0]?.idUtilisateur ?? '')
 
   const fichesEtat = useRequete(
     () =>
-      membreActif ? listerFichesMembre(membreActif) : Promise.resolve<FicheRouteAffectation[]>([]),
+      membreActif
+        ? listerFichesTechnicien(membreActif)
+        : Promise.resolve<FicheRouteAffectation[]>([]),
     [membreActif],
   )
   const fiches = useMemo(() => fichesEtat.donnees ?? [], [fichesEtat.donnees])
 
-  // Formulaire de nouvelle fiche.
-  const [cycle, setCycle] = useState<TypeCycleFiche>('semaine')
-  const [dateDebut, setDateDebut] = useState(() => new Date().toISOString().slice(0, 10))
-  const [idsEtapes, setIdsEtapes] = useState<string[]>([])
-  const [enCours, setEnCours] = useState(false)
+  const logementsEtat = useRequete(listerLogements, [])
+  const logements = useMemo(() => logementsEtat.donnees ?? [], [logementsEtat.donnees])
+  const [idLogement, setIdLogement] = useState('')
+  const logementActif = idLogement || logements[0]?.idLogement || ''
+  const etapesEtat = useRequete(
+    () => (logementActif ? listerEtapesLogement(logementActif) : Promise.resolve<LigneEtape[]>([])),
+    [logementActif],
+  )
+  const etapes = useMemo(() => etapesAffectables(etapesEtat.donnees ?? []), [etapesEtat.donnees])
 
-  const nomEtapeParId = useMemo(() => {
-    const index = new Map<string, EtapeAffectable>()
-    for (const etape of etapes) {
-      index.set(etape.idEtape, etape)
-    }
-    return index
-  }, [etapes])
+  const [idsEtapes, setIdsEtapes] = useState<string[]>([])
+  // La sélection vit dans le tableau : changer sa clé le remet à zéro après
+  // une affectation réussie.
+  const [tour, setTour] = useState(0)
+  const [datePrevue, setDatePrevue] = useState('')
+  const [enCours, setEnCours] = useState(false)
 
   async function affecter() {
     if (!membreActif || idsEtapes.length === 0) {
@@ -95,34 +102,34 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
     }
     setEnCours(true)
     try {
-      await creerAffectation({
-        idUtilisateur: membreActif,
-        typeCycle: cycle,
-        dateDebut,
-        dateFin: null,
+      const affectees = await affecterEtapes({
+        idTechnicien: membreActif,
         idsEtapes,
+        datePrevue: datePrevue || null,
       })
       afficherToast({
         ton: 'succes',
-        titre: tr('Affectation créée'),
-        message: tr('{0} étape(s) inscrite(s) sur une nouvelle fiche de route.', {
-          0: idsEtapes.length,
+        titre: tr('Étapes affectées'),
+        message: tr('{0} étape(s) inscrite(s) sur la fiche de route du membre.', {
+          0: affectees.length,
         }),
       })
       setIdsEtapes([])
+      setTour((valeur) => valeur + 1)
       fichesEtat.recharger()
+      etapesEtat.recharger()
     } catch (erreur) {
       afficherToast({
         ton: 'danger',
         titre: tr("L'affectation a échoué"),
-        message: erreur instanceof Error ? erreur.message : undefined,
+        message: messageErreurApi(erreur),
       })
     } finally {
       setEnCours(false)
     }
   }
 
-  const colonnesEtapes: ColonneTable<EtapeAffectable>[] = [
+  const colonnesEtapes: ColonneTable<LigneEtape>[] = [
     {
       cle: 'etape',
       entete: tr('Étape'),
@@ -130,20 +137,7 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
         <span className="text-sm font-medium text-marine">{etape.libelleEtape}</span>
       ),
       triable: true,
-      valeurTri: (etape) => etape.libelleEtape,
-    },
-    {
-      cle: 'logement',
-      entete: tr('Logement'),
-      largeur: '8rem',
-      rendu: (etape) => (
-        <span className="text-sm text-texte">
-          {etape.numeroLogement}
-          <span className="ml-1 text-xs text-texte-secondaire">({etape.libelleZone})</span>
-        </span>
-      ),
-      triable: true,
-      valeurTri: (etape) => etape.numeroLogement,
+      valeurTri: (etape) => etape.ordre,
     },
     {
       cle: 'corps',
@@ -152,18 +146,28 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
       rendu: (etape) => (
         <span className="text-sm text-texte-secondaire">{etape.libelleCorpsEtat}</span>
       ),
-      triable: true,
-      valeurTri: (etape) => etape.libelleCorpsEtat,
+    },
+    {
+      cle: 'statut',
+      entete: tr('État'),
+      largeur: '9rem',
+      rendu: (etape) => (
+        <StatusPill
+          ton={TON_STATUT_ETAPE[etape.statut]}
+          taille="sm"
+          libelle={LIBELLE_STATUT_ETAPE[etape.statut]}
+        />
+      ),
+    },
+    {
+      cle: 'prevue',
+      entete: tr('Prévue le'),
+      largeur: '8rem',
+      rendu: (etape) => (etape.datePrevue ? formatDate(etape.datePrevue) : '—'),
     },
   ]
 
   const colonnesFiches: ColonneTable<FicheRouteAffectation>[] = [
-    {
-      cle: 'fiche',
-      entete: tr('Fiche'),
-      largeur: '8rem',
-      rendu: (fiche) => <span className="font-medium text-marine">{fiche.idFiche}</span>,
-    },
     {
       cle: 'cycle',
       entete: tr('Cycle'),
@@ -181,9 +185,11 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
       entete: tr('Étapes'),
       rendu: (fiche) => (
         <span className="text-sm text-texte">
-          {fiche.idsEtapes.length === 0
+          {fiche.lignes.length === 0
             ? '—'
-            : fiche.idsEtapes.map((id) => nomEtapeParId.get(id)?.libelleEtape ?? id).join(', ')}
+            : fiche.lignes
+                .map((ligne) => `${ligne.etape.numeroLogement} · ${ligne.etape.libelleEtape}`)
+                .join(', ')}
         </span>
       ),
     },
@@ -239,7 +245,7 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
               >
                 {membres.map((membre) => (
                   <option key={membre.idUtilisateur} value={membre.idUtilisateur}>
-                    {membre.nom} — {membre.fonction}
+                    {membre.fonction ? `${membre.nom} — ${membre.fonction}` : membre.nom}
                   </option>
                 ))}
               </Select>
@@ -250,7 +256,7 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
 
       <Card
         titre={tr('Fiches de route du membre')}
-        description={tr('Affectations déjà confiées à ce membre')}
+        description={tr('Travail déjà confié à ce membre')}
       >
         <Table
           intitule={tr('Fiches de route du membre')}
@@ -266,39 +272,44 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
       {peutAffecter ? (
         <Card
           titre={tr('Nouvelle affectation')}
-          description={tr('Composer une fiche de route : cycle, date de début et étapes à confier')}
+          description={tr(
+            'Choisissez un logement, cochez les étapes à confier ; elles rejoignent la fiche du cycle en cours',
+          )}
         >
           <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField libelle={tr('Cycle')}>
+            <FormField libelle={tr('Logement')}>
               {(champ) => (
                 <Select
                   {...champ}
-                  value={cycle}
-                  onChange={(evenement) => setCycle(evenement.target.value as TypeCycleFiche)}
+                  value={logementActif}
+                  onChange={(evenement) => {
+                    setIdLogement(evenement.target.value)
+                    setIdsEtapes([])
+                  }}
                 >
-                  {(Object.keys(LIBELLE_CYCLE) as TypeCycleFiche[]).map((valeur) => (
-                    <option key={valeur} value={valeur}>
-                      {LIBELLE_CYCLE[valeur]}
+                  {logements.map((logement) => (
+                    <option key={logement.idLogement} value={logement.idLogement}>
+                      {`${logement.numero} — ${logement.libelleZone}`}
                     </option>
                   ))}
                 </Select>
               )}
             </FormField>
 
-            <FormField libelle={tr('Date de début')}>
+            <FormField libelle={tr('Date prévue (facultative)')}>
               {(champ) => (
-                <input
+                <Input
                   {...champ}
                   type="date"
-                  value={dateDebut}
-                  onChange={(evenement) => setDateDebut(evenement.target.value)}
-                  className="w-full rounded-controle border border-bordure bg-surface px-3 py-2 text-sm text-texte focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sarcelle"
+                  value={datePrevue}
+                  onChange={(evenement) => setDatePrevue(evenement.target.value)}
                 />
               )}
             </FormField>
           </div>
 
           <Table
+            key={`${logementActif}-${tour}`}
             intitule={tr('Étapes à affecter')}
             colonnes={colonnesEtapes}
             lignes={etapes}
@@ -307,12 +318,12 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
             selectionnable
             onSelectionChanger={setIdsEtapes}
             parPage={10}
-            messageVide={tr('Aucune étape affectable.')}
+            messageVide={tr('Aucune étape à affecter dans ce logement.')}
           />
 
           <div className="mt-4 flex items-center justify-end gap-3">
             <span className="text-sm text-texte-secondaire">
-              {idsEtapes.length} étape(s) sélectionnée(s)
+              {tr('{0} étape(s) sélectionnée(s)', { 0: idsEtapes.length })}
             </span>
             <Button
               variante="primaire"
@@ -321,7 +332,7 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
               disabled={idsEtapes.length === 0 || !membreActif}
               enChargement={enCours}
             >
-              {tr('Affecter sur une fiche de route')}
+              {tr('Affecter au membre')}
             </Button>
           </div>
         </Card>
@@ -329,7 +340,7 @@ export function AffectationPanneau({ peutAffecter }: AffectationPanneauProps) {
         <Card titre={tr('Affectation')}>
           <p className="text-sm text-texte-secondaire">
             {tr(
-              'Seul le responsable technique affecte les étapes aux membres. Vous consultez les affectations existantes en lecture seule.',
+              'Le responsable technique et le chef de chantier affectent les étapes. Vous consultez les affectations existantes.',
             )}
           </p>
         </Card>

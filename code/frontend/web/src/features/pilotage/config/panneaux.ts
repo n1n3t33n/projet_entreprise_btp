@@ -46,6 +46,7 @@ const PANNEAUX_PAR_ROLE: Record<Role, readonly PanneauPilotage[]> = {
   commercial: [],
   administrateur: [],
   acquereur: [],
+  chef_chantier: [],
 }
 
 /** Panneaux à afficher pour un rôle, filtrés par ses capacités. */

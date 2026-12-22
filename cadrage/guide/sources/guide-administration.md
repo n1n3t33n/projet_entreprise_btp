@@ -186,12 +186,18 @@ Mot de passe commun : la valeur de `DEMO_MOT_DE_PASSE` (fichier `.env`).
 | `magasinier` | MAGASINIER | mouvements de stock, comptage d'inventaire |
 | `gestionnaire` | GESTIONNAIRE_STOCK | validations de sorties et d'inventaires, seuils, import |
 | `technicien` | TECHNICIEN | déclaration et blocage d'étapes |
-| `chef` | CHEF_CHANTIER | validation d'étapes, fiches de route |
+| `chef` | CHEF_CHANTIER | validation d'étapes, fiches de route ; composition des équipes sur le web (écran Équipes) |
 | `responsable` | RESPONSABLE_TECHNIQUE | contrôles et configuration |
 
 Les quatre membres d'équipe `a.kone`, `i.ouattara`, `f.sanogo` et
 `b.cisse` (ouvriers) n'ont **aucun accès** à l'application, donc pas de mot
 de passe : ils servent à composer les équipes.
+
+**Après une mise à jour** qui ouvre de nouveaux droits de démonstration
+(par exemple l'écran Équipes du chef de chantier, F-17), appliquez
+`python manage.py migrate` puis relancez `python manage.py charger_demo` :
+le chargement est rejouable et remet la matrice de démonstration à jour sans
+dupliquer les données.
 
 **Changer le mot de passe commun** : renseignez `DEMO_MOT_DE_PASSE` dans
 `.env`, puis relancez `python manage.py charger_demo`.

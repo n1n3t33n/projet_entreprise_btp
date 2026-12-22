@@ -77,6 +77,12 @@ AUDIT_MODIFICATION_COMPTE = "MODIFICATION_COMPTE"
 AUDIT_DESACTIVATION_COMPTE = "DESACTIVATION_COMPTE"
 AUDIT_MODIFICATION_DROITS = "MODIFICATION_DROITS"
 AUDIT_MODIFICATION_REGLAGE = "MODIFICATION_REGLAGE"
+# Équipes (EF-REF-06) : le chef d'équipe déclare pour ses équipiers (RG-A9),
+# la composition d'une équipe ouvre donc des droits et se trace.
+AUDIT_CREATION_EQUIPE = "CREATION_EQUIPE"
+AUDIT_MODIFICATION_EQUIPE = "MODIFICATION_EQUIPE"
+AUDIT_AJOUT_MEMBRE_EQUIPE = "AJOUT_MEMBRE_EQUIPE"
+AUDIT_MODIFICATION_MEMBRE_EQUIPE = "MODIFICATION_MEMBRE_EQUIPE"
 
 LIBELLES_AUDIT: dict[str, str] = {
     AUDIT_CONNEXION: "Connexion",
@@ -89,6 +95,10 @@ LIBELLES_AUDIT: dict[str, str] = {
     AUDIT_DESACTIVATION_COMPTE: "Désactivation d'un compte",
     AUDIT_MODIFICATION_DROITS: "Modification de la matrice des droits",
     AUDIT_MODIFICATION_REGLAGE: "Modification d'un réglage de l'application",
+    AUDIT_CREATION_EQUIPE: "Création d'une équipe",
+    AUDIT_MODIFICATION_EQUIPE: "Modification d'une équipe",
+    AUDIT_AJOUT_MEMBRE_EQUIPE: "Ajout d'un membre à une équipe",
+    AUDIT_MODIFICATION_MEMBRE_EQUIPE: "Modification d'un membre d'équipe",
 }
 
 # Types d'objet audités (colonne journal_audit.type_objet).
@@ -96,3 +106,4 @@ OBJET_UTILISATEUR = "utilisateur"
 OBJET_APPAREIL = "appareil"
 OBJET_DROITS = "droit_accorde"
 OBJET_REGLAGE = "parametre_application"
+OBJET_EQUIPE = "equipe"
