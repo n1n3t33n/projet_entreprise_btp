@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../components/boutons.dart';
+import '../../../components/dialogue_motif.dart';
 import '../../../core/config/fonctions_terrain.dart';
 import '../../../components/en_tetes.dart';
 import '../../../components/feuille_pin.dart';
@@ -39,7 +40,7 @@ class EcranBlocage extends ConsumerStatefulWidget {
 }
 
 class _EcranBlocageState extends ConsumerState<EcranBlocage> {
-  NatureBlocage? _nature;
+  MotifBlocage? _motif;
   GraviteBlocage _gravite = GraviteBlocage.arretTotal;
   RetardEstime _retard = RetardEstime.deuxHeures;
   ArticleStock? _article;
@@ -53,13 +54,12 @@ class _EcranBlocageState extends ConsumerState<EcranBlocage> {
   }
 
   bool get _complet =>
-      _nature != null &&
-      (_nature != NatureBlocage.ruptureMateriau || _article != null);
+      _motif != null && (!_motif!.requiertArticle || _article != null);
 
   Future<void> _transmettre() async {
     final operateur = ref.read(operateurProvider);
-    final nature = _nature;
-    if (operateur == null || nature == null || !_complet) return;
+    final motif = _motif;
+    if (operateur == null || motif == null || !_complet) return;
     setState(() => _enCours = true);
     final observations = _observations.text.trim();
     try {
@@ -68,13 +68,17 @@ class _EcranBlocageState extends ConsumerState<EcranBlocage> {
           .declarerBlocage(
             widget.idEtape,
             Blocage(
-              nature: nature,
+              codeMotif: motif.code,
+              libelleMotif: motif.libelle,
               gravite: _gravite,
               retard: _retard,
               date: DateTime.now(),
               observations: observations.isEmpty ? null : observations,
-              codeArticle: _article?.code,
-              designationArticle: _article?.designation,
+              idArticle: motif.requiertArticle ? _article?.idArticle : null,
+              codeArticle: motif.requiertArticle ? _article?.code : null,
+              designationArticle: motif.requiertArticle
+                  ? _article?.designation
+                  : null,
             ),
             operateur.profil,
           );
@@ -101,6 +105,8 @@ class _EcranBlocageState extends ConsumerState<EcranBlocage> {
     // Gravité et retard estimé : hors MPD, masqués en v1 (A7). Les valeurs
     // par défaut restent transmises au dépôt local, sans être demandées.
     final graviteRetard = ref.watch(fonctionsTerrainProvider).graviteRetard;
+    final motifs =
+        ref.watch(motifsBlocageProvider).valueOrNull ?? const <MotifBlocage>[];
 
     return Scaffold(
       appBar: BarreEcran(titre: t.blocageTitre, sousTitre: t.saisieSousTitre),
@@ -124,17 +130,17 @@ class _EcranBlocageState extends ConsumerState<EcranBlocage> {
             titre: t.blocageNature,
             child: Column(
               children: [
-                for (final nature in NatureBlocage.values) ...[
+                for (final motif in motifs) ...[
                   CarteOption(
-                    titre: libelleNature(t, nature),
-                    icone: iconeNature(nature),
+                    titre: libelleMotif(t, motif.code, motif.libelle),
+                    icone: iconeMotif(motif.code),
                     ton: Ton.danger,
-                    selectionnee: _nature == nature,
-                    onTap: () => setState(() => _nature = nature),
+                    selectionnee: _motif?.code == motif.code,
+                    onTap: () => setState(() => _motif = motif),
                   ),
                   const SizedBox(height: 8),
                 ],
-                if (_nature == NatureBlocage.ruptureMateriau) ...[
+                if (_motif?.requiertArticle ?? false) ...[
                   const SizedBox(height: 4),
                   if (_article == null)
                     BoutonSecondaire(
@@ -231,17 +237,29 @@ class _EcranControlesState extends ConsumerState<EcranControles> {
     final t = context.t;
     final operateur = ref.read(operateurProvider);
     if (operateur == null) return;
+    String? motif;
     if (accepte) {
       final signe = await demanderSignaturePin(
         context,
-        objet: t.signatureEtape(etape.id, etape.libelle),
+        objet: t.signatureEtape(etape.repere, etape.libelle),
       );
       if (!signe || !mounted) return;
+    } else {
+      motif = await demanderMotifRefus(
+        context,
+        objet: '#${etape.repere} · ${etape.libelle}',
+      );
+      if (motif == null || !mounted) return;
     }
     try {
       await ref
           .read(depotAvancementProvider)
-          .decider(etape.id, accepte: accepte, validateur: operateur.profil);
+          .decider(
+            etape.id,
+            accepte: accepte,
+            validateur: operateur.profil,
+            observation: motif,
+          );
       rafraichirAvancement(ref);
       HapticFeedback.mediumImpact();
       if (mounted) {
@@ -679,7 +697,7 @@ class EcranJournalEtape extends ConsumerWidget {
         titre: t.journalEtapeTitre,
         sousTitre: etape == null
             ? t.journalEtapeSousTitre
-            : t.etapeTitre(etape.id),
+            : t.etapeTitre(etape.repere),
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(

@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/fonctions_terrain.dart';
 import '../../../core/providers.dart';
 import '../../../core/roles/role_terrain.dart';
+import '../../sync/data/lecteur_references.dart';
 import '../data/depot_avancement.dart';
+import '../data/donnees_demo.dart';
 import '../domain/modeles.dart';
 
 final depotAvancementProvider = Provider<DepotAvancement>(
@@ -11,8 +13,21 @@ final depotAvancementProvider = Provider<DepotAvancement>(
     ref.read(magasinDocumentsProvider),
     ref.read(depotFileEnvoiProvider),
     fonctions: ref.read(fonctionsTerrainProvider),
+    references: ref.read(referencesServeurProvider),
   ),
 );
+
+/// Motifs de blocage proposés : référentiel reçu du serveur (motifs actifs),
+/// ou jeu de démonstration en simulation.
+final motifsBlocageProvider = FutureProvider<List<MotifBlocage>>((ref) async {
+  final references = ref.read(referencesServeurProvider);
+  if (references == null) return motifsBlocageDemo;
+  final recus = await references.liste(JeuxReference.motifsBlocage);
+  return [
+    for (final motif in recus)
+      if (motif['actif'] != false) MotifBlocage.fromJson(motif),
+  ];
+});
 
 final toutesEtapesProvider = FutureProvider<List<EtapeTravaux>>(
   (ref) => ref.read(depotAvancementProvider).etapes(),

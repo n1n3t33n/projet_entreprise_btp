@@ -423,7 +423,11 @@ conteneur. **Retour** et **perte ou casse** demandent un motif.
 **Inventaire tournant** : pour chaque article de la zone, saisissez la
 quantité comptée. En cas d'écart avec le stock attendu, choisissez une
 justification (chutes de coupe, matériel au rebut, mouvement non déclaré,
-comptage à refaire), puis passez à l'article suivant.
+comptage à refaire), puis passez à l'article suivant. L'inventaire se fait
+**en ligne** : chaque comptage est enregistré aussitôt sur le serveur, qui
+a figé le stock attendu à l'ouverture. S'il n'y a pas d'inventaire en cours
+dans le magasin, le bouton **Ouvrir un inventaire** en démarre un ; sans
+réseau, l'écran le dit et propose de réessayer.
 
 <figure class="paire"><img src="images/mobile/e8_inventaire.png"><img src="images/mobile/e3_registre.png"><figcaption>Inventaire tournant et registre des mouvements.</figcaption></figure>
 
@@ -439,6 +443,9 @@ verrouillée : « une autre personne doit la valider ». Les écarts
 d'inventaire importants passent aussi par vous.
 
 <figure class="paire"><img src="images/mobile/a4_gestionnaire.png"><img src="images/mobile/e9_validation.png"><figcaption>Accueil du gestionnaire et validations de sorties.</figcaption></figure>
+
+Pour **refuser** une sortie, indiquez le motif : il est obligatoire et
+transmis à son auteur. Approuver demande votre code.
 
 > Une sortie **refusée** reste déduite du stock tant qu'elle n'est pas
 > annulée : pensez à l'annuler par un contre-mouvement si le matériel n'est
@@ -460,10 +467,12 @@ Sur une étape :
 4. **Déclarer l'étape terminée** : le bouton s'active quand le métré est
    atteint et tous les contrôles cochés. L'étape part au contrôle du chef.
 
-**Déclarer un blocage** : choisissez la nature (rupture de matériau, panne
-d'engin, intempéries, non-conformité du support, accès bloqué), la gravité,
-le retard estimé et, si besoin, une observation, puis **Transmettre l'alerte
-de blocage**.
+**Déclarer un blocage** : choisissez le motif dans la liste tenue au bureau
+(par exemple manque de matériel, attente de décision du client,
+intempéries, défaut technique à reprendre, accès au logement impossible).
+Un motif de manque de matériel demande de désigner l'article manquant.
+Ajoutez si besoin une observation, puis **Transmettre l'alerte de
+blocage**.
 
 <figure class="mobile"><img src="images/mobile/e13_blocage.png"><figcaption>Déclaration d'un blocage.</figcaption></figure>
 

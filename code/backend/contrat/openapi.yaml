@@ -2972,12 +2972,27 @@ paths:
           type: integer
         description: Version détenue par l'appareil.
       - in: query
+        name: etapes_a_valider
+        schema:
+          type: integer
+        description: Version détenue par l'appareil.
+      - in: query
         name: fiches_route
         schema:
           type: integer
         description: Version détenue par l'appareil.
       - in: query
+        name: magasins_stock
+        schema:
+          type: integer
+        description: Version détenue par l'appareil.
+      - in: query
         name: motifs_blocage
+        schema:
+          type: integer
+        description: Version détenue par l'appareil.
+      - in: query
+        name: mouvements_a_valider
         schema:
           type: integer
         description: Version détenue par l'appareil.

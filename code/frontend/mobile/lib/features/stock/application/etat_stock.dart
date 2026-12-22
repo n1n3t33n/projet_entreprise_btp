@@ -1,15 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/env.dart';
 import '../../../core/providers.dart';
 import '../../../core/roles/role_terrain.dart';
 import '../data/depot_stock.dart';
+import '../data/service_inventaire.dart';
 import '../domain/modeles.dart';
+
+/// Inventaire en ligne (`/api/inventaires`) ; absent en simulation, où
+/// l'inventaire de démonstration reste sur l'appareil.
+final serviceInventaireProvider = Provider<ServiceInventaire?>(
+  (ref) => Env.apiSimulee ? null : ServiceInventaireHttp(ref.read(dioProvider)),
+);
 
 final depotStockProvider = Provider<DepotStock>(
   (ref) => DepotStock(
     ref.read(magasinDocumentsProvider),
     ref.read(depotFileEnvoiProvider),
+    references: ref.read(referencesServeurProvider),
+    inventaires: ref.read(serviceInventaireProvider),
   ),
+);
+
+/// Logements proposés comme destination d'une sortie.
+final destinationsProvider = FutureProvider<List<Destination>>(
+  (ref) => ref.read(depotStockProvider).destinations(),
 );
 
 final articlesProvider = FutureProvider<List<ArticleStock>>(
@@ -42,6 +57,7 @@ void rafraichirStock(WidgetRef ref) {
   ref.invalidate(articlesProvider);
   ref.invalidate(mouvementsProvider);
   ref.invalidate(inventaireProvider);
+  ref.invalidate(destinationsProvider);
   ref.invalidate(fileEnvoiProvider);
 }
 

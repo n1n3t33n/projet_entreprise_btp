@@ -118,7 +118,17 @@ class JaugeSeuils extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final t = context.t;
-    final capacite = article.capacite <= 0 ? 1 : article.capacite;
+    // Sans capacité connue (le MPD n'en a pas), la jauge s'échelonne sur le
+    // double du seuil minimal, ou sur le stock s'il le dépasse.
+    final capaciteConnue = article.capacite > 0;
+    final echelle = capaciteConnue
+        ? article.capacite
+        : [
+            article.quantite,
+            article.seuilMinimal * 2,
+            1,
+          ].reduce((a, b) => a > b ? a : b);
+    final capacite = echelle <= 0 ? 1 : echelle;
     double part(num valeur) => (valeur / capacite).clamp(0.0, 1.0).toDouble();
     final critique = part(article.seuilCritique);
     final mini = part(article.seuilMinimal);
@@ -211,11 +221,14 @@ class JaugeSeuils extends StatelessWidget {
               t.niveauMini,
               TextAlign.center,
             ),
-            repere(
-              formaterQuantite(article.capacite),
-              t.jaugeCapacite,
-              TextAlign.right,
-            ),
+            if (capaciteConnue)
+              repere(
+                formaterQuantite(article.capacite),
+                t.jaugeCapacite,
+                TextAlign.right,
+              )
+            else
+              const Spacer(),
           ],
         ),
         if (article.estNegatif) ...[

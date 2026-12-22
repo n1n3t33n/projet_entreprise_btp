@@ -18,15 +18,46 @@ enum StatutEtape {
       values.firstWhere((s) => s.code == code, orElse: () => aFaire);
 }
 
-/// Nature d'un blocage de terrain. `ruptureMateriau` impose de désigner
-/// l'article manquant (RG-A10).
-enum NatureBlocage {
-  ruptureMateriau,
-  panneEngin,
-  intemperies,
-  nonConformite,
-  accesBloque,
+/// Motif de blocage du référentiel (EF-REF, `motifs_blocage`). Un motif qui
+/// « requiert un article » impose de désigner l'article manquant (RG-A10).
+class MotifBlocage {
+  const MotifBlocage({
+    required this.code,
+    required this.libelle,
+    this.requiertArticle = false,
+  });
+
+  factory MotifBlocage.fromJson(Map<String, dynamic> j) => MotifBlocage(
+    code: j['code_motif'] as String,
+    libelle: j['libelle'] as String,
+    requiertArticle: j['requiert_article'] as bool? ?? false,
+  );
+
+  final String code;
+  final String libelle;
+  final bool requiertArticle;
 }
+
+/// Codes des motifs livrés avec le référentiel de démonstration du serveur
+/// (`referentiels/demo.py`). Ils portent un libellé traduit et une icône ;
+/// tout autre motif s'affiche avec le libellé reçu du serveur.
+abstract final class CodesMotif {
+  static const String manqueMateriel = 'MANQUE_MATERIEL';
+  static const String attenteClient = 'ATTENTE_CLIENT';
+  static const String intemperies = 'INTEMPERIES';
+  static const String defautTechnique = 'DEFAUT_TECHNIQUE';
+  static const String accesImpossible = 'ACCES_IMPOSSIBLE';
+}
+
+/// Anciennes natures enregistrées par les versions précédentes de
+/// l'application, relues avec le code du motif correspondant.
+const Map<String, String> _naturesHistoriques = {
+  'ruptureMateriau': CodesMotif.manqueMateriel,
+  'panneEngin': CodesMotif.defautTechnique,
+  'intemperies': CodesMotif.intemperies,
+  'nonConformite': CodesMotif.defautTechnique,
+  'accesBloque': CodesMotif.accesImpossible,
+};
 
 enum GraviteBlocage { arretTotal, ralenti, alerte }
 
@@ -34,41 +65,61 @@ enum RetardEstime { deuxHeures, demiJournee, unJourEtPlus }
 
 class Blocage {
   const Blocage({
-    required this.nature,
-    required this.gravite,
-    required this.retard,
+    required this.codeMotif,
+    required this.libelleMotif,
     required this.date,
+    this.gravite = GraviteBlocage.arretTotal,
+    this.retard = RetardEstime.deuxHeures,
     this.observations,
+    this.idArticle,
     this.codeArticle,
     this.designationArticle,
   });
 
   factory Blocage.fromJson(Map<String, dynamic> j) => Blocage(
-    nature: NatureBlocage.values.byName(j['nature'] as String),
-    gravite: GraviteBlocage.values.byName(j['gravite'] as String),
-    retard: RetardEstime.values.byName(j['retard'] as String),
+    codeMotif:
+        j['code_motif'] as String? ??
+        _naturesHistoriques[j['nature']] ??
+        CodesMotif.defautTechnique,
+    libelleMotif: j['libelle_motif'] as String? ?? '',
+    gravite: GraviteBlocage.values.byName(
+      j['gravite'] as String? ?? GraviteBlocage.arretTotal.name,
+    ),
+    retard: RetardEstime.values.byName(
+      j['retard'] as String? ?? RetardEstime.deuxHeures.name,
+    ),
     date: DateTime.parse(j['date'] as String),
     observations: j['observations'] as String?,
+    idArticle: j['id_article'] as String?,
     codeArticle: j['code_article'] as String?,
     designationArticle: j['designation_article'] as String?,
   );
 
-  final NatureBlocage nature;
+  /// Code du motif au référentiel (`code_motif` de l'API).
+  final String codeMotif;
+
+  /// Libellé reçu du serveur, affiché si le code n'a pas de traduction.
+  final String libelleMotif;
+
+  /// Gravité et retard : hors MPD, masqués en v1 (A7).
   final GraviteBlocage gravite;
   final RetardEstime retard;
   final DateTime date;
   final String? observations;
 
-  /// Article manquant, obligatoire pour une rupture de matériau.
+  /// Article manquant, obligatoire si le motif le requiert (RG-A10).
+  final String? idArticle;
   final String? codeArticle;
   final String? designationArticle;
 
   Map<String, dynamic> toJson() => {
-    'nature': nature.name,
+    'code_motif': codeMotif,
+    'libelle_motif': libelleMotif,
     'gravite': gravite.name,
     'retard': retard.name,
     'date': date.toIso8601String(),
     'observations': observations,
+    'id_article': idArticle,
     'code_article': codeArticle,
     'designation_article': designationArticle,
   };
@@ -93,6 +144,7 @@ class EtapeTravaux {
     required this.controlesFaits,
     required this.controleRequis,
     required this.secondesPointees,
+    this.numero,
     this.horaire,
     this.debutPointage,
     this.idAuteurDeclaration,
@@ -117,6 +169,7 @@ class EtapeTravaux {
     controlesFaits: (j['controles_faits'] as List<dynamic>).cast<bool>(),
     controleRequis: j['controle_requis'] as bool,
     secondesPointees: j['secondes_pointees'] as int,
+    numero: j['numero'] as String?,
     horaire: j['horaire'] as String?,
     debutPointage: j['debut_pointage'] == null
         ? null
@@ -128,8 +181,16 @@ class EtapeTravaux {
         : Blocage.fromJson(j['blocage'] as Map<String, dynamic>),
   );
 
-  /// Numéro d'étape affiché (« 104 »).
+  /// Identifiant de l'étape : `id_etape` du serveur, ou numéro de
+  /// démonstration (« 104 »).
   final String id;
+
+  /// Repère affiché quand l'identifiant n'est pas lisible (UUID du serveur) :
+  /// logement et ordre de l'étape (« A01-2 »).
+  final String? numero;
+
+  /// Ce que l'écran affiche après « # ».
+  String get repere => numero ?? id;
   final String libelle;
   final String detail;
   final String corpsEtat;
@@ -219,6 +280,7 @@ class EtapeTravaux {
     controlesFaits: controlesFaits ?? this.controlesFaits,
     controleRequis: controleRequis,
     secondesPointees: secondesPointees ?? this.secondesPointees,
+    numero: numero,
     horaire: horaire,
     debutPointage: arreterPointage
         ? null
@@ -245,6 +307,7 @@ class EtapeTravaux {
     'controles_faits': controlesFaits,
     'controle_requis': controleRequis,
     'secondes_pointees': secondesPointees,
+    'numero': numero,
     'horaire': horaire,
     'debut_pointage': debutPointage?.toIso8601String(),
     'id_auteur_declaration': idAuteurDeclaration,

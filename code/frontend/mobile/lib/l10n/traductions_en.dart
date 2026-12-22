@@ -892,9 +892,6 @@ class TraductionsEn extends Traductions {
   String get blocageRupture => 'Material shortage';
 
   @override
-  String get blocagePanne => 'Machine or tool breakdown';
-
-  @override
   String get blocageIntemperies => 'Bad weather';
 
   @override
@@ -1640,4 +1637,27 @@ class TraductionsEn extends Traductions {
   @override
   String get missionBlocageAide =>
       'In the approval tab, scroll down to the current blockages.';
+
+  @override
+  String get motifRefusTitre => 'Reason for refusal';
+
+  @override
+  String get motifRefusIndication =>
+      'Required: it is sent to the person who made the entry.';
+
+  @override
+  String get confirmerRefus => 'Confirm refusal';
+
+  @override
+  String get blocageAttenteClient => 'Awaiting client decision';
+
+  @override
+  String get inventaireAucun => 'No stocktake in progress in this store.';
+
+  @override
+  String get ouvrirInventaire => 'Start a stocktake';
+
+  @override
+  String get inventaireHorsLigne =>
+      'Stocktaking happens online: check the connection and try again.';
 }

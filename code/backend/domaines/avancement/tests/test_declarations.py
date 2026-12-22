@@ -74,6 +74,20 @@ def test_une_etape_a_controle_attend_le_chef(
     assert a_valider[0]["nom_auteur_declaration"] == chantier_affecte["technicien"].nom_complet
 
 
+def test_le_mobile_du_valideur_recoit_les_etapes_a_valider(
+    client_authentifie: Client, client_mobile: Client, chantier_affecte: dict[str, Any]
+) -> None:
+    """Jeu de référence ``etapes_a_valider`` (EF-SYN-04, F-14) : même forme que
+    la route REST, pour décider hors ligne."""
+    technicien = client_authentifie(utilisateur=chantier_affecte["technicien"])
+    _declarer(technicien, chantier_affecte["fondations"])
+    reponse = client_mobile().get("/api/synchronisation/references")
+    jeux = {j["type_donnee"]: j["donnees"] for j in reponse.data["jeux"]}
+    assert [e["id_etape"] for e in jeux["etapes_a_valider"]] == [
+        str(chantier_affecte["fondations"].pk)
+    ]
+
+
 def test_une_declaration_rejouee_n_est_inscrite_qu_une_fois(
     client_authentifie: Client, chantier_affecte: dict[str, Any]
 ) -> None:

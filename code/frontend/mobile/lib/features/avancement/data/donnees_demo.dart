@@ -136,7 +136,8 @@ List<EtapeTravaux> etapesDemo(DateTime maintenant) {
       'm²',
       horaire: '13:00 – 16:00',
       blocage: Blocage(
-        nature: NatureBlocage.ruptureMateriau,
+        codeMotif: CodesMotif.manqueMateriel,
+        libelleMotif: 'Manque de matériel',
         gravite: GraviteBlocage.arretTotal,
         retard: RetardEstime.demiJournee,
         date: maintenant.subtract(const Duration(hours: 1)),
@@ -300,3 +301,26 @@ List<EvenementEtape> evenementsDemo(DateTime maintenant) {
     ev('103', p103, TypeEvenement.demarrage, 420, 'Kouassi Adama'),
   ];
 }
+
+/// Motifs de blocage de démonstration : ceux du référentiel de démonstration
+/// du serveur (`referentiels/demo.py`).
+const List<MotifBlocage> motifsBlocageDemo = [
+  MotifBlocage(
+    code: CodesMotif.manqueMateriel,
+    libelle: 'Manque de matériel',
+    requiertArticle: true,
+  ),
+  MotifBlocage(
+    code: CodesMotif.attenteClient,
+    libelle: 'Attente de décision client',
+  ),
+  MotifBlocage(code: CodesMotif.intemperies, libelle: 'Intempéries'),
+  MotifBlocage(
+    code: CodesMotif.defautTechnique,
+    libelle: 'Défaut technique à reprendre',
+  ),
+  MotifBlocage(
+    code: CodesMotif.accesImpossible,
+    libelle: 'Accès au logement impossible',
+  ),
+];

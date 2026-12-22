@@ -8,6 +8,7 @@ import '../features/auth/data/service_auth.dart';
 import '../features/auth/domain/etat_auth.dart';
 import '../features/auth/domain/profil_utilisateur.dart';
 import '../features/sync/data/depot_file_envoi.dart';
+import '../features/sync/data/lecteur_references.dart';
 import 'api/client_api.dart';
 import 'api/intercepteur_session.dart';
 import 'appareil/identite_appareil.dart';
@@ -67,6 +68,14 @@ final idAppareilProvider = Provider<String>((ref) => 'T-000');
 
 final magasinDocumentsProvider = Provider<MagasinDocuments>(
   (ref) => MagasinDocumentsDrift(ref.read(baseLocaleProvider)),
+);
+
+/// Jeux de référence reçus du serveur. `null` en simulation : les écrans
+/// travaillent alors sur leurs données de démonstration.
+final referencesServeurProvider = Provider<LecteurReferences?>(
+  (ref) => Env.apiSimulee
+      ? null
+      : LecteurReferences(ref.read(magasinDocumentsProvider)),
 );
 
 final serviceAuthProvider = Provider<ServiceAuth>((ref) {

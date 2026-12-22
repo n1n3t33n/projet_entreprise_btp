@@ -7,7 +7,12 @@ const int evenementsParLotMax = 200;
 /// Clés de la charge utile qui ne servent qu'à l'appareil (libellé affiché,
 /// instant de saisie déjà porté par `horodatage_appareil`) : elles ne
 /// partent pas au serveur.
-const Set<String> clesLocales = {'resume', 'cree_le'};
+const Set<String> clesLocales = {'resume', 'cree_le', cleLocale};
+
+/// Clé des informations d'affichage gardées sur l'appareil avec une saisie
+/// (libellés, auteur) : elles servent à montrer l'effet attendu de la saisie
+/// tant que le serveur ne l'a pas confirmée, et ne partent jamais.
+const String cleLocale = 'local';
 
 /// Événement tel qu'il part au serveur.
 class EvenementLot {

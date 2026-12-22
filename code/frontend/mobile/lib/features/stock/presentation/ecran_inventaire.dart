@@ -13,6 +13,7 @@ import '../../../theme/jetons.dart';
 import '../../../theme/palette.dart';
 import '../application/etat_stock.dart';
 import '../data/depot_stock.dart';
+import '../data/service_inventaire.dart';
 import '../domain/modeles.dart';
 import 'elements_stock.dart';
 import '../../../theme/icones.dart';
@@ -48,19 +49,48 @@ class _EcranInventaireState extends ConsumerState<EcranInventaire> {
     _justification = ligne.justification;
   });
 
+  /// L'inventaire se fait en ligne contre le serveur : un échec (réseau,
+  /// refus) est dit à l'opérateur, rien n'est perdu de ce qui est déjà compté.
+  void _signalerEchec(EchecInventaire echec) {
+    if (!mounted) return;
+    final t = context.t;
+    notifier(context, switch (echec.cause) {
+      CauseEchecInventaire.horsLigne => t.inventaireHorsLigne,
+      CauseEchecInventaire.separation => t.separationFonctions,
+      CauseEchecInventaire.refus => echec.message ?? t.actionImpossible,
+    });
+  }
+
+  Future<void> _ouvrir() async {
+    setState(() => _enCours = true);
+    try {
+      await ref.read(depotStockProvider).ouvrirInventaire();
+      ref.invalidate(inventaireProvider);
+    } on EchecInventaire catch (e) {
+      _signalerEchec(e);
+    }
+    if (mounted) setState(() => _enCours = false);
+  }
+
   Future<void> _validerLigne(LigneInventaire ligne) async {
     final operateur = ref.read(operateurProvider);
     if (operateur == null) return;
     final valeur = _saisie ?? ligne.theorique;
     setState(() => _enCours = true);
-    await ref
-        .read(depotStockProvider)
-        .compter(
-          ligne.codeArticle,
-          valeur,
-          compteur: operateur.profil,
-          justification: valeur == ligne.theorique ? null : _justification,
-        );
+    try {
+      await ref
+          .read(depotStockProvider)
+          .compter(
+            ligne.codeArticle,
+            valeur,
+            compteur: operateur.profil,
+            justification: valeur == ligne.theorique ? null : _justification,
+          );
+    } on EchecInventaire catch (e) {
+      _signalerEchec(e);
+      if (mounted) setState(() => _enCours = false);
+      return;
+    }
     ref.invalidate(inventaireProvider);
     HapticFeedback.selectionClick();
     if (!mounted) return;
@@ -73,7 +103,12 @@ class _EcranInventaireState extends ConsumerState<EcranInventaire> {
   }
 
   Future<void> _soumettre() async {
-    await ref.read(depotStockProvider).soumettreInventaire();
+    try {
+      await ref.read(depotStockProvider).soumettreInventaire();
+    } on EchecInventaire catch (e) {
+      _signalerEchec(e);
+      return;
+    }
     rafraichirStock(ref);
     if (mounted) notifier(context, context.t.inventaireSoumis);
   }
@@ -93,6 +128,9 @@ class _EcranInventaireState extends ConsumerState<EcranInventaire> {
       if (mounted) notifier(context, t.inventaireValide);
     } on SeparationFonctionsException {
       if (mounted) notifier(context, t.separationFonctions);
+    } on EchecInventaire catch (e) {
+      _signalerEchec(e);
+      ref.invalidate(inventaireProvider);
     }
   }
 
@@ -101,12 +139,46 @@ class _EcranInventaireState extends ConsumerState<EcranInventaire> {
     final p = context.palette;
     final t = context.t;
     final role = ref.watch(operateurProvider)?.role;
-    final inventaire = ref.watch(inventaireProvider).valueOrNull;
+    final etat = ref.watch(inventaireProvider);
+    final inventaire = etat.valueOrNull;
 
     if (inventaire == null) {
       return Scaffold(
         appBar: BarreEcran(titre: t.inventaireTitre),
-        body: const Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: etat.hasError
+              ? EtatVide(
+                  icone: PhosphorIconsRegular.cloudSlash,
+                  titre: t.inventaireHorsLigne,
+                  action: BoutonSecondaire(
+                    libelle: t.reessayer,
+                    onPressed: () => ref.invalidate(inventaireProvider),
+                  ),
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (inventaire.estAbsent) {
+      final peutOuvrir =
+          (role?.peutSaisirStock ?? false) ||
+          (role?.peutValiderEcarts ?? false);
+      return Scaffold(
+        appBar: BarreEcran(titre: t.inventaireTitre),
+        body: Center(
+          child: EtatVide(
+            icone: PhosphorIconsRegular.clipboardText,
+            titre: t.inventaireAucun,
+            action: peutOuvrir
+                ? BoutonPrincipal(
+                    libelle: t.ouvrirInventaire,
+                    enChargement: _enCours,
+                    onPressed: _ouvrir,
+                  )
+                : null,
+          ),
+        ),
       );
     }
 

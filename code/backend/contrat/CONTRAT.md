@@ -202,8 +202,14 @@ colonnes possibles dans `details.contenu`.
   Réponse `{ "jeux": [ { "type_donnee", "version", "donnees" } ],
   "inchanges": [ … ] }` ; `donnees` a la forme de la route REST du jeu.
   Jeux : `unites`, `articles`, `types_mouvement`, `motifs_blocage`,
-  `stock` (forme de `/api/stock/arborescence`), `fiches_route` (forme de
-  `/api/fiches-route`), selon les droits de lecture de l'utilisateur.
+  `stock` (forme de `/api/stock/arborescence`), `magasins_stock` (pour
+  chaque magasin couvert : `id_magasin`, `code`, `nom`, `id_chantier`, ses
+  `lignes` à la forme de `/api/magasins/{id}/stock` et les `logements`
+  `{id_logement, numero}` de son chantier), `mouvements_a_valider` (forme de
+  `/api/mouvements/a-valider`, droit `api.mouvements.valider`),
+  `fiches_route` (forme de `/api/fiches-route`), `etapes_a_valider` (forme
+  de `/api/avancement/etapes-a-valider`, droit `api.etapes.valider`), selon
+  les droits de l'utilisateur.
 - `GET /api/synchronisation/anomalies?statut=&type_anomalie=` et
   `POST /api/synchronisation/anomalies/{id}/traitement` : droits
   `api.anomalies.lire` et `api.anomalies.modifier`. Types :
@@ -337,18 +343,20 @@ colonnes possibles dans `details.contenu`.
   référence rangés avec leur version, intervalle automatique lu dans
   `GET /api/parametrage/application/valeurs`. Corps compressé en gzip
   au-delà de 4 Ko (sauf dans le navigateur).
-- Reste à faire (F-14, 2e partie) : le mobile empile encore
-  `EVENEMENT_ETAPE` et `INVENTAIRE_SOUMIS` avec ses propres charges utiles,
-  et ses saisies de stock désignent les articles par leur code de
-  démonstration : le serveur attend les types explicites ci-dessus et le
-  corps des routes REST (Q-AE). Le faux « écart à arbitrer » et
-  `RESOLUTION_CONFLIT` sont retirés : les anomalies se traitent par
-  `RESOLUTION_ANOMALIE` (EF-SYN-05).
-- Le comptage d'inventaire ne se synchronise pas encore : il passe par
-  les routes `/api/inventaires` (le mobile n'envoie ni les quantités
-  comptées ni l'identifiant serveur de l'inventaire).
-- Le refus d'une sortie ne remet pas la quantité en stock côté serveur
-  sans contre-mouvement (RG-S8) ; le mobile le fait localement.
+- Écrans branchés (F-14, 2e partie) : le mobile envoie `MOUVEMENT_STOCK`,
+  `DECISION_MOUVEMENT`, `DECLARATION_ETAPE`, `BLOCAGE_ETAPE`,
+  `LEVEE_BLOCAGE` et `DECISION_ETAPE` avec le corps des routes REST (Q-AE)
+  et les identifiants du serveur ; ses écrans lisent les jeux de référence,
+  augmentés des saisies pas encore confirmées. Un refus (sortie, étape)
+  est motivé et ne remet rien en stock sur l'appareil (RG-S8).
+- Le comptage d'inventaire se fait en ligne par `/api/inventaires` (aucun
+  événement d'inventaire dans les lots). La justification d'un écart n'a
+  pas de colonne sur `ligne_inventaire` : le mobile la garde et la
+  transmet comme `motif` de la validation.
+- Les fonctions hors MPD du mobile (démarrage, pointage, réaffectation)
+  restent sur l'appareil en simulation et ne sont pas proposées contre le
+  serveur (A7). Le mobile travaille sur le premier magasin de
+  `magasins_stock` (un magasin par chantier pilote).
 - `resultat_evenement.code_rejet` : colonne hors MPD (motif programmatique
   du rejet), écart validé, dette v0.2.
 

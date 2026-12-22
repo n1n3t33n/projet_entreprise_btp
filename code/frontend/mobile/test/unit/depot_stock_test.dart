@@ -156,15 +156,21 @@ void main() {
       expect(apres.statut, StatutMouvement.valide);
     });
 
-    test('un refus remet la quantité en stock', () async {
-      final avant = (await article('CIM-045')).quantite;
+    test('un refus est motivé et ne remet rien en stock (RG-S8)', () async {
       final sortie = await sortieDuMagasinier();
+      final apresSortie = (await article('CIM-045')).quantite;
       await depot.decider(
         sortie.uuid,
         accepte: false,
         validateur: gestionnaire,
+        motif: 'Quantité erronée',
       );
-      expect((await article('CIM-045')).quantite, avant);
+      expect((await article('CIM-045')).quantite, apresSortie);
+      final decision = (await file.lister())
+          .firstWhere((e) => e.type == 'DECISION_MOUVEMENT')
+          .chargeUtile;
+      expect(decision['decision'], 'REFUSE');
+      expect(decision['motif'], 'Quantité erronée');
       final apres = (await depot.mouvements()).firstWhere(
         (m) => m.uuid == sortie.uuid,
       );

@@ -342,7 +342,7 @@ class _EcranEtapeState extends ConsumerState<EcranEtape> {
 
     return Scaffold(
       appBar: BarreEcran(
-        titre: t.etapeTitre(etape.id),
+        titre: t.etapeTitre(etape.repere),
         sousTitre: etape.corpsEtat,
         actions: [
           BoutonIcone(
@@ -420,12 +420,12 @@ class _EcranEtapeState extends ConsumerState<EcranEtape> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(iconeNature(etape.blocage!.nature), color: p.danger),
+                  Icon(iconeMotif(etape.blocage!.codeMotif), color: p.danger),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       [
-                        libelleNature(t, etape.blocage!.nature),
+                        libelleBlocage(t, etape.blocage!),
                         if (fonctions.graviteRetard)
                           libelleGravite(t, etape.blocage!.gravite),
                         if (etape.blocage!.designationArticle != null)
@@ -626,7 +626,9 @@ class _EcranEtapeState extends ConsumerState<EcranEtape> {
                   ouvrirEcran<void>(context, EcranBlocage(idEtape: etape.id)),
             ),
           ],
-          if (role.peutReaffecter && etape.statut != StatutEtape.validee) ...[
+          if (role.peutReaffecter &&
+              ref.watch(referencesServeurProvider) == null &&
+              etape.statut != StatutEtape.validee) ...[
             const SizedBox(height: 10),
             BoutonSecondaire(
               libelle: t.reaffecterEtape,

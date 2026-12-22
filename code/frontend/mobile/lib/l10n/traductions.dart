@@ -1636,12 +1636,6 @@ abstract class Traductions {
   /// **'Rupture de matériau'**
   String get blocageRupture;
 
-  /// No description provided for @blocagePanne.
-  ///
-  /// In fr, this message translates to:
-  /// **'Panne d\'engin ou d\'outillage'**
-  String get blocagePanne;
-
   /// No description provided for @blocageIntemperies.
   ///
   /// In fr, this message translates to:
@@ -2889,6 +2883,48 @@ abstract class Traductions {
   /// In fr, this message translates to:
   /// **'Dans l’onglet À valider, descendez jusqu’aux blocages en cours.'**
   String get missionBlocageAide;
+
+  /// No description provided for @motifRefusTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif du refus'**
+  String get motifRefusTitre;
+
+  /// No description provided for @motifRefusIndication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire : il est transmis à l\'auteur de la saisie.'**
+  String get motifRefusIndication;
+
+  /// No description provided for @confirmerRefus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le refus'**
+  String get confirmerRefus;
+
+  /// No description provided for @blocageAttenteClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attente de décision client'**
+  String get blocageAttenteClient;
+
+  /// No description provided for @inventaireAucun.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun inventaire en cours dans ce magasin.'**
+  String get inventaireAucun;
+
+  /// No description provided for @ouvrirInventaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir un inventaire'**
+  String get ouvrirInventaire;
+
+  /// No description provided for @inventaireHorsLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'inventaire se fait en ligne : vérifiez la connexion puis réessayez.'**
+  String get inventaireHorsLigne;
 }
 
 class _TraductionsDelegate extends LocalizationsDelegate<Traductions> {
