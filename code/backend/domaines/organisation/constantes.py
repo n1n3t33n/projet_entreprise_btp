@@ -46,17 +46,20 @@ TYPES_VALEUR: tuple[str, ...] = (
     TYPE_VALEUR_TEXTE,
 )
 
-# parametre_application.famille — ck_parametre_application_famille : les quatre
-# familles de réglages communs à toute l'application (2026-12-16).
+# parametre_application.famille — ck_parametre_application_famille : les
+# familles de réglages communs à toute l'application (2026-12-16), plus
+# l'organisation du travail (équipes, 2026-12-22).
 FAMILLE_RAFRAICHISSEMENT = "RAFRAICHISSEMENT"
 FAMILLE_ALERTES = "ALERTES"
 FAMILLE_SESSIONS = "SESSIONS"
 FAMILLE_CONSERVATION = "CONSERVATION"
+FAMILLE_ORGANISATION = "ORGANISATION"
 FAMILLES_REGLAGE: tuple[str, ...] = (
     FAMILLE_RAFRAICHISSEMENT,
     FAMILLE_ALERTES,
     FAMILLE_SESSIONS,
     FAMILLE_CONSERVATION,
+    FAMILLE_ORGANISATION,
 )
 
 # Clé du paramètre de chantier qui fixe le délai de relance des mouvements

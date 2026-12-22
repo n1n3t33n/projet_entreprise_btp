@@ -933,6 +933,8 @@ export const TEXTES_EN: Record<string, string> = {
     "{0} step(s) added to the member's route sheet.",
   '{0} étape(s) sélectionnée(s)': '{0} step(s) selected',
   'Équipe active (elle peut recevoir des membres)': 'Active team (it can take new members)',
+  'Organisation du travail': 'Work organisation',
+  'Plusieurs chefs par équipe': 'Several leaders per team',
   'Fin prévue': 'Ending',
   'Équipe créée': 'Team created',
   'Équipe modifiée': 'Team updated',

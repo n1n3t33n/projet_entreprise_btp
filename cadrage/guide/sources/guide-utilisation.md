@@ -290,7 +290,9 @@ L'administrateur et le chef de chantier :
   désactivent (**Modifier l'équipe**) ;
 - ajoutent une personne (**Ajouter un membre** : tout compte actif du
   chantier, sauf un acquéreur), la nomment chef d'équipe (**Nommer chef**)
-  ou la retirent (**Retirer**). Un retrait ne supprime rien : la ligne
+  ou la retirent (**Retirer**). Si les réglages n'autorisent qu'un chef par
+  équipe, il faut d'abord retirer ce rôle au chef en place (**Retirer chef**)
+  avant d'en nommer un autre. Un retrait ne supprime rien : la ligne
   passe à « Terminée » et reste dans l'historique. Une personne arrivée le
   jour même et retirée aussitôt reste membre jusqu'au soir (« Fin prévue »).
 
@@ -348,7 +350,11 @@ téléphone perdu ou volé : il ne peut plus rien envoyer ni recevoir.
 messages, nombre de lignes par page, durée d'une session… Chaque réglage
 s'enregistre seul, dans les bornes affichées sous le champ. **Rétablir**
 revient à la valeur d'origine. L'étiquette « Pas encore en service » signale
-un réglage qui n'a pas encore d'effet.
+un réglage qui n'a pas encore d'effet. La famille **Organisation du travail**
+porte le choix **Plusieurs chefs par équipe** : « Oui » par défaut ; avec
+« Non », une équipe n'a qu'un chef d'équipe à la fois. Les équipes qui en ont
+déjà plusieurs les gardent, mais aucun nouveau chef n'y est nommé tant qu'un
+chef reste en poste.
 
 <figure><img src="images/web/16-reglages.png"><figcaption>Réglages de l'application.</figcaption></figure>
 

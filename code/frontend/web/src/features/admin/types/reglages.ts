@@ -1,6 +1,12 @@
 /* Réglages de l'application, tels que l'écran d'administration les manipule. */
 
-export const FAMILLES_REGLAGE = ['rafraichissement', 'alertes', 'sessions', 'conservation'] as const
+export const FAMILLES_REGLAGE = [
+  'rafraichissement',
+  'alertes',
+  'sessions',
+  'conservation',
+  'organisation',
+] as const
 
 export type FamilleReglage = (typeof FAMILLES_REGLAGE)[number]
 

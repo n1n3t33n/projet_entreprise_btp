@@ -61,6 +61,18 @@ def appartenance(id_equipe: Any, id_utilisateur: Any) -> MembreEquipe | None:
     )
 
 
+def autre_chef_en_poste(id_equipe: Any, id_utilisateur: Any) -> MembreEquipe | None:
+    """Un chef d'équipe en poste aujourd'hui, autre que cette personne."""
+    return (
+        MembreEquipe.objects.filter(
+            _actives(timezone.localdate()), equipe_id=id_equipe, est_chef_equipe=True
+        )
+        .exclude(utilisateur_id=id_utilisateur)
+        .select_related("utilisateur")
+        .first()
+    )
+
+
 def candidats() -> QuerySet[Utilisateur]:
     """Comptes actifs pouvant rejoindre une équipe : tout le personnel du
     chantier, y compris les membres sans accès à l'application, mais jamais

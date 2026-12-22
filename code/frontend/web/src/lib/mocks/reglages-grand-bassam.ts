@@ -1,6 +1,7 @@
 /*
   Réglages de l'application pour la démonstration : mêmes clés, bornes et
-  valeurs par défaut que la migration `organisation 0007` du serveur.
+  valeurs par défaut que les migrations `organisation 0007` et `0008` du
+  serveur.
 */
 
 import type { ReglageApplicationDto } from '@/features/admin/api/reglages-dto'
@@ -12,6 +13,7 @@ const R = 'RAFRAICHISSEMENT'
 const A = 'ALERTES'
 const S = 'SESSIONS'
 const C = 'CONSERVATION'
+const O = 'ORGANISATION'
 
 const LIGNES: Ligne[] = [
   ['compteur_notifications_s', R, '60', 15, 900, 's', 'Actualisation des notifications', false],
@@ -63,6 +65,7 @@ const LIGNES: Ligne[] = [
     false,
   ],
   ['lignes_par_page', C, '12', 5, 100, 'lignes', 'Lignes par page dans les listes', false],
+  ['plusieurs_chefs_equipe', O, 'true', null, null, null, 'Plusieurs chefs par équipe', false],
 ]
 
 /** Réglages transmis à tout compte connecté, comme le fait le serveur. */
@@ -94,6 +97,11 @@ let reglages: ReglageApplicationDto[] = LIGNES.map(
 
 export function listerReglagesMock(): ReglageApplicationDto[] {
   return reglages
+}
+
+/** Valeur en vigueur d'un réglage (règles de la simulation). */
+export function valeurReglageMock(cle: string): string | undefined {
+  return reglages.find((reglage) => reglage.cle === cle)?.valeur
 }
 
 export function valeursReglagesMock(): Record<string, string> {

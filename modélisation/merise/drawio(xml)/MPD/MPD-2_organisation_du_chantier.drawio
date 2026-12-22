@@ -103,7 +103,7 @@
         <mxCell id="x100" value="UNIQUE uq_parametre_application_cle (cle)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;spacingLeft=10;spacingRight=6;fontFamily=Helvetica;fontSize=9;fontColor=#666666;strokeColor=none;fillColor=none;" vertex="1" parent="T89">
           <mxGeometry x="0" y="226" width="560" height="19" as="geometry" />
         </mxCell>
-        <mxCell id="x101" value="CHECK ck_parametre_application_famille : famille ∈ {RAFRAICHISSEMENT, ALERTES, SESSIONS, CONSERVATION}" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;spacingLeft=10;spacingRight=6;fontFamily=Helvetica;fontSize=9;fontColor=#666666;strokeColor=none;fillColor=none;" vertex="1" parent="T89">
+        <mxCell id="x101" value="CHECK ck_parametre_application_famille : famille ∈ {RAFRAICHISSEMENT, ALERTES, SESSIONS, CONSERVATION, ORGANISATION}" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;spacingLeft=10;spacingRight=6;fontFamily=Helvetica;fontSize=9;fontColor=#666666;strokeColor=none;fillColor=none;" vertex="1" parent="T89">
           <mxGeometry x="0" y="245" width="560" height="19" as="geometry" />
         </mxCell>
         <mxCell id="x102" value="CHECK ck_parametre_application_type_valeur : type_valeur ∈ {ENTIER, DECIMAL, BOOLEEN, TEXTE}" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;spacingLeft=10;spacingRight=6;fontFamily=Helvetica;fontSize=9;fontColor=#666666;strokeColor=none;fillColor=none;" vertex="1" parent="T89">

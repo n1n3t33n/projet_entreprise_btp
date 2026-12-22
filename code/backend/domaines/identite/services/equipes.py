@@ -15,6 +15,8 @@ Règles appliquées ici :
     qu'une ligne par personne et par équipe : un retour dans l'équipe rouvre
     cette ligne avec une nouvelle date de début ;
   * un acquéreur n'est jamais membre d'une équipe ;
+  * si le réglage ``plusieurs_chefs_equipe`` vaut non, une équipe n'a qu'un
+    chef d'équipe en poste à la fois (choix de l'entreprise, 2026-12-22) ;
   * toute modification est tracée au journal d'audit (RG-D9).
 """
 
@@ -35,6 +37,7 @@ from domaines.identite.constantes import (
 from domaines.identite.models import Equipe, MembreEquipe
 from domaines.identite.selecteurs import equipes as selecteur
 from domaines.identite.services import audit
+from socle import reglages_application
 from socle.erreurs import ErreurApi
 
 
@@ -62,6 +65,27 @@ def _relire(id_equipe: Any, id_utilisateur: Any) -> MembreEquipe:
     if membre is None:  # écrite juste avant, dans la même transaction
         raise _introuvable()
     return membre
+
+
+def _verifier_chef_unique(equipe: Equipe, id_utilisateur: Any) -> None:
+    """Refuse un second chef en poste quand l'entreprise n'en veut qu'un.
+
+    La ligne de l'équipe est verrouillée : deux nominations simultanées ne
+    passent pas toutes les deux."""
+    if reglages_application.booleen(reglages_application.PLUSIEURS_CHEFS_EQUIPE):
+        return
+    Equipe.objects.select_for_update().filter(pk=equipe.pk).first()
+    chef = selecteur.autre_chef_en_poste(equipe.pk, id_utilisateur)
+    if chef is not None:
+        nom = f"{chef.utilisateur.prenom} {chef.utilisateur.nom}"
+        raise ErreurApi(
+            statut=409,
+            motif="CHEF_DEJA_NOMME",
+            message=(
+                f"Cette équipe a déjà un chef d'équipe ({nom}). Retirez-lui ce rôle "
+                "avant d'en nommer un autre : un seul chef par équipe est permis."
+            ),
+        )
 
 
 @transaction.atomic
@@ -112,6 +136,8 @@ def ajouter_membre(
             message="Ce compte ne peut pas rejoindre une équipe (inactif ou acquéreur).",
         )
     debut = saisie.date_debut or timezone.localdate()
+    if saisie.est_chef_equipe:
+        _verifier_chef_unique(equipe, saisie.id_utilisateur)
     existante = selecteur.appartenance(equipe.pk, saisie.id_utilisateur)
     if existante is not None and (existante.date_fin is None or existante.date_fin >= debut):
         raise ErreurApi(
@@ -156,6 +182,8 @@ def modifier_membre(
             motif="DATES_INCOHERENTES",
             message="La date de fin précède la date d'arrivée dans l'équipe.",
         )
+    if est_chef_equipe and not membre.est_chef_equipe:
+        _verifier_chef_unique(equipe, id_utilisateur)
     MembreEquipe.objects.filter(equipe=equipe, utilisateur_id=id_utilisateur).update(
         est_chef_equipe=est_chef_equipe, date_fin=date_fin
     )

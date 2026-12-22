@@ -314,6 +314,11 @@ l'administrateur n'a rien changé : la valeur par défaut du serveur s'applique 
 sont posées par migration ; l'administrateur ne modifie que leur valeur, entre `valeur_min` et
 `valeur_max`.
 
+**Complément v0.2 (2026-12-22)** — cinquième famille `ORGANISATION` (organisation du travail) dans
+`ck_parametre_application_famille`, pour le réglage `plusieurs_chefs_equipe` (booléen, oui par
+défaut). Une équipe n'étant rattachée à aucun chantier (MPD-1), ce choix ne peut pas être un
+`parametre_chantier`. Avec « non », une équipe n'a qu'un chef d'équipe en poste à la fois.
+
 **Types.** `uuid` pour les identifiants techniques ; `varchar(32)` pour les codes
 référentiels et les valeurs énumérées ; `varchar(120)` pour les libellés ; `text` pour les
 champs libres ; `numeric(14,3)` pour les quantités, afin d'éviter toute dérive de virgule
