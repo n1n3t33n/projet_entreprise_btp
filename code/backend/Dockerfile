@@ -52,7 +52,7 @@ COPY . .
 RUN DJANGO_SECRET_KEY=construction-seulement DB_NOM=construction \
     DB_UTILISATEUR=construction DB_MIGRATION_UTILISATEUR=construction \
     python manage.py collectstatic --noinput \
-    && chmod 0755 docker/entree.sh docker/planificateur.sh
+    && chmod 0755 docker/entree.sh docker/planificateur.sh docker/traitements.sh
 
 # Compte « chantiersync » créé plus haut (identifiant numérique 1001).
 USER 1001

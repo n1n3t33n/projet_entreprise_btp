@@ -13,7 +13,13 @@ class ConfigurationSocle(AppConfig):
     verbose_name = "Socle de service"
 
     def ready(self) -> None:
+        from django.db.backends.signals import connection_created
+
         from socle.base_de_donnees.partitions import preparer_partitions
+        from socle.base_de_donnees.role_de_session import poser_role
+
+        # Rôle de session derrière un relais de connexions (DB_ROLE_PAR_SET_ROLE).
+        connection_created.connect(poser_role, dispatch_uid="socle.poser_role")
         from socle.traitements import declarer_traitement
 
         # Premier traitement planifié (6.5), lancé chaque jour par la plateforme.

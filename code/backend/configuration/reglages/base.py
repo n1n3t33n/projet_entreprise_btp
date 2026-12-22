@@ -116,11 +116,20 @@ def _connexion(prefixe: str) -> dict[str, object]:
       * ``default`` : rôle applicatif, NON propriétaire, utilisé en marche ;
       * ``migration`` : rôle de migration, qui agit sous le rôle propriétaire
         (option ``-c role=…``), utilisé par « migrate --database migration ».
+
+    Hébergement derrière un relais de connexions (Supabase) :
+    ``DB_ROLE_PAR_SET_ROLE`` pose le rôle par ``SET ROLE`` à l'ouverture
+    (``socle/base_de_donnees/role_de_session.py``) et ``DB_SSLMODE`` exige le
+    chiffrement (``require``).
     """
     options: dict[str, str] = {}
     role = env.texte_facultatif(f"{prefixe}_ROLE")
-    if role:
+    par_set_role = env.booleen("DB_ROLE_PAR_SET_ROLE", False)
+    if role and not par_set_role:
         options["options"] = f"-c role={role}"
+    sslmode = env.texte_facultatif("DB_SSLMODE")
+    if sslmode:
+        options["sslmode"] = sslmode
     return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": env.texte("DB_NOM"),
@@ -132,6 +141,8 @@ def _connexion(prefixe: str) -> dict[str, object]:
         "CONN_HEALTH_CHECKS": True,
         "OPTIONS": options,
         "TEST": {"NAME": "test_chantiersync"},
+        # Lu par socle.base_de_donnees.role_de_session (None : rien à faire).
+        "ROLE_DE_SESSION": role if par_set_role else None,
     }
 
 

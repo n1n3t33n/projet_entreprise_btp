@@ -1,0 +1,65 @@
+# Hébergement provisoire de démonstration : API Django sur Render (offre
+# gratuite). Guide : code/deploiement/HEBERGEMENT-PROVISOIRE.md.
+#
+# Les migrations, les partitions et les traitements planifiés ne tournent pas
+# ici (l'offre gratuite n'a ni commande avant déploiement ni tâche de fond) :
+# ils passent par l'action GitHub « Démonstration hébergée ».
+# Les valeurs « sync: false » sont saisies dans le tableau de bord de Render,
+# jamais écrites dans le dépôt.
+services:
+  - type: web
+    name: chantiersync-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    # La démonstration suit develop ; main ne reçoit que les versions livrées.
+    branch: develop
+    dockerfilePath: ./code/backend/Dockerfile
+    dockerContext: ./code/backend
+    healthCheckPath: /api/sante/vivacite
+    buildFilter:
+      paths:
+        - code/backend/**
+    envVars:
+      # --- Django ---
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      # Le nom public du service (RENDER_EXTERNAL_HOSTNAME) s'ajoute seul.
+      - key: DJANGO_HOTES_AUTORISES
+        value: localhost
+      - key: DJANGO_ORIGINES_CSRF
+        value: ""
+      # Adresse du poste de pilotage sur Vercel, par exemple
+      # https://chantiersync.vercel.app (le mobile n'en a pas besoin).
+      - key: CORS_ORIGINES_AUTORISEES
+        sync: false
+      - key: DJANGO_REDIRECTION_HTTPS
+        value: "true"
+      # Mandataire de Render devant Gunicorn.
+      - key: NOMBRE_MANDATAIRES
+        value: "1"
+      # 512 Mo de mémoire : deux processus Gunicorn.
+      - key: GUNICORN_PROCESSUS
+        value: "2"
+      - key: GUNICORN_DELAI_SECONDES
+        value: "60"
+      # --- Base Supabase, par le relais Supavisor (mode session, IPv4) ---
+      - key: DB_HOTE
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NOM
+        value: postgres
+      - key: DB_SSLMODE
+        value: require
+      # Nom de connexion du relais : chantiersync_application.<référence du projet>
+      - key: DB_UTILISATEUR
+        sync: false
+      - key: DB_MOT_DE_PASSE
+        sync: false
+      # La connexion des migrations n'est pas utilisée par l'API, mais les
+      # réglages la décrivent toujours.
+      - key: DB_MIGRATION_UTILISATEUR
+        value: inutilise
+      - key: NIVEAU_JOURNAL
+        value: INFO

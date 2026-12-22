@@ -21,7 +21,7 @@ Tâches planifiées (chaque passage est tracé dans execution_traitement, 6.5) :
 from socle import environnement as env
 
 from .base import *  # noqa: F403
-from .base import RACINE
+from .base import ALLOWED_HOSTS, RACINE
 
 DEBUG = False
 
@@ -52,3 +52,10 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 # qu'il est faux, « check --deploy » le signale (security.W021), c'est voulu.
 SECURE_HSTS_PRELOAD = env.booleen("DJANGO_HSTS_PRECHARGEMENT", False)
 CSRF_TRUSTED_ORIGINS = env.liste("DJANGO_ORIGINES_CSRF")
+
+# Hébergement provisoire sur Render : la plateforme donne elle-même le nom
+# public du service ; il s'ajoute aux hôtes et aux origines de confiance.
+_HOTE_RENDER = env.texte_facultatif("RENDER_EXTERNAL_HOSTNAME")
+if _HOTE_RENDER:
+    ALLOWED_HOSTS = [*ALLOWED_HOSTS, _HOTE_RENDER]
+    CSRF_TRUSTED_ORIGINS = [*CSRF_TRUSTED_ORIGINS, f"https://{_HOTE_RENDER}"]
