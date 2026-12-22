@@ -279,8 +279,11 @@ colonnes possibles dans `details.contenu`.
   `mot_de_passe` (création de compte) en entrée ; `GET /api/auth/moi`.
 - `id_objet` du journal d'audit : renseigné depuis B2 (appareil, compte ou
   cible d'import visés) ; colonne hors MPD, écart validé (Q-C, dette v0.2).
-- Aucun front n'envoie encore l'en-tête `Authorization` ; le mobile n'envoie
-  pas encore le bloc `appareil`.
+- Depuis F-14, le mobile envoie le bloc `appareil` à la connexion
+  (empreinte tirée au hasard une fois et gardée au coffre, plateforme,
+  version) et l'en-tête `Authorization: Bearer` à chaque requête ; il garde
+  le jeton de `X-Jeton-Renouvele` et efface ses données sur
+  `APPAREIL_REVOQUE` ou `COMPTE_DESACTIVE` (401).
 
 Écarts introduits en B2 (référentiels) :
 
@@ -327,9 +330,20 @@ colonnes possibles dans `details.contenu`.
 
 Écarts introduits en B5 (synchronisation) :
 
-- Le mobile empile `EVENEMENT_ETAPE`, `INVENTAIRE_SOUMIS` et
-  `RESOLUTION_CONFLIT` avec ses propres charges utiles : le serveur attend
-  les types explicites ci-dessus et le corps des routes REST (Q-AE, F-14).
+- Transport branché (F-14, 1re partie) : lots de 200 au plus dans l'ordre
+  de saisie, `id_lot` noté avant l'envoi et rejoué après une coupure,
+  rapprochement par `uuid_evenement` (`ACCEPTE` et `DEJA_RECU` purgent la
+  file, `REJETE` reste affiché avec son motif, renvoi ou abandon), jeux de
+  référence rangés avec leur version, intervalle automatique lu dans
+  `GET /api/parametrage/application/valeurs`. Corps compressé en gzip
+  au-delà de 4 Ko (sauf dans le navigateur).
+- Reste à faire (F-14, 2e partie) : le mobile empile encore
+  `EVENEMENT_ETAPE` et `INVENTAIRE_SOUMIS` avec ses propres charges utiles,
+  et ses saisies de stock désignent les articles par leur code de
+  démonstration : le serveur attend les types explicites ci-dessus et le
+  corps des routes REST (Q-AE). Le faux « écart à arbitrer » et
+  `RESOLUTION_CONFLIT` sont retirés : les anomalies se traitent par
+  `RESOLUTION_ANOMALIE` (EF-SYN-05).
 - Le comptage d'inventaire ne se synchronise pas encore : il passe par
   les routes `/api/inventaires` (le mobile n'envoie ni les quantités
   comptées ni l'identifiant serveur de l'inventaire).

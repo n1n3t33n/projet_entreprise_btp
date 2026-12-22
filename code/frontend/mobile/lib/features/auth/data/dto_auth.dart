@@ -23,12 +23,14 @@ class UtilisateurDto {
       identifiant: json['identifiant'] as String,
       nom: json['nom'] as String,
       prenom: json['prenom'] as String,
-      fonction: json['fonction'] as String,
+      fonction: json['fonction'] as String? ?? '',
       statut: json['statut'] as String,
       dateCreation: json['date_creation'] as String,
-      roleCodeRole: json['role_code_role'] as String,
-      perimetreIdPerimetre: json['perimetre_id_perimetre'] as String,
-      libellePerimetre: json['libelle_perimetre'] as String,
+      // Sans affectation en cours, le serveur rend `null` : le rôle vide est
+      // ensuite refusé par le contrôleur (« sans accès terrain »).
+      roleCodeRole: json['role_code_role'] as String? ?? '',
+      perimetreIdPerimetre: json['perimetre_id_perimetre'] as String? ?? '',
+      libellePerimetre: json['libelle_perimetre'] as String? ?? '',
     );
   }
 
@@ -62,19 +64,35 @@ class UtilisateurDto {
 }
 
 class SessionDto {
-  const SessionDto({required this.jeton, required this.utilisateur});
+  const SessionDto({
+    required this.jeton,
+    required this.utilisateur,
+    this.idAppareil,
+    this.connecteLe,
+  });
 
   factory SessionDto.fromJson(Map<String, dynamic> json) {
+    final connecteLe = json['connecte_le'];
     return SessionDto(
       jeton: json['jeton'] as String,
       utilisateur: UtilisateurDto.fromJson(
         json['utilisateur'] as Map<String, dynamic>,
       ),
+      idAppareil: json['id_appareil'] as String?,
+      connecteLe: connecteLe is String ? DateTime.tryParse(connecteLe) : null,
     );
   }
 
   final String jeton;
   final UtilisateurDto utilisateur;
+
+  /// Appareil enrôlé par cette connexion (ajout du serveur) ; `null` en
+  /// simulation.
+  final String? idAppareil;
+
+  /// Heure du serveur à la connexion : ancre du verrou de 14 jours, plus
+  /// sûre que l'horloge du téléphone (ajout du serveur).
+  final DateTime? connecteLe;
 
   Map<String, dynamic> toJson() => {
     'jeton': jeton,
@@ -93,7 +111,7 @@ class EchecConnexionDto {
   factory EchecConnexionDto.fromJson(Map<String, dynamic> json) {
     return EchecConnexionDto(
       motif: json['motif'] as String,
-      message: json['message'] as String,
+      message: json['message'] as String? ?? '',
       secondesRestantes: json['secondes_restantes'] as int?,
     );
   }

@@ -385,14 +385,18 @@ supervision des téléphones se fait dans **Administration › Appareils**.
 ### 4.2 Travailler sans réseau
 
 Tout ce que vous saisissez est **enregistré sur le téléphone** (« Enregistré
-sur l'appareil »), puis envoyé automatiquement au retour du réseau. Le
-bandeau en haut de l'écran d'accueil indique l'état :
+sur l'appareil »), puis envoyé automatiquement : à l'ouverture de
+l'application, au retour au premier plan, puis toutes les 15 minutes (rythme
+réglé par l'administrateur). Le bouton **Synchroniser maintenant** de l'onglet
+**Synchro** envoie sans attendre. Le bandeau en haut de l'écran d'accueil
+indique l'état :
 
 - **Données à jour** : tout est envoyé ;
 - **en attente** : des saisies attendent le réseau ;
 - **erreur** : une saisie a été refusée par le serveur. Elle apparaît dans
   l'onglet **Synchro** avec son motif ; les autres saisies ne sont pas
-  bloquées.
+  bloquées. Une fois la situation corrigée, **Renvoyer** la fait repartir ;
+  **Abandonner** la retire du téléphone sans l'envoyer.
 
 Ne désinstallez pas l'application tant que des saisies sont en attente.
 

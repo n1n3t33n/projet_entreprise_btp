@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'app.dart';
+import 'core/appareil/identite_appareil.dart';
 import 'core/db/base_locale.dart';
 import 'core/db/ouverture_base.dart';
 import 'core/outils/identifiants.dart';
@@ -31,6 +32,13 @@ Future<void> main() async {
     await coffre.ecrireIdAppareil(idAppareil);
   }
 
+  // Empreinte présentée au serveur à la connexion : tirée une fois.
+  var empreinte = await coffre.lireEmpreinte();
+  if (empreinte == null) {
+    empreinte = genererUuid();
+    await coffre.ecrireEmpreinte(empreinte);
+  }
+
   // Langue et thème lus avant le premier affichage : pas de clignotement.
   const depotPreferences = DepotPreferencesCoffre(coffre);
   final preferences = await depotPreferences.lire();
@@ -45,6 +53,12 @@ Future<void> main() async {
         coffreProvider.overrideWithValue(coffre),
         baseLocaleProvider.overrideWithValue(base),
         idAppareilProvider.overrideWithValue(idAppareil),
+        identiteAppareilProvider.overrideWithValue(
+          IdentiteAppareil(
+            empreinte: empreinte,
+            plateforme: plateformeCourante(),
+          ),
+        ),
         depotPreferencesProvider.overrideWithValue(depotPreferences),
         preferencesInitialesProvider.overrideWithValue(preferences),
       ],

@@ -12,6 +12,7 @@ class Coffre {
   static const _cleBase = 'cle_base';
   static const _jeton = 'jeton_session';
   static const _idAppareil = 'id_appareil';
+  static const _empreinte = 'empreinte_appareil';
 
   Future<String?> lireCleBase() => _stockage.read(key: _cleBase);
 
@@ -32,6 +33,13 @@ class Coffre {
 
   Future<void> ecrireIdAppareil(String valeur) =>
       _stockage.write(key: _idAppareil, value: valeur);
+
+  /// Empreinte envoyée au serveur à la connexion (voir `IdentiteAppareil`) :
+  /// tirée une fois, conservée comme la clé de la base.
+  Future<String?> lireEmpreinte() => _stockage.read(key: _empreinte);
+
+  Future<void> ecrireEmpreinte(String valeur) =>
+      _stockage.write(key: _empreinte, value: valeur);
 
   /// Réglage d'affichage (langue, thème) : non sensible, mais rangé ici pour
   /// survivre à l'effacement des données métier.

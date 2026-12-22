@@ -2236,65 +2236,89 @@ abstract class Traductions {
   /// **'Synchroniser maintenant'**
   String get synchroniserMaintenant;
 
-  /// No description provided for @conflitsTitre.
+  /// No description provided for @rejetsTitre.
   ///
   /// In fr, this message translates to:
-  /// **'Écarts à arbitrer'**
-  String get conflitsTitre;
+  /// **'Refusées par le serveur'**
+  String get rejetsTitre;
 
-  /// No description provided for @conflitExplication.
+  /// No description provided for @rejetsExplication.
   ///
   /// In fr, this message translates to:
-  /// **'La quantité saisie sur l\'appareil dépasse ce que le serveur connaît.'**
-  String get conflitExplication;
+  /// **'Ces saisies n\'ont pas été enregistrées. Corrigez la situation puis renvoyez-les, ou abandonnez-les.'**
+  String get rejetsExplication;
 
-  /// No description provided for @cetAppareil.
+  /// No description provided for @renvoyer.
   ///
   /// In fr, this message translates to:
-  /// **'Sortie saisie ici'**
-  String get cetAppareil;
+  /// **'Renvoyer'**
+  String get renvoyer;
 
-  /// No description provided for @serveur.
+  /// No description provided for @abandonner.
   ///
   /// In fr, this message translates to:
-  /// **'Stock connu du bureau'**
-  String get serveur;
+  /// **'Abandonner'**
+  String get abandonner;
 
-  /// No description provided for @resolutionServeur.
+  /// No description provided for @abandonnerTitre.
   ///
   /// In fr, this message translates to:
-  /// **'Suivre le bureau (recommandé)'**
-  String get resolutionServeur;
+  /// **'Abandonner cette saisie ?'**
+  String get abandonnerTitre;
 
-  /// No description provided for @resolutionServeurDetail.
+  /// No description provided for @abandonnerTexte.
   ///
   /// In fr, this message translates to:
-  /// **'La sortie est ramenée à la quantité disponible.'**
-  String get resolutionServeurDetail;
+  /// **'Elle sera retirée de cet appareil et ne sera jamais envoyée.'**
+  String get abandonnerTexte;
 
-  /// No description provided for @resolutionLocale.
+  /// No description provided for @etatRefuse.
   ///
   /// In fr, this message translates to:
-  /// **'Garder la saisie du terrain'**
-  String get resolutionLocale;
+  /// **'Refusée'**
+  String get etatRefuse;
 
-  /// No description provided for @resolutionLocaleDetail.
+  /// No description provided for @motifAbsent.
   ///
   /// In fr, this message translates to:
-  /// **'Le stock deviendra négatif et sera signalé.'**
-  String get resolutionLocaleDetail;
+  /// **'Le serveur n\'a pas précisé de motif.'**
+  String get motifAbsent;
 
-  /// No description provided for @resolutionArbitrage.
+  /// No description provided for @echecReseau.
   ///
   /// In fr, this message translates to:
-  /// **'Demander un arbitrage'**
-  String get resolutionArbitrage;
+  /// **'Pas de réseau : les saisies restent sur l\'appareil et partiront plus tard.'**
+  String get echecReseau;
 
-  /// No description provided for @resolutionArbitrageDetail.
+  /// No description provided for @echecSession.
   ///
   /// In fr, this message translates to:
-  /// **'La décision est renvoyée au conducteur de travaux.'**
-  String get resolutionArbitrageDetail;
+  /// **'Votre session a expiré : reconnectez-vous avec votre mot de passe pour envoyer les saisies.'**
+  String get echecSession;
+
+  /// No description provided for @echecLimite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d\'envois rapprochés : nouvel essai dans une minute.'**
+  String get echecLimite;
+
+  /// No description provided for @echecServeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur n\'a pas pu recevoir l\'envoi. Nouvel essai plus tard.'**
+  String get echecServeur;
+
+  /// No description provided for @synchroRefusees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 saisie refusée : voir le motif.} other{{n} saisies refusées : voir les motifs.}}'**
+  String synchroRefusees(int n);
+
+  /// No description provided for @bandeauRefusees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 saisie refusée} other{{n} saisies refusées}}'**
+  String bandeauRefusees(int n);
 
   /// No description provided for @scanTitre.
   ///

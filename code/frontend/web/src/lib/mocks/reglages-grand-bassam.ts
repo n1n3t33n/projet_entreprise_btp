@@ -23,7 +23,7 @@ const LIGNES: Ligne[] = [
     240,
     'min',
     'Synchronisation automatique du mobile',
-    true,
+    false,
   ],
   ['escalade_active', A, 'false', null, null, null, 'Prévenir la direction sans réponse', false],
   [

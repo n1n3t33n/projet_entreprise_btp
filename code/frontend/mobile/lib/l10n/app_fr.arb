@@ -680,16 +680,34 @@
   "derniereSynchro": "Dernière synchronisation",
   "jamais": "Jamais",
   "synchroniserMaintenant": "Synchroniser maintenant",
-  "conflitsTitre": "Écarts à arbitrer",
-  "conflitExplication": "La quantité saisie sur l'appareil dépasse ce que le serveur connaît.",
-  "cetAppareil": "Sortie saisie ici",
-  "serveur": "Stock connu du bureau",
-  "resolutionServeur": "Suivre le bureau (recommandé)",
-  "resolutionServeurDetail": "La sortie est ramenée à la quantité disponible.",
-  "resolutionLocale": "Garder la saisie du terrain",
-  "resolutionLocaleDetail": "Le stock deviendra négatif et sera signalé.",
-  "resolutionArbitrage": "Demander un arbitrage",
-  "resolutionArbitrageDetail": "La décision est renvoyée au conducteur de travaux.",
+  "rejetsTitre": "Refusées par le serveur",
+  "rejetsExplication": "Ces saisies n'ont pas été enregistrées. Corrigez la situation puis renvoyez-les, ou abandonnez-les.",
+  "renvoyer": "Renvoyer",
+  "abandonner": "Abandonner",
+  "abandonnerTitre": "Abandonner cette saisie ?",
+  "abandonnerTexte": "Elle sera retirée de cet appareil et ne sera jamais envoyée.",
+  "etatRefuse": "Refusée",
+  "motifAbsent": "Le serveur n'a pas précisé de motif.",
+  "echecReseau": "Pas de réseau : les saisies restent sur l'appareil et partiront plus tard.",
+  "echecSession": "Votre session a expiré : reconnectez-vous avec votre mot de passe pour envoyer les saisies.",
+  "echecLimite": "Trop d'envois rapprochés : nouvel essai dans une minute.",
+  "echecServeur": "Le serveur n'a pas pu recevoir l'envoi. Nouvel essai plus tard.",
+  "synchroRefusees": "{n, plural, =1{1 saisie refusée : voir le motif.} other{{n} saisies refusées : voir les motifs.}}",
+  "@synchroRefusees": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bandeauRefusees": "{n, plural, =1{1 saisie refusée} other{{n} saisies refusées}}",
+  "@bandeauRefusees": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "scanTitre": "Lire un code-barres",
   "scanAide": "Présentez le code dans le cadre",
   "scanIndisponible": "Caméra indisponible. Autorisez la caméra dans les réglages du téléphone.",
@@ -705,7 +723,8 @@
   "prendrePhoto": "Prendre une photo",
   "photoIndisponible": "Photo non prise.",
   "exporterJournal": "Exporter le journal affiché",
-  "exportIndisponible": "Export impossible sur cet appareil.",
+  "exportIndisponible": "Export impossible sur cet appareil."
+,
   "voirDetail": "Voir le détail",
   "parcoursEtapes": "Parcours des étapes",
   "parcoursEtapesAide": "Une étape avance de gauche à droite ; une étape bloquée sort du parcours jusqu'à la levée du blocage.",
