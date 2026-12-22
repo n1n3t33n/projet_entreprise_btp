@@ -68,7 +68,8 @@ soit l'heure d'Abidjan :
 | 06 h | `signaler_retards` ; le lundi, `preparer_rapport_hebdomadaire` |
 
 La modélisation fixe la fréquence, pas l'heure : ces heures sont modifiables
-dans `code/backend/docker/planificateur.sh`.
+dans `code/backend/docker/traitements.sh` (table partagée avec la
+démonstration hébergée, voir `HEBERGEMENT-PROVISOIRE.md`).
 
 ## Sauvegardes
 

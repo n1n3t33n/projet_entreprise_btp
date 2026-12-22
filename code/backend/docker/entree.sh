@@ -10,9 +10,10 @@ set -eu
 
 case "${1:-serveur}" in
   serveur)
-    # Nombre de processus et délai réglables sans reconstruire l'image.
+    # Nombre de processus et délai réglables sans reconstruire l'image ;
+    # port imposé par la plateforme s'il y en a un (Render : PORT).
     exec gunicorn configuration.wsgi:application \
-      --bind 0.0.0.0:8000 \
+      --bind "0.0.0.0:${PORT:-8000}" \
       --workers "${GUNICORN_PROCESSUS:-3}" \
       --timeout "${GUNICORN_DELAI_SECONDES:-60}" \
       --access-logfile - \
