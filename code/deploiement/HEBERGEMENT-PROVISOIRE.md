@@ -79,6 +79,12 @@ ordre : `preparer_base` (crée les trois rôles, RG-S8), `publier` (migrations
 par le rôle de migration, partitions), `charger_demo` (comptes et chantier de
 démonstration). Les traitements horaires démarrent ensuite seuls.
 
+Durées constatées : quelques minutes pour `preparer_base` et `publier`,
+**environ 30 minutes pour `charger_demo`**. Chaque enregistrement fait un
+aller-retour vers la base hébergée, soit environ 0,1 s chacun, et il y en a
+plusieurs milliers. Le chargement est d'un seul bloc : interrompu, il
+n'écrit rien et peut être relancé.
+
 ### 3. Render (API)
 
 1. *New → Blueprint*, choisir ce dépôt : Render lit `render.yaml`.
