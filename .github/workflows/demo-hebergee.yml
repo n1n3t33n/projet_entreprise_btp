@@ -46,7 +46,10 @@ jobs:
     if: vars.DEMO_HEBERGEE_ACTIVE == 'true'
     runs-on: ubuntu-24.04
     environment: demo-hebergee
-    timeout-minutes: 20
+    # Le chargement de démonstration fait quelques milliers d'allers-retours
+    # vers la base (environ 30 min mesurées) ; les autres étapes durent
+    # quelques minutes.
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: code/backend
