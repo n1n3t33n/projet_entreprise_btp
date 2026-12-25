@@ -21,14 +21,20 @@ processus. Avec plusieurs processus, chacun peut envoyer sa propre alerte.
 """
 
 import logging
+import time
 
 from django.conf import settings
 from django.core.cache import cache
 from django.core.mail import send_mail
+from django.db import DatabaseError
 
 from socle.journalisation.masquage import masquer_texte
 
 journal = logging.getLogger("chantiersync.alertes")
+
+# Repli de l'anti-répétition quand le cache partagé (en base) est injoignable :
+# type d'alerte -> instant (horloge monotone) du dernier envoi par ce processus.
+_derniers_envois_locaux: dict[str, float] = {}
 
 # Types d'alerte connus du socle ; un domaine peut en employer d'autres.
 BASE_INJOIGNABLE = "BASE_INJOIGNABLE"
@@ -50,13 +56,34 @@ def parametre_manquant(id_chantier: object, cle: str, repli: str) -> bool:
     )
 
 
+def _premiere_dans_l_intervalle(type_alerte: str, intervalle: int) -> bool:
+    """Verrou anti-rafale : vrai si aucune alerte de ce type n'est partie
+    dans l'intervalle.
+
+    Le cache partagé est une table de la base (``django_cache``) : quand la
+    base tombe, il tombe avec elle, alors que c'est justement le moment de
+    prévenir. On se replie alors sur une mémoire propre au processus, moins
+    précise (chaque processus peut envoyer la sienne) mais qui n'empêche ni
+    l'alerte ni la réponse de l'appelant."""
+    try:
+        # « add » n'écrit que si la clé est absente : c'est le verrou partagé.
+        return bool(cache.add(f"alerte:{type_alerte}", True, timeout=intervalle))
+    except DatabaseError:
+        journal.warning("cache partagé indisponible", extra={"type_alerte": type_alerte})
+    maintenant = time.monotonic()
+    dernier = _derniers_envois_locaux.get(type_alerte)
+    if dernier is not None and maintenant - dernier < intervalle:
+        return False
+    _derniers_envois_locaux[type_alerte] = maintenant
+    return True
+
+
 def alerter(type_alerte: str, sujet: str, message: str) -> bool:
     """Envoie l'alerte si aucune du même type n'est partie dans l'intervalle.
     Rend vrai si l'alerte a été émise (journalisée, et envoyée s'il y a des
     destinataires)."""
     intervalle = settings.ALERTES_INTERVALLE_MINUTES * 60
-    # « add » n'écrit que si la clé est absente : c'est le verrou anti-rafale.
-    if not cache.add(f"alerte:{type_alerte}", True, timeout=intervalle):
+    if not _premiere_dans_l_intervalle(type_alerte, intervalle):
         return False
     message = masquer_texte(message)
     journal.error("alerte technique", extra={"type_alerte": type_alerte, "detail": sujet})
