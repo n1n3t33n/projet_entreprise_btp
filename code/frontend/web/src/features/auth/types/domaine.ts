@@ -48,12 +48,14 @@ export type Utilisateur = {
   dateCreation: string
   /**
    * Rôle actuellement affecté (CL-1 `AffectationRole` active). Un rôle de
-   * terrain n'ouvre pas de session sur le poste de pilotage.
+   * terrain n'ouvre pas de session sur le poste de pilotage. `null` : membre
+   * d'équipe sans accès à l'application (il existe comme personne, sans
+   * affectation de rôle).
    */
-  role: RoleCompte
-  /** Périmètre de cette affectation (EF-AUT-02). */
-  idPerimetre: string
-  libellePerimetre: string
+  role: RoleCompte | null
+  /** Périmètre de cette affectation (EF-AUT-02), `null` sans affectation. */
+  idPerimetre: string | null
+  libellePerimetre: string | null
   /** Acquéreur rattaché (compte acquéreur seulement), ou `null`. */
   idAcquereur: string | null
 }

@@ -11,6 +11,7 @@ import {
   ErreurConnexion,
   creerCompte,
   listerAcquereurs,
+  mapperUtilisateur,
   lireMesDroits,
   seConnecter,
 } from '@/features/auth/api'
@@ -173,5 +174,36 @@ describe('matrice et comptes', () => {
       ['A01', 'USR-005'],
       ['B02', null],
     ])
+  })
+})
+
+describe('correspondance d’un compte', () => {
+  // Le serveur sert ainsi un membre d'équipe sans accès (aucune affectation) :
+  // rôle et périmètre à `null`. Cas absent de la simulation, vu sur le site hébergé.
+  const membreSansAcces = {
+    id_utilisateur: 'USR-900',
+    identifiant: 'a.kone',
+    nom: 'Koné',
+    prenom: 'Adama',
+    fonction: 'Maçon',
+    statut: 'ACTIF',
+    date_creation: '2026-09-10T00:00:00Z',
+    role_code_role: null,
+    perimetre_id_perimetre: null,
+    libelle_perimetre: null,
+    acquereur_id_acquereur: null,
+  }
+
+  it('garde un membre sans accès sans rôle ni périmètre, sans planter', () => {
+    const compte = mapperUtilisateur(membreSansAcces)
+    expect(compte.role).toBeNull()
+    expect(compte.idPerimetre).toBeNull()
+    expect(compte.libellePerimetre).toBeNull()
+  })
+
+  it('n’attribue jamais un rôle inconnu plus large que le plus restreint', () => {
+    expect(mapperUtilisateur({ ...membreSansAcces, role_code_role: 'INCONNU' }).role).toBe(
+      'acquereur',
+    )
   })
 })

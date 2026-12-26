@@ -157,7 +157,7 @@ function ContenuMenu() {
             </p>
             <p className="truncate text-xs text-white/70">{t.roles[role]}</p>
             {utilisateur && (
-              <p className="truncate text-xs text-white/50">{utilisateur.libellePerimetre}</p>
+              <p className="truncate text-xs text-white/50">{utilisateur.libellePerimetre ?? ''}</p>
             )}
           </div>
         </div>

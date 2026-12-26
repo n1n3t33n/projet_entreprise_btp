@@ -23,11 +23,15 @@ export type UtilisateurDto = {
   /** `UPPER_SNAKE` : ACTIF, INACTIF. */
   statut: string
   date_creation: string
-  /** Code du rôle affecté (table `role`). */
-  role_code_role: string
-  perimetre_id_perimetre: string
-  /** Libellé du périmètre, joint par le serveur. */
-  libelle_perimetre: string
+  /**
+   * Code du rôle affecté (table `role`), ou `null` pour un membre d'équipe
+   * sans accès à l'application (aucune affectation active).
+   */
+  role_code_role: string | null
+  /** Périmètre de l'affectation principale, `null` sans affectation. */
+  perimetre_id_perimetre: string | null
+  /** Libellé du périmètre, joint par le serveur ; `null` sans affectation. */
+  libelle_perimetre: string | null
   /** Acquéreur rattaché (compte ACQUEREUR seulement, Q-AY), ou `null`. */
   acquereur_id_acquereur?: string | null
 }

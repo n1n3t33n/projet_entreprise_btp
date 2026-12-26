@@ -173,8 +173,14 @@ export function remplacerDroits(corps: Record<string, unknown>): DroitAccordeDto
   return droits
 }
 
-/** Droits effectifs d'un rôle, tels que la connexion et `/auth/moi` les servent. */
-export function droitsEffectifs(codeRole: string): DroitEffectifDto[] {
+/**
+ * Droits effectifs d'un rôle, tels que la connexion et `/auth/moi` les servent ;
+ * aucun pour un compte sans rôle (membre sans accès).
+ */
+export function droitsEffectifs(codeRole: string | null): DroitEffectifDto[] {
+  if (codeRole === null) {
+    return []
+  }
   const ecrans = droits
     .filter((droit) => droit.role_code_role === codeRole)
     .flatMap((droit) => {

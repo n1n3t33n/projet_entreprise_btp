@@ -53,7 +53,14 @@ export type SousSection = {
 const SOUS_SECTIONS: Partial<Record<IdEcran, readonly SousSection[]>> = {
   avancement: [
     { id: 'suivi', libelle: tr('Suivi par logement'), icone: Buildings },
-    { id: 'a-valider', libelle: tr('À valider'), icone: ClipboardText },
+    {
+      // File de validation (EF-AVA-06) : réservée à qui peut valider ; la
+      // direction et le commercial consultent sans valider (matrice 5.2).
+      id: 'a-valider',
+      libelle: tr('À valider'),
+      icone: ClipboardText,
+      permissions: ['api.etapes.valider'],
+    },
   ],
   stock: [
     { id: 'articles', libelle: tr('Articles'), icone: Package },

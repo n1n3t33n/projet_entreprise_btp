@@ -276,6 +276,7 @@ export const TEXTES_IT: Record<string, string> = {
   'Intitulé du poste, affiché dans les journaux.': 'Titolo della mansione, mostrato nei registri.',
   'Jamais synchronisé': 'Mai sincronizzato',
   Journalier: 'Giornaliero',
+  'Sans accès': 'Senza accesso',
   'Le serveur se met en route après une pause : la connexion peut prendre jusqu’à une minute.':
     'Il server si sta avviando dopo una pausa: l’accesso può richiedere fino a un minuto.',
   'La connexion a échoué. Réessayez dans un instant.': 'Accesso non riuscito. Riprova tra poco.',

@@ -252,7 +252,10 @@ export function TableauAdministration() {
               {() => (
                 <ul className="flex flex-col divide-y divide-bordure">
                   {comptes.parRole.map(({ role, nombre }) => (
-                    <li key={role} className="flex items-center justify-between py-2 text-sm">
+                    <li
+                      key={role ?? 'sans-acces'}
+                      className="flex items-center justify-between py-2 text-sm"
+                    >
                       <span className="text-texte">{libelleRoleCompte(role)}</span>
                       <span className="font-semibold tabular-nums text-marine">{nombre}</span>
                     </li>

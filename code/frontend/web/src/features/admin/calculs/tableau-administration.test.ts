@@ -31,6 +31,18 @@ describe('synthèse des comptes', () => {
       ],
     })
   })
+
+  it('regroupe les membres d’équipe sans rôle sous une seule entrée', () => {
+    const synthese = syntheseComptes([
+      { statut: 'actif', role: null },
+      { statut: 'actif', role: 'direction' },
+      { statut: 'actif', role: null },
+    ])
+    expect(synthese.parRole).toEqual([
+      { role: null, nombre: 2 },
+      { role: 'direction', nombre: 1 },
+    ])
+  })
 })
 
 describe('synthèse des appareils (RG-Y7)', () => {

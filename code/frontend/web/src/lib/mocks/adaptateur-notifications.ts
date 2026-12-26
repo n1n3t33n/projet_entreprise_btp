@@ -29,7 +29,9 @@ export function routerNotifications(
   if (!compte) {
     return undefined
   }
-  const { id_utilisateur: id, role_code_role: role } = compte
+  const id = compte.id_utilisateur
+  // Un compte sans rôle ne reçoit que les notifications qui lui sont adressées.
+  const role = compte.role_code_role ?? ''
 
   if (methode === 'get' && url === '/notifications/compteur') {
     return reponse(config, { non_lues: compterNonLuesMock(id, role) })
