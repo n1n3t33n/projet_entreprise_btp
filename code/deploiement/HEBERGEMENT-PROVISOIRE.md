@@ -114,7 +114,10 @@ n'écrit rien et peut être relancé.
    pour les adresses de l'application).
 2. Variables d'environnement :
    - `VITE_USE_MOCKS` = `false` ;
-   - `VITE_API_BASE_URL` = `https://<service>.onrender.com/api`.
+   - `VITE_API_BASE_URL` = `https://<service>.onrender.com/api` ;
+   - `VITE_DEMO_HEBERGEE` = `true` : la visite guidée s'ouvre à chaque
+     connexion, et le site ouvert visite l'API toutes les 10 min pour qu'elle
+     ne s'endorme pas pendant une séance (à retirer en production).
 3. *Settings → Git* : branche de production `develop` (comme Render).
 4. Reporter l'adresse obtenue dans `CORS_ORIGINES_AUTORISEES` sur Render.
 

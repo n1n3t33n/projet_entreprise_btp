@@ -40,6 +40,12 @@ class _EcranDeverrouillageState extends ConsumerState<EcranDeverrouillage> {
   bool _erreur = false;
   bool _enCours = false;
 
+  @override
+  void initState() {
+    super.initState();
+    ref.read(reveilServeurProvider);
+  }
+
   void _ajouter(String chiffre) {
     if (_pin.length >= longueurPin || _enCours) return;
     setState(() {

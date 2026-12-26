@@ -4,6 +4,7 @@ import {
   compterMissions,
   ecrireProgression,
   lireProgression,
+  progressionDeDepart,
   PROGRESSION_INITIALE,
 } from '@/features/tutoriel/calculs/progression'
 import type { Mission } from '@/features/tutoriel/types/domaine'
@@ -46,5 +47,17 @@ describe('progression du tutoriel', () => {
       faites: 1,
       total: 2,
     })
+  })
+})
+
+describe('progression au début d’une session', () => {
+  const dejaVue = { visiteVue: true, missions: ['a'] }
+
+  it('garde la visite fermée si elle a déjà été vue (usage normal)', () => {
+    expect(progressionDeDepart(dejaVue, false)).toEqual(dejaVue)
+  })
+
+  it('rouvre la visite à chaque connexion en démonstration, sans perdre les missions', () => {
+    expect(progressionDeDepart(dejaVue, true)).toEqual({ visiteVue: false, missions: ['a'] })
   })
 })

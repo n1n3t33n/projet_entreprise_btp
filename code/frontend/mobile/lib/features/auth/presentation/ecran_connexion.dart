@@ -51,6 +51,12 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
   bool _motDePasseVide = false;
 
   @override
+  void initState() {
+    super.initState();
+    ref.read(reveilServeurProvider);
+  }
+
+  @override
   void dispose() {
     _identifiant.dispose();
     _motDePasse.dispose();
