@@ -65,7 +65,12 @@ export function PageAvancement() {
   const syntheseEtat = useRequete(obtenirSynthese, [])
   const zonesEtat = useRequete(listerZones, [])
   const logementsEtat = useRequete(listerLogements, [])
-  const aValiderEtat = useRequete(listerEtapesAValider, [])
+  // La file de validation n'est demandée qu'aux comptes qui peuvent valider :
+  // le serveur la refuse (403) aux autres.
+  const aValiderEtat = useRequete(
+    () => (capacites.peutValider ? listerEtapesAValider() : Promise.resolve([])),
+    [capacites.peutValider],
+  )
   const motifsEtat = useRequete(listerMotifsBlocage, [])
 
   const synthese = syntheseEtat.donnees
@@ -133,8 +138,8 @@ export function PageAvancement() {
           valeur={synthese?.nombreEtapesAValider ?? '—'}
           icone={ClipboardText}
           accent="or"
-          lien={lienAvancement({ vue: 'a-valider' })}
-          libelleLien={tr('Ouvrir la file de validation')}
+          lien={capacites.peutValider ? lienAvancement({ vue: 'a-valider' }) : undefined}
+          libelleLien={capacites.peutValider ? tr('Ouvrir la file de validation') : undefined}
         />
         <KpiCard
           libelle={tr('Étapes bloquées')}

@@ -92,9 +92,9 @@ export function ComptesUtilisateurs({ peutModifier }: ComptesUtilisateursProps) 
     {
       cle: 'perimetre',
       entete: tr('Périmètre'),
-      rendu: (compte) => compte.libellePerimetre,
+      rendu: (compte) => compte.libellePerimetre ?? '—',
       triable: true,
-      valeurTri: (compte) => compte.libellePerimetre,
+      valeurTri: (compte) => compte.libellePerimetre ?? '',
     },
     {
       cle: 'creation',

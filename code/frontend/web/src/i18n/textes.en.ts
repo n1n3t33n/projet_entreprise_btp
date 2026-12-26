@@ -271,6 +271,7 @@ export const TEXTES_EN: Record<string, string> = {
   'Intitulé du poste, affiché dans les journaux.': 'Job title, shown in the logs.',
   'Jamais synchronisé': 'Never synchronised',
   Journalier: 'Daily',
+  'Sans accès': 'No access',
   'Le serveur se met en route après une pause : la connexion peut prendre jusqu’à une minute.':
     'The server is starting up after a pause: signing in may take up to a minute.',
   'La connexion a échoué. Réessayez dans un instant.': 'Sign-in failed. Try again in a moment.',

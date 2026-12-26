@@ -46,6 +46,15 @@ describe('sous-sections des écrans', () => {
     expect(sousSectionActive('stock', 'a-valider', sansValidation)?.id).toBe('articles')
   })
 
+  it('la file de validation de l’avancement exige le droit de valider les étapes', () => {
+    const ids = (permissions: string[]) =>
+      sousSectionsDe('avancement', (code) => permissions.includes(code)).map(({ id }) => id)
+
+    expect(ids(['api.avancement.lire', 'api.etapes.valider'])).toContain('a-valider')
+    // Direction et commercial consultent sans valider : pas d'onglet « À valider ».
+    expect(ids(['api.avancement.lire'])).toEqual(['suivi'])
+  })
+
   it('les écarts d’inventaire exigent la lecture et la validation des inventaires', () => {
     const ids = (permissions: string[]) =>
       sousSectionsDe('stock', (code) => permissions.includes(code)).map(({ id }) => id)

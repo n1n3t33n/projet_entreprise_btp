@@ -55,12 +55,16 @@ export const ROLES_COMPTE: { value: RoleCompte; libelle: string }[] = [
   { value: 'technicien', libelle: tr('Technicien') },
 ]
 
-export function libelleRoleCompte(role: RoleCompte): string {
+/** Libellé d'un rôle ; « Sans accès » pour un membre d'équipe sans rôle. */
+export function libelleRoleCompte(role: RoleCompte | null): string {
+  if (role === null) {
+    return tr('Sans accès')
+  }
   return ROLES_COMPTE.find((item) => item.value === role)?.libelle ?? role
 }
 
 /** Vrai si ce rôle ouvre une session sur le poste de pilotage. */
-export function estRoleWeb(role: RoleCompte): role is Role {
+export function estRoleWeb(role: RoleCompte | null): role is Role {
   return ROLES.some((item) => item.value === role)
 }
 

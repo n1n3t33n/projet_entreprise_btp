@@ -60,9 +60,10 @@ export function mapperUtilisateur(dto: UtilisateurDto): Utilisateur {
     fonction: dto.fonction,
     statut: statutDepuisDb(dto.statut),
     dateCreation: dto.date_creation,
-    // Un rôle inconnu retombe sur le plus restreint plutôt que d'élargir des
-    // accès (les rôles du serveur sont une liste fermée : cas théorique).
-    role: roleDepuisApi(dto.role_code_role) ?? 'acquereur',
+    // Sans affectation, le compte n'a pas de rôle (membre sans accès). Un rôle
+    // inconnu retombe sur le plus restreint plutôt que d'élargir des accès
+    // (les rôles du serveur sont une liste fermée : cas théorique).
+    role: dto.role_code_role === null ? null : (roleDepuisApi(dto.role_code_role) ?? 'acquereur'),
     idPerimetre: dto.perimetre_id_perimetre,
     libellePerimetre: dto.libelle_perimetre,
     idAcquereur: dto.acquereur_id_acquereur ?? null,

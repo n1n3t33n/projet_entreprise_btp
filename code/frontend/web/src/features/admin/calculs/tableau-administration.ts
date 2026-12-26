@@ -37,15 +37,18 @@ export type SyntheseComptes = {
   total: number
   actifs: number
   inactifs: number
-  /** Comptes par rôle, du plus au moins nombreux (ordre d'origine à égalité). */
-  parRole: { role: RoleCompte; nombre: number }[]
+  /**
+   * Comptes par rôle, du plus au moins nombreux (ordre d'origine à égalité) ;
+   * `role: null` regroupe les membres d'équipe sans accès.
+   */
+  parRole: { role: RoleCompte | null; nombre: number }[]
 }
 
 export function syntheseComptes(
   comptes: readonly Pick<Utilisateur, 'statut' | 'role'>[],
 ): SyntheseComptes {
   const actifs = comptes.filter((compte) => compte.statut === 'actif').length
-  const parRole = new Map<RoleCompte, number>()
+  const parRole = new Map<RoleCompte | null, number>()
   for (const compte of comptes) {
     parRole.set(compte.role, (parRole.get(compte.role) ?? 0) + 1)
   }
