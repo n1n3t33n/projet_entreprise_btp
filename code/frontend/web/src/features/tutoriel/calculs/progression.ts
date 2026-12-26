@@ -32,6 +32,15 @@ export function lireProgression(brut: string | null): Progression {
   }
 }
 
+/**
+  Progression au début d'une session. En démonstration (`aChaqueConnexion`),
+  la visite se rouvre à chaque connexion pour chaque nouveau visiteur ; les
+  missions déjà cochées sont gardées.
+*/
+export function progressionDeDepart(lue: Progression, aChaqueConnexion: boolean): Progression {
+  return aChaqueConnexion ? { ...lue, visiteVue: false } : lue
+}
+
 export function ecrireProgression(progression: Progression): string {
   return JSON.stringify({ version: VERSION_TUTORIEL, ...progression })
 }

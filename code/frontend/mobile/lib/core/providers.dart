@@ -78,6 +78,14 @@ final referencesServeurProvider = Provider<LecteurReferences?>(
       : LecteurReferences(ref.read(magasinDocumentsProvider)),
 );
 
+/// Réveil du serveur, lancé dès l'écran de connexion ou de déverrouillage
+/// (une seule fois par lancement) : le temps de saisir son code, le serveur
+/// de démonstration endormi est reparti. Rien à faire en simulation.
+final reveilServeurProvider = FutureProvider<void>((ref) async {
+  if (Env.apiSimulee) return;
+  await reveillerServeur(ref.read(dioProvider));
+});
+
 final serviceAuthProvider = Provider<ServiceAuth>((ref) {
   if (Env.apiSimulee) return const ServiceAuthSimule();
   return ServiceAuthHttp(

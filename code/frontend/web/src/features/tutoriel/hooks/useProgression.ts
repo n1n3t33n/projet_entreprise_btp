@@ -3,7 +3,9 @@ import {
   basculerMission,
   ecrireProgression,
   lireProgression,
+  progressionDeDepart,
 } from '@/features/tutoriel/calculs/progression'
+import { DEMO_HEBERGEE } from '@/config/demo'
 import type { Progression } from '@/features/tutoriel/types/domaine'
 
 /*
@@ -11,7 +13,8 @@ import type { Progression } from '@/features/tutoriel/types/domaine'
 
   La modélisation ne prévoit pas de la conserver côté serveur : sur un autre
   poste, la visite est donc proposée de nouveau. Une clé par compte évite que
-  deux personnes partageant un poste se gênent.
+  deux personnes partageant un poste se gênent. En démonstration, la visite
+  se rouvre à chaque connexion (voir config/demo).
 */
 
 const PREFIXE_CLE = 'chantiersync.tutoriel.'
@@ -40,7 +43,9 @@ export type ProgressionCompte = {
 
 export function useProgression(idUtilisateur: string): ProgressionCompte {
   const cle = `${PREFIXE_CLE}${idUtilisateur}`
-  const [progression, setProgression] = useState<Progression>(() => lire(cle))
+  const [progression, setProgression] = useState<Progression>(() =>
+    progressionDeDepart(lire(cle), DEMO_HEBERGEE),
+  )
 
   const enregistrer = useCallback(
     (suivante: Progression) => {

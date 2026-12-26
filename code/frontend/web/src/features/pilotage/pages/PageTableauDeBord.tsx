@@ -97,6 +97,8 @@ export function PageTableauDeBord() {
   const { ecranAutorise } = useDroits()
   const peut = usePeut()
   const versAvancement = ecranAutorise('avancement')
+  // La file de validation n'est ouverte qu'aux comptes qui valident (matrice 5.2).
+  const versFileValidation = versAvancement && peut('api.etapes.valider')
   const versStock = ecranAutorise('stock')
   const [groupement, setGroupement] = useState<Groupement>('zone')
 
@@ -217,8 +219,8 @@ export function PageTableauDeBord() {
           icone={ClipboardText}
           accent="or"
           chargement={chantierEtat.statut === 'chargement'}
-          lien={versAvancement ? lienAvancement({ vue: 'a-valider' }) : undefined}
-          libelleLien={tr('Ouvrir la file de validation')}
+          lien={versFileValidation ? lienAvancement({ vue: 'a-valider' }) : undefined}
+          libelleLien={versFileValidation ? tr('Ouvrir la file de validation') : undefined}
         />
         <KpiCard
           libelle={tr('Étapes en retard')}

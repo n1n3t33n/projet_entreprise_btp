@@ -76,7 +76,7 @@ export function TopBar({ menuOuvert, onOuvrirMenu }: TopBarProps) {
         />
         <input
           type="search"
-          placeholder={t.coquille.recherche}
+          placeholder={t.coquille.rechercheCourte}
           aria-label={t.coquille.recherche}
           disabled
           title={t.coquille.recherche}

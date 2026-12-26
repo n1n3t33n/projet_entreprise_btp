@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/api/client_api.dart';
+
 import '../../../core/api/intercepteur_session.dart';
 import '../../../core/appareil/identite_appareil.dart';
 import 'dto_auth.dart';
@@ -40,6 +42,8 @@ class ServiceAuthHttp implements ServiceAuth {
           'mot_de_passe': motDePasse,
           'appareil': _appareil.versJson(),
         },
+        // Un serveur endormi répond une fois réveillé : on l'attend.
+        options: Options(receiveTimeout: delaiReveilServeur),
       );
       final corps = reponse.data;
       if (corps == null) {
