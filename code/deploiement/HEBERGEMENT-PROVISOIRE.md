@@ -15,8 +15,13 @@ seulement** : aucune donnée réelle de chantier sur ces services gratuits.
 ## Ce qu'il faut savoir avant de choisir cette formule
 
 - **L'API s'endort** après 15 minutes sans visite ; la visite suivante attend
-  environ une minute qu'elle se réveille. Ouvrir le web quelques minutes avant
-  une présentation suffit.
+  environ une minute qu'elle se réveille. Le poste de pilotage s'en charge :
+  l'écran de connexion réveille l'API dès son ouverture, la connexion attend
+  jusqu'à 90 s (avec un message au-delà de 5 s), et une lecture restée sans
+  réponse est rejouée une fois l'API réveillée. Une **écriture** n'est jamais
+  rejouée (le serveur a pu la recevoir) : si un enregistrement échoue juste
+  après une pause, vérifier puis recommencer. Pour une présentation, ouvrir le
+  web une minute avant reste le plus confortable.
 - **Petite machine** : 0,1 processeur et 512 Mo de mémoire. Correct pour une
   démonstration à quelques personnes, pas pour un chantier réel.
 - **Pas de tâche de fond chez Render en gratuit** : les neuf traitements
@@ -96,7 +101,11 @@ n'écrit rien et peut être relancé.
    - `CORS_ORIGINES_AUTORISEES` = l'adresse Vercel de l'étape 4
      (`https://….vercel.app`) ; la compléter après l'étape 4 si besoin.
 3. Vérifier : `https://<service>.onrender.com/api/sante/aptitude` répond
-   `"statut": "OK"` (base joignable).
+   `"statut": "OK"` (base joignable). S'il répond `"INDISPONIBLE"` avec
+   `"base_de_donnees": "KO"` alors que `/api/sante/vivacite` répond OK, une
+   valeur de connexion est mal saisie (souvent `DB_MOT_DE_PASSE`, ou un espace
+   en trop) : la ressaisir dans *Environment*, puis *Save Changes*. Le
+   journal (*Logs*) donne la raison sous la ligne `base de données injoignable`.
 
 ### 4. Vercel (poste de pilotage)
 

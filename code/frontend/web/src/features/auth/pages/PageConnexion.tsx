@@ -18,12 +18,15 @@ import { Logo } from '@/components/ui/Logo'
 import { useT } from '@/app/preferences-context'
 import { Reglages } from '@/app/Reglages'
 import { useSession } from '@/app/session-context'
-import { ErreurConnexion, seConnecter } from '@/features/auth/api'
+import { ErreurConnexion, reveillerApi, seConnecter } from '@/features/auth/api'
 import {
   chargerComptesDemonstration,
   type CompteDemonstration,
 } from '@/features/auth/presentation/demonstration'
 import type { EchecConnexion } from '@/features/auth/types/domaine'
+import { palierPourDuree } from '@/lib/chargement/paliers'
+import { useDureeAttente } from '@/lib/hooks/useDureeAttente'
+import { tr } from '@/i18n/tr'
 
 export function PageConnexion() {
   const { connecte, ouvrirSession, motifFermeture } = useSession()
@@ -36,6 +39,13 @@ export function PageConnexion() {
   const [attente, setAttente] = useState(0)
   const [enCours, setEnCours] = useState(false)
   const [comptesDemo, setComptesDemo] = useState<CompteDemonstration[]>([])
+  const dureeConnexion = useDureeAttente(enCours)
+
+  // Le serveur de démonstration s'endort après une pause : on le réveille dès
+  // l'ouverture de l'écran, pendant la saisie des identifiants.
+  useEffect(() => {
+    void reveillerApi()
+  }, [])
 
   // Comptes de démonstration : chargés seulement en simulation.
   useEffect(() => {
@@ -190,6 +200,14 @@ export function PageConnexion() {
             >
               {t.connexion.seConnecter}
             </Button>
+
+            {enCours && palierPourDuree(dureeConnexion) === 'message' && (
+              <p role="status" className="text-sm text-texte-secondaire">
+                {tr(
+                  'Le serveur se met en route après une pause : la connexion peut prendre jusqu’à une minute.',
+                )}
+              </p>
+            )}
           </form>
 
           <p className="mt-5 text-sm text-texte-secondaire">{t.connexion.aideAcces}</p>
