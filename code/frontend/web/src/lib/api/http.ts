@@ -8,6 +8,7 @@
 
 import axios from 'axios'
 import { doitSignalerExpiration, jetonCourant, signalerSessionExpiree } from '@/lib/api/jeton'
+import { installerReessaiApresReveil } from '@/lib/api/reveil'
 
 const baseURL = import.meta.env.VITE_API_BASE_URL ?? '/api'
 
@@ -39,3 +40,7 @@ http.interceptors.response.use(undefined, (erreur: unknown) => {
   }
   return Promise.reject(erreur instanceof Error ? erreur : new Error(String(erreur)))
 })
+
+// Requête restée sans réponse : le serveur dort peut-être (hébergement de
+// démonstration). On le réveille, puis une lecture est rejouée une fois.
+installerReessaiApresReveil(http)

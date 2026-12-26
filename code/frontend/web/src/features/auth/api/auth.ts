@@ -12,6 +12,8 @@
 
 import axios from 'axios'
 import { http } from '@/lib/api/http'
+import { DELAI_REVEIL_MS, reveillerServeur } from '@/lib/api/reveil'
+import { mocksActifs } from '@/lib/mocks'
 import { estRoleWeb, roleDepuisApi, roleVersApi } from '@/app/role-context'
 import { droitsDeSession, type DroitsSession } from '@/features/auth/calculs/droits-session'
 import type {
@@ -116,10 +118,14 @@ export async function seConnecter(identifiants: IdentifiantsConnexion): Promise<
 
 async function demanderSession(identifiants: IdentifiantsConnexion): Promise<SessionDto> {
   try {
-    const reponse = await http.post<SessionDto>('/auth/connexion', {
-      identifiant: identifiants.identifiant,
-      mot_de_passe: identifiants.motDePasse,
-    })
+    // Délai long : la connexion est souvent la première requête après une
+    // pause, quand le serveur de démonstration se réveille (environ 1 min).
+    // L'écran le dit au-delà de quelques secondes d'attente.
+    const reponse = await http.post<SessionDto>(
+      '/auth/connexion',
+      { identifiant: identifiants.identifiant, mot_de_passe: identifiants.motDePasse },
+      { timeout: DELAI_REVEIL_MS },
+    )
     return reponse.data
   } catch (erreur) {
     // `isAxiosError` plutôt qu'un `instanceof` : l'adaptateur de simulation
@@ -140,6 +146,14 @@ async function demanderSession(identifiants: IdentifiantsConnexion): Promise<Ses
       message: tr('La connexion a échoué. Réessayez dans un instant.'),
     })
   }
+}
+
+/**
+ * Réveille le serveur pendant que la personne saisit ses identifiants : la
+ * connexion trouve alors un serveur prêt. Sans effet en simulation.
+ */
+export function reveillerApi(): Promise<boolean> {
+  return mocksActifs() ? Promise.resolve(true) : reveillerServeur(http)
 }
 
 /**
